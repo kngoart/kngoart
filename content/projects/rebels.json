@@ -1,0 +1,33 @@
+{
+  "title": "Rebels",
+  "slug": "rebels",
+  "order": 15,
+  "role": "Cinematographer, Editor",
+  "category": "Short Fiction",
+  "location": "Finland",
+  "video": "",
+  "thumbnail": "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/1679306742278-VRMYMD7J3A87922SRWHW/Rebels_Final_1.1.8.jpg",
+  "stills": [
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/c9c481a2-7a04-403b-b170-c2b44a9414de/Rebels_Final_1.1.8.jpg",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/c489ad98-ff52-4db7-aae1-7cbdec223812/Rebels_Final_1.1.1.jpg",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/f33dc1d3-3880-4f61-8903-e2b2a5ea7268/Rebels_Final_1.1.2.jpg",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/778f94d5-45e9-4e39-94a9-e2dde2bef893/Rebels_Final_1.1.4.jpg",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/82ac0ed1-75a8-4c52-950d-f3ab579b2c94/Rebels_Final_1.1.5.jpg",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/f2beb3cd-c8f7-4568-adb3-54c3c7cc9bc0/Rebels_Final_1.1.6.jpg",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/2bc95abc-7235-478b-b5bc-f6821d007e7f/Rebels_Final_1.1.7.jpg",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/07ccb560-a8fc-4550-a0e6-892fe9e2d026/Rebels_Final_1.1.9.jpg",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/a7670e49-1989-4b1f-9971-dcb776c3e7b8/Rebels_Final_1.1.10.jpg"
+  ],
+  "bts_notes": "In this project, we used the ZCam E2 as the main camera, paired with the Canon 24-105mm f/4 via a 0.71x speedbooster and the SIgma 19mm f/2.8. We shot the short either very smoothly or with locked-off movements, so we either flew it on the Ronin-S or had it placed on sticks. Thanks to the camera’s small size, we managed to build it in a way that allowed us to be very quick when shifting from gimbal to tripod. Sam, our AC, pulled focus using the Nucleus Nano and had a phone connected to the ZCam app as the monitor - it doesn’t get much more indie than this! Luckily, the wifi signal was plenty good and provided quite a smooth feed, and focus peaking in the app was phenomenal. For lighting, we had 2 Amaran 200d, 1 Godox ML60, and a small LED panel. They were all softboxes and gridded.",
+  "bts_images": [
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/3bcb9ec7-0793-4eb5-bd39-c69c9b20dbd8/IMG_8649.JPG",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/895ade43-9695-46ca-b3a3-90932c5fb038/IMG_8644.JPG",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/191902e0-5d41-43be-85e1-cb66f5856017/IMG_8650.JPG",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/08c77ba7-0306-40bf-a625-83e7866b32e2/IMG_8653.JPG",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/7afe7b63-6b0f-47f0-b0fd-4f5dde9e985a/IMG_8654.JPG",
+    "https://images.squarespace-cdn.com/content/v1/60ef1efac69e4944b88e288d/125f3a37-ac2f-4706-a4da-70c37fba5580/IMG_8647.JPG"
+  ],
+  "credits": "produced & directed by Anna Andersson starring Petriikka Pohjanheimo, Laura Ala-Ruona camera assistant Sam Boateng sound recordist Teresa Siltanen colorist Timo Vepsäläinen driver Jukka Andersson gear support Jacob Nguyen location Radisson Blu Plaza Hotel Helsinki",
+  "summary_vi": "",
+  "bts_notes_vi": ""
+}

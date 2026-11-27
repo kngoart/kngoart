@@ -1,0 +1,111 @@
+# Admin editor for kngoart.com (Sveltia CMS)
+# Sign in with GitHub. Every save is a commit; the host rebuilds the site in ~1 minute.
+backend:
+  name: github
+  repo: GITHUB_USERNAME/kngoart   # ← replaced during setup
+  branch: main
+  # base_url: https://kngoart-cms-auth.YOUR-ACCOUNT.workers.dev   # ← only if using the OAuth worker
+
+site_url: https://kngoart.com
+display_url: https://kngoart.com
+media_folder: images/uploads
+public_folder: /images/uploads
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  - name: projects
+    label: Projects
+    label_singular: Project
+    folder: content/projects
+    extension: json
+    format: json
+    create: true
+    delete: true
+    identifier_field: title
+    slug: "{{slug}}"
+    sortable_fields: [order, title]
+    summary: "{{order}} · {{title}} — {{category}}"
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: slug, label: "URL slug (lowercase-with-dashes)", widget: string, hint: "Becomes kngoart.com/work/<slug>. Don't change after publishing." }
+      - { name: order, label: "Order on homepage (1 = first)", widget: number, value_type: int, default: 1 }
+      - { name: hidden, label: "Hide from site", widget: boolean, default: false, required: false }
+      - { name: role, label: "Your role", widget: string, default: "Cinematographer" }
+      - name: category
+        label: Category
+        widget: select
+        options: [Commercial, Music Video, Short Fiction, Feature Fiction, Documentary, Teaser, Dance Performance, "Short Fiction, Experimental", Series]
+      - { name: location, label: "Location (e.g. Vietnam)", widget: string }
+      - { name: year, label: Year, widget: string, required: false }
+      - { name: video, label: "Video link (Vimeo or YouTube URL)", widget: string, required: false, hint: "Paste the normal page link, e.g. https://vimeo.com/123456789. Private Vimeo links with a hash work too." }
+      - { name: thumbnail, label: "Thumbnail (16:9)", widget: image }
+      - name: stills
+        label: "Stills (first one is the video poster)"
+        widget: list
+        required: false
+        field: { name: image, label: Still, widget: image }
+      - { name: summary, label: "Short description (EN, optional)", widget: text, required: false }
+      - { name: summary_vi, label: "Short description (VI, optional)", widget: text, required: false }
+      - { name: bts_notes, label: "Behind the scenes – notes (EN)", widget: text, required: false, hint: "Blank line = new paragraph." }
+      - { name: bts_notes_vi, label: "Behind the scenes – notes (VI, optional)", widget: text, required: false }
+      - name: bts_images
+        label: "Behind the scenes – photos"
+        widget: list
+        required: false
+        field: { name: image, label: Photo, widget: image }
+      - { name: credits, label: Credits, widget: text, required: false }
+
+  - name: pages
+    label: Pages
+    files:
+      - name: about
+        label: About page
+        file: content/about.json
+        format: json
+        fields:
+          - { name: portrait, label: Portrait, widget: image }
+          - { name: headline_en, label: "Headline (EN)", widget: string }
+          - { name: headline_vi, label: "Headline (VI)", widget: string }
+          - { name: body_en, label: "About text (EN)", widget: text }
+          - { name: body_vi, label: "About text (VI)", widget: text }
+          - { name: gear_en, label: "Own kit (EN)", widget: string }
+          - { name: gear_vi, label: "Own kit (VI)", widget: string }
+          - { name: bts_intro_en, label: "From set – intro (EN)", widget: string }
+          - { name: bts_intro_vi, label: "From set – intro (VI)", widget: string }
+          - name: bts_images
+            label: "From set – photos"
+            widget: list
+            field: { name: image, label: Photo, widget: image }
+          - { name: contact_line_en, label: "Contact line (EN)", widget: string }
+          - { name: contact_line_vi, label: "Contact line (VI)", widget: string }
+      - name: settings
+        label: Site settings & homepage
+        file: content/settings.json
+        format: json
+        fields:
+          - { name: name, label: "Name (with diacritics)", widget: string }
+          - { name: name_ascii, label: "Name (without diacritics)", widget: string }
+          - { name: role_en, label: "Title (EN)", widget: string }
+          - { name: role_vi, label: "Title (VI)", widget: string }
+          - { name: base_en, label: "Location line (EN)", widget: string }
+          - { name: base_vi, label: "Location line (VI)", widget: string }
+          - { name: hero_reel, label: "Homepage reel (Vimeo link or .mp4 URL)", widget: string, required: false, hint: "Leave empty to show the still slideshow below." }
+          - name: hero_stills
+            label: "Homepage slideshow stills (used when no reel)"
+            widget: list
+            field: { name: image, label: Still, widget: image }
+          - { name: email, label: Email, widget: string }
+          - { name: phone, label: Phone, widget: string }
+          - { name: phone_apps, label: "Phone apps line", widget: string }
+          - { name: instagram, label: Instagram URL, widget: string, required: false }
+          - { name: youtube, label: YouTube URL, widget: string, required: false }
+          - { name: vimeo, label: Vimeo URL, widget: string, required: false }
+          - { name: imdb, label: IMDb URL, widget: string, required: false }
+          - { name: site_url, label: Site URL, widget: string }
+          - { name: seo_title_en, label: "Google title (EN)", widget: string }
+          - { name: seo_description_en, label: "Google description (EN)", widget: text }
+          - { name: seo_title_vi, label: "Google title (VI)", widget: string }
+          - { name: seo_description_vi, label: "Google description (VI)", widget: text }

@@ -1,0 +1,26 @@
+# kngoart.com
+
+Portfolio site for Khánh Ngô, cinematographer / DOP. Fast, dark, image-first, in English and Vietnamese (/vi/).
+
+- **Content** lives in `content/` (one JSON file per project, plus `about.json` and `settings.json`).
+- **Editor**: kngoart.com/admin (sign in with GitHub). Saving commits to this repo, and the site rebuilds in about a minute.
+- **Build**: `node build.mjs` writes the site to `dist/`. No packages to install.
+
+## Launch checklist
+
+1. **GitHub**: create a free account, then an empty **private** repo called `kngoart`. Upload this folder to it (or let Claude push it for you).
+2. **Copy images off Squarespace**: in the repo, go to Actions → "Copy images off Squarespace" → Run workflow. This copies every image into `images/sq/` and updates the content files. **Do this before cancelling Squarespace**, or the images disappear.
+3. **Cloudflare Pages**: create a free Cloudflare account → Workers & Pages → Create → Pages → Connect to Git → choose `kngoart`.
+   Build command: `node build.mjs`. Output folder: `dist`. The site is now live at `kngoart.pages.dev`, so you can check it there before switching your domain.
+4. **Admin login**: in `static/admin/config.yml`, replace `GITHUB_USERNAME` with your GitHub username. Open `/admin`, choose "Sign in with token", and paste a GitHub fine-grained token that has Contents read/write on this repo only. Keep it like a password.
+5. **Domain**: in Cloudflare Pages → Custom domains, add `kngoart.com` and `www.kngoart.com` and follow the DNS instructions it shows. If the domain is registered through Squarespace, change the DNS records there, or transfer the domain to Cloudflare.
+6. **Google**: add the site in Google Search Console and submit `https://kngoart.com/sitemap.xml`.
+7. Cancel Squarespace only after the new site is live on kngoart.com and step 2 is done.
+
+## Adding a project
+
+Go to /admin → Projects → New. Fill in the title, URL slug, category, Vimeo/YouTube link, thumbnail, stills, behind-the-scenes notes and photos, and credits, then Publish. "Order" sets its position on the homepage.
+
+## Homepage reel
+
+In /admin → Pages → Site settings, paste a Vimeo link into "Homepage reel". Vimeo's silent background mode needs a paid Vimeo plan; otherwise use a `.mp4` link. Leave it empty to show the still slideshow instead.

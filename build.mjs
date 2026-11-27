@@ -1,0 +1,303 @@
+// Zero-dependency static site builder for kngoart.com
+// Usage: node build.mjs   → outputs ./dist
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.dirname(new URL(import.meta.url).pathname);
+const OUT = path.join(ROOT, 'dist');
+const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+
+const S = read('content/settings.json');
+const A = read('content/about.json');
+const projects = fs.readdirSync(path.join(ROOT, 'content/projects'))
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => read('content/projects/' + f))
+  .filter((p) => !p.hidden)
+  .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+
+const SITE = S.site_url.replace(/\/$/, '');
+const YEAR = new Date().getFullYear();
+
+// ---------- helpers ----------
+const esc = (s = '') => String(s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const paras = (s = '') => String(s).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+  .map((p) => `<p>${esc(p)}</p>`).join('\n');
+
+const isSqs = (u) => /squarespace-cdn\.com/.test(u);
+function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 } = {}) {
+  if (!u) return '';
+  const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
+  if (isSqs(u)) {
+    const base = u.split('?')[0];
+    const srcset = [500, 750, 1000, 1500, 2500].map((x) => `${base}?format=${x}w ${x}w`).join(', ');
+    return `<img class="${cls}" src="${base}?format=${w}w" srcset="${srcset}" sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
+  }
+  return `<img class="${cls}" src="${esc(u)}" sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
+}
+const imgUrl = (u, w = 1500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : (u.startsWith('http') ? u : SITE + u));
+
+function videoInfo(url = '') {
+  let m;
+  if ((m = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/))) {
+    const h = m[2] ? `&h=${m[2]}` : '';
+    return { provider: 'vimeo', id: m[1], embed: `https://player.vimeo.com/video/${m[1]}?autoplay=1&title=0&byline=0&portrait=0&dnt=1${h}` };
+  }
+  if ((m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{6,})/))) {
+    return { provider: 'youtube', id: m[1], embed: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&modestbranding=1` };
+  }
+  return null;
+}
+
+// Category → filter group
+function group(cat = '') {
+  const c = cat.toLowerCase();
+  if (c.includes('commercial')) return 'commercial';
+  if (c.includes('music')) return 'music-video';
+  if (c.includes('documentary')) return 'documentary';
+  return 'narrative';
+}
+
+// ---------- i18n ----------
+const T = {
+  en: {
+    work: 'Work', about: 'About', all: 'All', commercial: 'Commercial', 'music-video': 'Music Video',
+    narrative: 'Narrative', documentary: 'Documentary', stills: 'Stills', bts: 'Behind the scenes',
+    credits: 'Credits', next: 'Next project', back: 'All work', play: 'Play film', contact: 'Contact',
+    selected: 'Selected work', from_set: 'From set', gear: 'Own kit', email: 'Email',
+    nofilm: 'Film available on request.', skip: 'Skip to content', lang_label: 'Tiếng Việt', notfound: 'Page not found.',
+  },
+  vi: {
+    work: 'Dự án', about: 'Giới thiệu', all: 'Tất cả', commercial: 'Quảng cáo', 'music-video': 'MV ca nhạc',
+    narrative: 'Phim truyện', documentary: 'Phim tài liệu', stills: 'Khung hình', bts: 'Hậu trường',
+    credits: 'Ê-kíp', next: 'Dự án tiếp theo', back: 'Tất cả dự án', play: 'Xem phim', contact: 'Liên hệ',
+    selected: 'Dự án tiêu biểu', from_set: 'Trên phim trường', gear: 'Thiết bị riêng', email: 'Email',
+    nofilm: 'Phim có thể gửi khi được yêu cầu.', skip: 'Đến nội dung', lang_label: 'English', notfound: 'Không tìm thấy trang.',
+  },
+};
+const pre = (lang) => (lang === 'vi' ? '/vi' : '');
+const L = (o, key, lang) => (lang === 'vi' && o[key + '_vi']) ? o[key + '_vi'] : (o[key + '_en'] ?? o[key]);
+
+// ---------- layout ----------
+function layout({ lang, pathEn, pathVi, title, description, ogImage, body, jsonld = [], bodyClass = '' }) {
+  const t = T[lang];
+  const canonical = SITE + (lang === 'vi' ? pathVi : pathEn);
+  const other = lang === 'vi' ? pathEn : pathVi;
+  const ld = jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n');
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${canonical}">
+<link rel="alternate" hreflang="en" href="${SITE}${pathEn}">
+<link rel="alternate" hreflang="vi" href="${SITE}${pathVi}">
+<link rel="alternate" hreflang="x-default" href="${SITE}${pathEn}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(S.name)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:locale" content="${lang === 'vi' ? 'vi_VN' : 'en_US'}">
+${ogImage ? `<meta property="og:image" content="${esc(imgUrl(ogImage, 1500))}">\n<meta name="twitter:card" content="summary_large_image">` : ''}
+<meta name="theme-color" content="#0c0c0b">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.squarespace-cdn.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+${ld}
+</head>
+<body class="${bodyClass}">
+<a class="skip" href="#main">${t.skip}</a>
+<header class="site-header">
+  <a class="wordmark" href="${pre(lang)}/">${esc(S.name)}</a>
+  <nav aria-label="Main">
+    <a href="${pre(lang)}/#work">${t.work}</a>
+    <a href="${pre(lang)}/about/">${t.about}</a>
+    <a class="lang" href="${other}" hreflang="${lang === 'vi' ? 'en' : 'vi'}" lang="${lang === 'vi' ? 'en' : 'vi'}">${lang === 'vi' ? 'EN' : 'VI'}</a>
+  </nav>
+</header>
+<main id="main">
+${body}
+</main>
+<footer class="site-footer">
+  <div><a href="mailto:${esc(S.email)}">${esc(S.email)}</a> · <a href="tel:${esc(S.phone.replace(/\s/g, ''))}">${esc(S.phone)}</a></div>
+  <div class="social">
+    ${S.instagram ? `<a href="${esc(S.instagram)}" rel="me noopener" target="_blank">Instagram</a>` : ''}
+    ${S.vimeo ? `<a href="${esc(S.vimeo)}" rel="me noopener" target="_blank">Vimeo</a>` : ''}
+    ${S.youtube ? `<a href="${esc(S.youtube)}" rel="me noopener" target="_blank">YouTube</a>` : ''}
+    ${S.imdb ? `<a href="${esc(S.imdb)}" rel="me noopener" target="_blank">IMDb</a>` : ''}
+  </div>
+  <div class="muted">© ${YEAR} ${esc(S.name)}</div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>`;
+}
+
+const personLD = {
+  '@context': 'https://schema.org', '@type': 'Person', name: S.name_ascii, alternateName: S.name,
+  jobTitle: 'Cinematographer / Director of Photography', url: SITE + '/', email: 'mailto:' + S.email,
+  telephone: S.phone, image: imgUrl(A.portrait, 1000),
+  address: { '@type': 'PostalAddress', addressLocality: 'Ho Chi Minh City', addressCountry: 'VN' },
+  knowsLanguage: ['vi', 'en'],
+  sameAs: [S.instagram, S.youtube, S.vimeo, S.imdb].filter(Boolean),
+};
+
+// ---------- pages ----------
+function hero(lang) {
+  const t = T[lang];
+  const reel = videoInfo(S.hero_reel || '');
+  let media = '';
+  if (S.hero_reel && /\.(mp4|webm)(\?|$)/.test(S.hero_reel)) {
+    media = `<video class="hero-video" src="${esc(S.hero_reel)}" autoplay muted loop playsinline poster="${esc(imgUrl(S.hero_stills?.[0] || ''))}"></video>`;
+  } else if (reel && reel.provider === 'vimeo') {
+    media = `<iframe class="hero-video" src="https://player.vimeo.com/video/${reel.id}?background=1&dnt=1" title="Showreel" allow="autoplay; fullscreen" tabindex="-1"></iframe>`;
+  } else {
+    media = (S.hero_stills || []).map((u, i) => `<div class="hero-slide${i === 0 ? ' is-on' : ''}">${img(u, { eager: i === 0, alt: '' })}</div>`).join('\n');
+  }
+  return `<section class="hero" aria-label="Showreel">
+  <div class="hero-media">${media}</div>
+  <div class="hero-text">
+    <h1>${esc(S.name)} <span>${esc(L(S, 'role', lang))}</span></h1>
+    <p>${esc(L(S, 'base', lang))}</p>
+  </div>
+  <a class="hero-cue" href="#work" aria-label="${t.work}"><span></span></a>
+</section>`;
+}
+
+function grid(lang) {
+  const t = T[lang];
+  const groups = ['commercial', 'music-video', 'narrative', 'documentary'].filter((g) => projects.some((p) => group(p.category) === g));
+  const filters = `<div class="filters" role="group" aria-label="Filter">
+    <button class="is-on" data-filter="all">${t.all}</button>
+    ${groups.map((g) => `<button data-filter="${g}">${t[g]}</button>`).join('')}
+  </div>`;
+  const cards = projects.map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}">
+    <div class="card-img">${img(p.thumbnail, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title, w: 1000, eager: i < 2 })}</div>
+    <div class="card-meta"><h2>${esc(p.title)}</h2><span>${esc(p.category)} · ${esc(p.location)}</span></div>
+  </a>`).join('\n');
+  return `<section id="work" class="work">
+  <div class="work-head"><h2 class="label">${t.selected}</h2>${filters}</div>
+  <div class="grid">${cards}</div>
+</section>`;
+}
+
+function homePage(lang) {
+  return layout({
+    lang, pathEn: '/', pathVi: '/vi/', title: L(S, 'seo_title', lang), description: L(S, 'seo_description', lang),
+    ogImage: S.hero_stills?.[0], bodyClass: 'home', jsonld: [personLD, {
+      '@context': 'https://schema.org', '@type': 'WebSite', name: S.name_ascii, url: SITE + '/', inLanguage: ['en', 'vi'],
+    }],
+    body: hero(lang) + grid(lang),
+  });
+}
+
+function projectPage(p, idx, lang) {
+  const t = T[lang];
+  const next = projects[(idx + 1) % projects.length];
+  const v = videoInfo(p.video);
+  const poster = p.stills?.[0] || p.thumbnail;
+  const player = v
+    ? `<div class="player" data-embed="${esc(v.embed)}">
+        ${img(poster, { eager: true, alt: p.title + ' – film still' })}
+        <button class="play" aria-label="${t.play}: ${esc(p.title)}"><span></span>${t.play}</button>
+      </div>`
+    : `<div class="player is-static">${img(poster, { eager: true, alt: p.title + ' – film still' })}<p class="nofilm">${t.nofilm}</p></div>`;
+  const stills = (p.stills || []).slice(1).map((u) => `<button class="still" data-full="${esc(imgUrl(u, 2500))}">${img(u, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title + ' – film still', w: 1000 })}</button>`).join('\n');
+  const btsNotes = (lang === 'vi' && p.bts_notes_vi) ? p.bts_notes_vi : p.bts_notes;
+  const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(imgUrl(u, 2500))}">${img(u, { sizes: '(min-width: 900px) 33vw, 50vw', alt: p.title + ' – behind the scenes', w: 750 })}</button>`).join('\n');
+  const summary = (lang === 'vi' && p.summary_vi) ? p.summary_vi : (p.summary || '');
+  const desc = summary || `${p.title} – ${p.category} (${p.location}). ${p.role}: ${S.name_ascii}. ${(p.bts_notes || '').split(/\n/)[0].slice(0, 110)}`;
+  const body = `<article class="project">
+  <header class="project-head">
+    <h1>${esc(p.title)}</h1>
+    <p class="meta">${esc(p.role)} <span>·</span> ${esc(p.category)} <span>·</span> ${esc(p.location)}${p.year ? ` <span>·</span> ${esc(p.year)}` : ''}</p>
+  </header>
+  ${player}
+  ${summary ? `<div class="prose summary">${paras(summary)}</div>` : ''}
+  ${stills ? `<section class="stills" aria-label="${t.stills}"><h2 class="label">${t.stills}</h2><div class="stills-grid">${stills}</div></section>` : ''}
+  ${(btsNotes || btsImgs) ? `<section class="bts"><h2 class="label">${t.bts}</h2><div class="bts-cols"><div class="prose">${paras(btsNotes)}</div>${btsImgs ? `<div class="bts-grid">${btsImgs}</div>` : ''}</div></section>` : ''}
+  ${p.credits ? `<section class="credits"><h2 class="label">${t.credits}</h2><p>${esc(p.credits)}</p></section>` : ''}
+  <nav class="next" aria-label="${t.next}">
+    <a class="back" href="${pre(lang)}/#work">← ${t.back}</a>
+    <a class="next-link" href="${pre(lang)}/work/${next.slug}/"><span class="label">${t.next}</span>${esc(next.title)} →</a>
+  </nav>
+</article>
+<div class="lightbox" hidden><button class="lb-close" aria-label="Close">×</button><img alt=""></div>`;
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, genre: p.category,
+    url: `${SITE}${pre(lang)}/work/${p.slug}/`, image: imgUrl(poster, 1500), contentLocation: p.location,
+    contributor: { '@type': 'Person', name: S.name_ascii, roleName: p.role, url: SITE + '/' },
+    ...(p.video ? { video: { '@type': 'VideoObject', name: p.title, embedUrl: v?.embed.split('?')[0], thumbnailUrl: imgUrl(poster, 1500), description: desc, ...(p.upload_date ? { uploadDate: p.upload_date } : {}) } } : {}),
+  };
+  const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: T[lang].work, item: SITE + pre(lang) + '/' },
+    { '@type': 'ListItem', position: 2, name: p.title, item: `${SITE}${pre(lang)}/work/${p.slug}/` }] };
+  return layout({
+    lang, pathEn: `/work/${p.slug}/`, pathVi: `/vi/work/${p.slug}/`,
+    title: `${p.title} – ${p.category} | ${S.name_ascii}, ${lang === 'vi' ? 'Đạo diễn hình ảnh' : 'Cinematographer'}`,
+    description: desc.slice(0, 160), ogImage: poster, jsonld: [ld, crumbs], body, bodyClass: 'page-project',
+  });
+}
+
+function aboutPage(lang) {
+  const t = T[lang];
+  const bts = (A.bts_images || []).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 33vw, 50vw', alt: 'Khánh Ngô on set', w: 750 })}</figure>`).join('\n');
+  const body = `<section class="about">
+  <div class="about-portrait">${img(A.portrait, { sizes: '(min-width: 900px) 40vw, 100vw', alt: S.name + ' – cinematographer', eager: true, w: 1000 })}</div>
+  <div class="about-text">
+    <h1>${esc(L(A, 'headline', lang))}</h1>
+    <div class="prose">${paras(L(A, 'body', lang))}</div>
+    <p class="gear"><span class="label">${t.gear}</span>${esc(L(A, 'gear', lang))}</p>
+  </div>
+</section>
+<section class="about-bts">
+  <div class="about-bts-head"><h2 class="label">${t.from_set}</h2><p>${esc(L(A, 'bts_intro', lang))}</p></div>
+  <div class="about-bts-grid">${bts}</div>
+</section>
+<section class="contact" id="contact">
+  <h2 class="label">${t.contact}</h2>
+  <p class="contact-line">${esc(L(A, 'contact_line', lang))}</p>
+  <p class="contact-big"><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></p>
+  <p><a href="tel:${esc(S.phone.replace(/\s/g, ''))}">${esc(S.phone)}</a> <span class="muted">— ${esc(S.phone_apps)}</span></p>
+</section>`;
+  return layout({
+    lang, pathEn: '/about/', pathVi: '/vi/about/',
+    title: lang === 'vi' ? `Giới thiệu – ${S.name}, Đạo diễn hình ảnh tại TP.HCM` : `About – ${S.name_ascii}, Cinematographer / DOP in Saigon, Vietnam`,
+    description: L(A, 'body', lang).split('\n')[0].slice(0, 160), ogImage: A.portrait, jsonld: [personLD], body, bodyClass: 'page-about',
+  });
+}
+
+// ---------- write ----------
+function write(rel, html) {
+  const f = path.join(OUT, rel);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, html);
+}
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.cpSync(path.join(ROOT, 'static'), OUT, { recursive: true });
+if (fs.existsSync(path.join(ROOT, 'images'))) fs.cpSync(path.join(ROOT, 'images'), path.join(OUT, 'images'), { recursive: true });
+
+const urls = [];
+for (const lang of ['en', 'vi']) {
+  const p = pre(lang);
+  write(`${p}/index.html`, homePage(lang)); urls.push(`${p}/`);
+  write(`${p}/about/index.html`, aboutPage(lang)); urls.push(`${p}/about/`);
+  projects.forEach((pr, i) => { write(`${p}/work/${pr.slug}/index.html`, projectPage(pr, i, lang)); urls.push(`${p}/work/${pr.slug}/`); });
+}
+write('404.html', layout({ lang: 'en', pathEn: '/404', pathVi: '/vi/', title: 'Not found | ' + S.name_ascii, description: 'Page not found',
+  body: `<section class="notfound"><h1>404</h1><p>${T.en.notfound} <a href="/">${T.en.work} →</a></p></section>` }));
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.map((u) => {
+  const en = u.replace(/^\/vi/, '') || '/';
+  return `<url><loc>${SITE}${u}</loc><xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/><xhtml:link rel="alternate" hreflang="vi" href="${SITE}/vi${en}"/></url>`;
+}).join('\n')}
+</urlset>`);
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: ${SITE}/sitemap.xml\n`);
+console.log(`Built ${urls.length} pages → dist/`);
