@@ -1,5 +1,12 @@
+# Keep temporary Cloudflare preview addresses out of Google (only kngoart.com should be indexed)
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
 
 https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:project.:account.workers.dev/*
+  X-Robots-Tag: noindex
+
+https://:version-:project.:account.workers.dev/*
   X-Robots-Tag: noindex
