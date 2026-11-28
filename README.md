@@ -12,7 +12,7 @@ Portfolio site for Khánh Ngô, cinematographer / DOP. Fast, dark, image-first, 
 2. **Copy images off Squarespace**: in the repo, go to Actions → "Copy images off Squarespace" → Run workflow. This copies every image into `images/sq/` and updates the content files. **Do this before cancelling Squarespace**, or the images disappear.
 3. **Cloudflare Pages**: create a free Cloudflare account → Workers & Pages → Create → Pages → Connect to Git → choose `kngoart`.
    Build command: `node build.mjs`. Output folder: `dist`. The site is now live at `kngoart.pages.dev`, so you can check it there before switching your domain.
-4. **Admin login**: in `static/admin/config.yml`, replace `GITHUB_USERNAME` with your GitHub username. Open `/admin`, choose "Sign in with token", and paste a GitHub fine-grained token that has Contents read/write on this repo only. Keep it like a password.
+4. **Admin login**: open `/admin`, choose "Sign in with token", and paste a GitHub fine-grained token that has Contents read/write on this repo only. Keep it like a password.
 5. **Domain**: in Cloudflare Pages → Custom domains, add `kngoart.com` and `www.kngoart.com` and follow the DNS instructions it shows. If the domain is registered through Squarespace, change the DNS records there, or transfer the domain to Cloudflare.
 6. **Google**: add the site in Google Search Console and submit `https://kngoart.com/sitemap.xml`.
 7. Cancel Squarespace only after the new site is live on kngoart.com and step 2 is done.

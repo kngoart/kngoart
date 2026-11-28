@@ -2,7 +2,7 @@
 # Sign in with GitHub. Every save is a commit; the host rebuilds the site in ~1 minute.
 backend:
   name: github
-  repo: GITHUB_USERNAME/kngoart   # ← replaced during setup
+  repo: kngoart/kngoart
   branch: main
   # base_url: https://kngoart-cms-auth.YOUR-ACCOUNT.workers.dev   # ← only if using the OAuth worker
 
