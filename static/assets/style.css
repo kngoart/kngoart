@@ -150,8 +150,6 @@ iframe.hero-video { width: 177.78vh; height: 56.25vw; min-width: 100%; min-heigh
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 /* odd number of stills: first one runs full width so the grid ends evenly */
-.stills-grid .still:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
-@media (max-width: 760px) { .stills-grid .still:first-child { grid-column: auto; } }
 
 /* ===== Typography: weight contrast (bold / regular / light) ===== */
 b, strong { font-weight: 600; }
