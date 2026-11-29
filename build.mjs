@@ -8,6 +8,10 @@ const OUT = path.join(ROOT, 'dist');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 
 const S = read('content/settings.json');
+// cache-busting: each build stamps asset links with a hash of their content, so browsers fetch the new version straight away
+import crypto from 'node:crypto';
+const ver = (f) => crypto.createHash('md5').update(fs.readFileSync(path.join(ROOT, 'static/assets', f))).digest('hex').slice(0, 8);
+const V = { css: ver('style.css'), js: ver('site.js') };
 const A = read('content/about.json');
 const projects = fs.readdirSync(path.join(ROOT, 'content/projects'))
   .filter((f) => f.endsWith('.json'))
@@ -152,7 +156,7 @@ ${ogImage ? `<meta property="og:image" content="${esc(imgUrl(ogImage, 1500))}">\
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.squarespace-cdn.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=${V.css}">
 ${ld}
 </head>
 <body class="${bodyClass}">
@@ -180,7 +184,7 @@ ${body}
 </footer>
 <div class="lightbox" hidden><button class="lb-close" aria-label="${t.close}">×</button><img alt=""></div>
 <script>window.KN = ${JSON.stringify({ copy: t.copy, copied: t.copied, close: t.close, lang, home: pre(lang) + '/', homeTitle: L(S, 'seo_title', lang), homeLang: lang === 'vi' ? '/' : '/vi/' })};</script>
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js?v=${V.js}" defer></script>
 </body>
 </html>`;
 }
