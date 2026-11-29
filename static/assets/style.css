@@ -304,10 +304,10 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 /* BTS notes span the full content width, aligned with the photos and other sections */
 .bts .prose { max-width: none; font-size: clamp(15px, 0.6vw + 10px, 20px); line-height: 1.7; }
 
-/* text blocks on project pages sit in one centred reading column (~68 characters of the notes text per line).
+/* text blocks on project pages sit in one centred reading column (capped at ~100 characters per line; below that width it simply spans the page).
    The Behind the scenes label lines up with the left edge of that column.
    On small screens the page padding gives the side margins. */
-.project { --read: min(100%, calc(37 * clamp(15px, 0.6vw + 10px, 20px))); }
+.project { --read: min(100%, calc(56 * clamp(15px, 0.6vw + 10px, 20px))); }
 .project .summary,
 .project .bts .prose,
 .project .bts .label { max-width: var(--read); margin-left: auto; margin-right: auto; }
