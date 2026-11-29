@@ -185,7 +185,7 @@
     if (updateURL) { history.pushState({}, '', KN.home); document.title = KN.homeTitle; if (langLink) langLink.href = KN.homeLang; }
     select(null);                                   // other projects brighten (CSS transition)
     d.classList.add('is-closing');                  // project fades out (CSS transition)
-    await wait(320);
+    await wait(240);
 
     const cards = [...grid.querySelectorAll('.card:not([hidden])')];
     const cardGone = land || (card && card.getBoundingClientRect().bottom < HEADER);   // thumbnail scrolled off the top
