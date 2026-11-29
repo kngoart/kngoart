@@ -56,7 +56,7 @@ function videoInfo(url = '') {
 function group(cat = '') {
   const c = cat.toLowerCase();
   if (c.includes('commercial')) return 'commercial';
-  if (c.includes('music')) return 'music-video';
+  if (c.includes('music') || c.includes('dance')) return 'music-video';
   if (c.includes('documentary')) return 'documentary';
   return 'narrative';
 }
