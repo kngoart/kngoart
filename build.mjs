@@ -21,8 +21,11 @@ const YEAR = new Date().getFullYear();
 // ---------- helpers ----------
 const esc = (s = '') => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const rich = (s = '') => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const paras = (s = '') => String(s).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
-  .map((p) => `<p>${esc(p)}</p>`).join('\n');
+  .map((p) => `<p>${rich(p)}</p>`).join('\n');
+// "Khánh Ngô" → <b>Khánh</b> <span>Ngô</span> for weight contrast
+const splitName = (n) => { const [a, ...b] = n.split(' '); return `<b>${esc(a)}</b> <i>${esc(b.join(' '))}</i>`; };
 
 const isSqs = (u) => /squarespace-cdn\.com/.test(u);
 function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 } = {}) {
@@ -65,14 +68,14 @@ const T = {
     narrative: 'Narrative', documentary: 'Documentary', stills: 'Stills', bts: 'Behind the scenes',
     credits: 'Credits', next: 'Next project', back: 'All work', play: 'Play film', contact: 'Contact',
     selected: 'Selected work', from_set: 'From set', gear: 'Own kit', email: 'Email',
-    nofilm: 'Film available on request.', skip: 'Skip to content', lang_label: 'Tiếng Việt', notfound: 'Page not found.',
+    nofilm: 'Film available on request.', skip: 'Skip to content', lang_label: 'Tiếng Việt', notfound: 'Page not found.', copy: 'Copy link', copied: 'Link copied', close: 'Close', open_page: 'Open page',
   },
   vi: {
     work: 'Dự án', about: 'Giới thiệu', all: 'Tất cả', commercial: 'Quảng cáo', 'music-video': 'MV ca nhạc',
     narrative: 'Phim truyện', documentary: 'Phim tài liệu', stills: 'Khung hình', bts: 'Hậu trường',
     credits: 'Ê-kíp', next: 'Dự án tiếp theo', back: 'Tất cả dự án', play: 'Xem phim', contact: 'Liên hệ',
     selected: 'Dự án tiêu biểu', from_set: 'Trên phim trường', gear: 'Thiết bị riêng', email: 'Email',
-    nofilm: 'Phim có thể gửi khi được yêu cầu.', skip: 'Đến nội dung', lang_label: 'English', notfound: 'Không tìm thấy trang.',
+    nofilm: 'Phim có thể gửi khi được yêu cầu.', skip: 'Đến nội dung', lang_label: 'English', notfound: 'Không tìm thấy trang.', copy: 'Sao chép link', copied: 'Đã sao chép', close: 'Đóng', open_page: 'Mở trang riêng',
   },
 };
 const pre = (lang) => (lang === 'vi' ? '/vi' : '');
@@ -107,14 +110,14 @@ ${ogImage ? `<meta property="og:image" content="${esc(imgUrl(ogImage, 1500))}">\
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.squarespace-cdn.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 ${ld}
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">${t.skip}</a>
 <header class="site-header">
-  <a class="wordmark" href="${pre(lang)}/">${esc(S.name)}</a>
+  <a class="wordmark" href="${pre(lang)}/">${splitName(S.name)}</a>
   <nav aria-label="Main">
     <a href="${pre(lang)}/#work">${t.work}</a>
     <a href="${pre(lang)}/about/">${t.about}</a>
@@ -134,6 +137,8 @@ ${body}
   </div>
   <div class="muted">© ${YEAR} ${esc(S.name)}</div>
 </footer>
+<div class="lightbox" hidden><button class="lb-close" aria-label="${t.close}">×</button><img alt=""></div>
+<script>window.KN = ${JSON.stringify({ copy: t.copy, copied: t.copied, close: t.close, open: t.open_page, lang })};</script>
 <script src="/assets/site.js" defer></script>
 </body>
 </html>`;
@@ -163,7 +168,7 @@ function hero(lang) {
   return `<section class="hero" aria-label="Showreel">
   <div class="hero-media">${media}</div>
   <div class="hero-text">
-    <h1>${esc(S.name)} <span>${esc(L(S, 'role', lang))}</span></h1>
+    <h1><span class="name">${splitName(S.name)}</span><span class="role">${esc(L(S, 'role', lang))}</span></h1>
     <p>${esc(L(S, 'base', lang))}</p>
   </div>
   <a class="hero-cue" href="#work" aria-label="${t.work}"><span></span></a>
@@ -177,9 +182,9 @@ function grid(lang) {
     <button class="is-on" data-filter="all">${t.all}</button>
     ${groups.map((g) => `<button data-filter="${g}">${t[g]}</button>`).join('')}
   </div>`;
-  const cards = projects.map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}">
+  const cards = projects.map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}" data-slug="${p.slug}">
     <div class="card-img">${img(p.thumbnail, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title, w: 1000, eager: i < 2 })}</div>
-    <div class="card-meta"><h2>${esc(p.title)}</h2><span>${esc(p.category)} · ${esc(p.location)}</span></div>
+    <div class="card-meta"><h2>${esc(p.title)}</h2><span><b>${esc(p.category)}</b> · ${esc(p.location)}</span></div>
   </a>`).join('\n');
   return `<section id="work" class="work">
   <div class="work-head"><h2 class="label">${t.selected}</h2>${filters}</div>
@@ -215,8 +220,11 @@ function projectPage(p, idx, lang) {
   const desc = summary || `${p.title} – ${p.category} (${p.location}). ${p.role}: ${S.name_ascii}. ${(p.bts_notes || '').split(/\n/)[0].slice(0, 110)}`;
   const body = `<article class="project">
   <header class="project-head">
-    <h1>${esc(p.title)}</h1>
-    <p class="meta">${esc(p.role)} <span>·</span> ${esc(p.category)} <span>·</span> ${esc(p.location)}${p.year ? ` <span>·</span> ${esc(p.year)}` : ''}</p>
+    <div>
+      <h1>${esc(p.title)}</h1>
+      <p class="meta"><b>${esc(p.category)}</b> <span>·</span> ${esc(p.location)}${p.year ? ` <span>·</span> ${esc(p.year)}` : ''} <span>·</span> <i>${esc(p.role)}</i></p>
+    </div>
+    <button class="copy-link" data-url="${SITE}${pre(lang)}/work/${p.slug}/">${t.copy}</button>
   </header>
   ${player}
   ${summary ? `<div class="prose summary">${paras(summary)}</div>` : ''}
@@ -227,8 +235,7 @@ function projectPage(p, idx, lang) {
     <a class="back" href="${pre(lang)}/#work">← ${t.back}</a>
     <a class="next-link" href="${pre(lang)}/work/${next.slug}/"><span class="label">${t.next}</span>${esc(next.title)} →</a>
   </nav>
-</article>
-<div class="lightbox" hidden><button class="lb-close" aria-label="Close">×</button><img alt=""></div>`;
+</article>`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, genre: p.category,
     url: `${SITE}${pre(lang)}/work/${p.slug}/`, image: imgUrl(poster, 1500), contentLocation: p.location,
@@ -251,7 +258,7 @@ function aboutPage(lang) {
   const body = `<section class="about">
   <div class="about-portrait">${img(A.portrait, { sizes: '(min-width: 900px) 40vw, 100vw', alt: S.name + ' – cinematographer', eager: true, w: 1000 })}</div>
   <div class="about-text">
-    <h1>${esc(L(A, 'headline', lang))}</h1>
+    <h1>${rich(L(A, 'headline', lang))}</h1>
     <div class="prose">${paras(L(A, 'body', lang))}</div>
     <p class="gear"><span class="label">${t.gear}</span>${esc(L(A, 'gear', lang))}</p>
   </div>

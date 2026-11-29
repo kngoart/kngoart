@@ -67,9 +67,9 @@ collections:
         format: json
         fields:
           - { name: portrait, label: Portrait, widget: image }
-          - { name: headline_en, label: "Headline (EN)", widget: string }
+          - { name: headline_en, label: "Headline (EN)", widget: string, hint: "**bold part** works here too." }
           - { name: headline_vi, label: "Headline (VI)", widget: string }
-          - { name: body_en, label: "About text (EN)", widget: text }
+          - { name: body_en, label: "About text (EN)", widget: text, hint: "Wrap words in **double asterisks** to make them bold." }
           - { name: body_vi, label: "About text (VI)", widget: text }
           - { name: gear_en, label: "Own kit (EN)", widget: string }
           - { name: gear_vi, label: "Own kit (VI)", widget: string }
