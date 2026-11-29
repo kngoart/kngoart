@@ -238,3 +238,27 @@ i { font-style: normal; }
 }
 .card:hover .card-img img { transform: scale(1.06); }
 .card .card-meta { transition: opacity .35s ease; }
+
+/* ===== smoother motion (drawer is animated by JS on one timeline with the scroll) ===== */
+html { overflow-anchor: none; }              /* stop the browser "correcting" scroll mid-animation */
+.drawer { transition: none; will-change: height; }
+.drawer .project { opacity: 1; transform: none; transition: none; }
+.drawer-body { transition: opacity .32s ease, transform .45s cubic-bezier(.22,.61,.36,1); }
+.drawer.is-fading .drawer-body { opacity: 0; transform: translateY(-8px); transition: opacity .17s ease, transform .17s ease; }
+.drawer-notch { transition: none; }
+.drawer.is-ready .drawer-notch { transition: left .45s cubic-bezier(.22,.61,.36,1); }
+.card.is-loading { cursor: progress; }
+
+/* filters: cards fade out, swap, fade back in */
+.grid .card { transition: opacity .22s ease; }
+.grid.is-filtering .card { opacity: 0; }
+
+/* lightbox fades in/out and crossfades between stills */
+.lightbox { opacity: 0; transition: opacity .26s ease; }
+.lightbox.is-on { opacity: 1; }
+.lightbox img { transition: opacity .25s ease, transform .35s cubic-bezier(.22,.61,.36,1); transform: scale(.985); }
+.lightbox.is-on img { transform: none; }
+.lightbox img.is-loading { opacity: 0; }
+
+/* hover zoom: GPU-friendly */
+.card-img { transform: translateZ(0); }
