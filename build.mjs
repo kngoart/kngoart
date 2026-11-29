@@ -27,6 +27,36 @@ const paras = (s = '') => String(s).split(/\n\s*\n/).map((p) => p.trim()).filter
 // "Khánh Ngô" → <b>Khánh</b> <span>Ngô</span> for weight contrast
 const splitName = (n) => { const [a, ...b] = n.split(' '); return `<b>${esc(a)}</b> <i>${esc(b.join(' '))}</i>`; };
 
+// Read a local image's pixel size from its file header (JPEG/PNG), so each frame keeps its true aspect ratio
+const dimCache = new Map();
+function dims(u) {
+  if (!u || /^https?:/.test(u)) return null;
+  if (dimCache.has(u)) return dimCache.get(u);
+  let r = null;
+  try {
+    const b = fs.readFileSync(path.join(ROOT, u.replace(/^\//, '')));
+    if (b[0] === 0x89 && b[1] === 0x50) r = { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    else if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+      const k = b.toString('ascii', 12, 16);
+      if (k === 'VP8X') r = { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+      else if (k === 'VP8L') { const n = b.readUInt32LE(21); r = { w: 1 + (n & 0x3fff), h: 1 + ((n >> 14) & 0x3fff) }; }
+      else if (k === 'VP8 ') r = { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    }
+    else if (b[0] === 0xff && b[1] === 0xd8) {
+      let i = 2;
+      while (i < b.length) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const m = b[i + 1];
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { r = { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) }; break; }
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+    }
+  } catch { r = null; }
+  dimCache.set(u, r);
+  return r;
+}
+const ratioStyle = (u) => { const d = dims(u); return d ? ` style="aspect-ratio: ${d.w} / ${d.h}"` : ''; };
+
 const isSqs = (u) => /squarespace-cdn\.com/.test(u);
 function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 } = {}) {
   if (!u) return '';
@@ -36,7 +66,8 @@ function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 }
     const srcset = [500, 750, 1000, 1500, 2500].map((x) => `${base}?format=${x}w ${x}w`).join(', ');
     return `<img class="${cls}" src="${base}?format=${w}w" srcset="${srcset}" sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
   }
-  return `<img class="${cls}" src="${esc(u)}" sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
+  const d = dims(u);
+  return `<img class="${cls}" src="${esc(u)}"${d ? ` width="${d.w}" height="${d.h}"` : ''} sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
 }
 // full-size link for the lightbox: local images stay relative so they load from whatever address the site is on
 const fullUrl = (u, w = 2500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : u);
@@ -225,12 +256,12 @@ function projectPage(p, idx, lang) {
   const poster = p.stills?.[0] || p.thumbnail;
   // no video: skip the player entirely and open straight on the stills (first still included)
   const player = v
-    ? `<div class="player" data-embed="${esc(v.embed)}">
+    ? `<div class="player" data-embed="${esc(v.embed)}"${ratioStyle(poster)}>
         ${img(poster, { eager: true, alt: p.title + ' – film still' })}
         <button class="play" aria-label="${t.play}: ${esc(p.title)}"><span></span>${t.play}</button>
       </div>`
     : '';
-  const stills = (p.stills || []).slice(v ? 1 : 0).map((u, i) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');
+  const stills = (p.stills || []).slice(v ? 1 : 0).map((u, i) => `<button class="still" data-full="${esc(fullUrl(u))}"${ratioStyle(u)}>${img(u, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');
   const btsNotes = (lang === 'vi' && p.bts_notes_vi) ? p.bts_notes_vi : p.bts_notes;
   const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { sizes: '(min-width: 900px) 33vw, 50vw', alt: p.title + ' – behind the scenes', w: 750 })}</button>`).join('\n');
   const summary = (lang === 'vi' && p.summary_vi) ? p.summary_vi : (p.summary || '');
