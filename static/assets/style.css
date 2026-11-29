@@ -291,3 +291,12 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .stills-grid { gap: 0; }
 .stills-grid .still { padding: 0; border: 0; }
 .stills-grid .still img { display: block; }
+
+/* behind the scenes: notes first, then photos laid out like the stills — 2 across, edge to edge, all 16:9 */
+.bts-cols { display: block; }
+.bts-cols .prose { margin-bottom: clamp(24px, 3vw, 36px); }
+.bts-grid { grid-template-columns: repeat(2, 1fr); gap: 0; }
+.bts-grid .still { aspect-ratio: 16 / 9; padding: 0; border: 0; }
+.bts-grid .still img { display: block; }
+.about-bts-grid figure { aspect-ratio: 16 / 9; }
+@media (max-width: 760px) { .bts-grid { grid-template-columns: 1fr; } }

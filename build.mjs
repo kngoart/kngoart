@@ -263,7 +263,7 @@ function projectPage(p, idx, lang) {
     : '';
   const stills = (p.stills || []).slice(v ? 1 : 0).map((u, i) => `<button class="still" data-full="${esc(fullUrl(u))}"${ratioStyle(u)}>${img(u, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');
   const btsNotes = (lang === 'vi' && p.bts_notes_vi) ? p.bts_notes_vi : p.bts_notes;
-  const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { sizes: '(min-width: 900px) 33vw, 50vw', alt: p.title + ' – behind the scenes', w: 750 })}</button>`).join('\n');
+  const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { alt: p.title + ' – behind the scenes', w: 1000, sizes: '(min-width: 900px) 50vw, 100vw' })}</button>`).join('\n');
   const summary = (lang === 'vi' && p.summary_vi) ? p.summary_vi : (p.summary || '');
   const desc = summary || `${p.title} – ${p.category} (${p.location}). ${p.role}: ${S.name_ascii}. ${(p.bts_notes || '').split(/\n/)[0].slice(0, 110)}`;
   const body = `<article class="project">
