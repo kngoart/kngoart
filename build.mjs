@@ -57,22 +57,21 @@ function group(cat = '') {
   const c = cat.toLowerCase();
   if (c.includes('commercial')) return 'commercial';
   if (c.includes('music') || c.includes('dance')) return 'music-video';
-  if (c.includes('documentary')) return 'documentary';
-  return 'narrative';
+  return 'film';   // narrative fiction + documentary
 }
 
 // ---------- i18n ----------
 const T = {
   en: {
     work: 'Work', about: 'About', all: 'All', commercial: 'Commercial', 'music-video': 'Music Video',
-    narrative: 'Narrative', documentary: 'Documentary', stills: 'Stills', bts: 'Behind the scenes',
+    film: 'Film', stills: 'Stills', bts: 'Behind the scenes',
     credits: 'Credits', next: 'Next project', back: 'All work', play: 'Play film', contact: 'Contact',
     selected: 'Selected work', from_set: 'From set', gear: 'Own kit', email: 'Email',
     nofilm: 'Film available on request.', skip: 'Skip to content', lang_label: 'Tiếng Việt', notfound: 'Page not found.', copy: 'Copy link', copied: 'Link copied', close: 'Close', open_page: 'Open page',
   },
   vi: {
     work: 'Dự án', about: 'Giới thiệu', all: 'Tất cả', commercial: 'Quảng cáo', 'music-video': 'MV ca nhạc',
-    narrative: 'Phim truyện', documentary: 'Phim tài liệu', stills: 'Khung hình', bts: 'Hậu trường',
+    film: 'Phim', stills: 'Khung hình', bts: 'Hậu trường',
     credits: 'Ê-kíp', next: 'Dự án tiếp theo', back: 'Tất cả dự án', play: 'Xem phim', contact: 'Liên hệ',
     selected: 'Dự án tiêu biểu', from_set: 'Trên phim trường', gear: 'Thiết bị riêng', email: 'Email',
     nofilm: 'Phim có thể gửi khi được yêu cầu.', skip: 'Đến nội dung', lang_label: 'English', notfound: 'Không tìm thấy trang.', copy: 'Sao chép link', copied: 'Đã sao chép', close: 'Đóng', open_page: 'Mở trang riêng',
@@ -177,7 +176,7 @@ function hero(lang, asHome = true) {
 
 function grid(lang, open = null) {
   const t = T[lang];
-  const groups = ['commercial', 'music-video', 'narrative', 'documentary'].filter((g) => projects.some((p) => group(p.category) === g));
+  const groups = ['commercial', 'music-video', 'film'].filter((g) => projects.some((p) => group(p.category) === g));
   const filters = `<div class="filters" role="group" aria-label="Filter">
     <button class="is-on" data-filter="all">${t.all}</button>
     ${groups.map((g) => `<button data-filter="${g}">${t[g]}</button>`).join('')}
