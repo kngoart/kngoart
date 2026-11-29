@@ -232,9 +232,9 @@ i { font-style: normal; }
 /* smooth, subtle hover zoom (eases in slowly, settles back gently) */
 .card .card-img img {
   transform: scale(1.001);
-  transition: transform 1.4s cubic-bezier(.22,.61,.36,1), opacity .5s ease, filter .5s ease;
+  transition: transform .6s cubic-bezier(.22,.61,.36,1), opacity .35s ease, filter .35s ease;
   will-change: transform;
   backface-visibility: hidden;
 }
 .card:hover .card-img img { transform: scale(1.035); }
-.card .card-meta { transition: opacity .5s ease; }
+.card .card-meta { transition: opacity .35s ease; }
