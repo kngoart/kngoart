@@ -54,6 +54,15 @@ function videoInfo(url = '') {
   return null;
 }
 
+// Credits: one per line as "role: names" → role in light text, names in bold
+function creditsHtml(text = '') {
+  return String(text).split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => {
+    const i = l.indexOf(':');
+    if (i < 0) return `<span class="credit"><b>${esc(l)}</b></span>`;
+    return `<span class="credit"><span class="role">${esc(l.slice(0, i).trim())}</span> <b>${esc(l.slice(i + 1).trim())}</b></span>`;
+  }).join(' ');
+}
+
 // Category → filter group
 function group(cat = '') {
   const c = cat.toLowerCase();
@@ -239,7 +248,7 @@ function projectPage(p, idx, lang) {
   ${stills ? `<section class="stills${v ? '' : ' is-first'}" aria-label="${t.stills}"><h2 class="label">${t.stills}</h2><div class="stills-grid">${stills}</div></section>` : ''}
   ${!v && summary ? `<div class="prose summary">${paras(summary)}</div>` : ''}
   ${(btsNotes || btsImgs) ? `<section class="bts"><h2 class="label">${t.bts}</h2><div class="bts-cols"><div class="prose">${paras(btsNotes)}</div>${btsImgs ? `<div class="bts-grid">${btsImgs}</div>` : ''}</div></section>` : ''}
-  ${p.credits ? `<section class="credits"><h2 class="label">${t.credits}</h2><p>${esc(p.credits)}</p></section>` : ''}
+  ${p.credits ? `<section class="credits"><h2 class="label">${t.credits}</h2><p>${creditsHtml(p.credits)}</p></section>` : ''}
   <nav class="next" aria-label="${t.next}">
     <a class="back" href="${pre(lang)}/#work">← ${t.back}</a>
     <a class="next-link" href="${pre(lang)}/work/${next.slug}/"><span class="label">${t.next}</span>${esc(next.title)} →</a>

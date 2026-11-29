@@ -283,3 +283,9 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 
 /* projects without a video open straight on the stills */
 .stills.is-first { margin-top: 8px; }
+
+/* credits: light roles, bold names (as on the old site) */
+.credits p { color: var(--muted); font-weight: 300; }
+.credits .credit { margin-right: .45em; }
+.credits .role { font-weight: 300; }
+.credits b { font-weight: 600; color: var(--fg); }

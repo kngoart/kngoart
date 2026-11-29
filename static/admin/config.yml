@@ -56,7 +56,7 @@ collections:
         widget: list
         required: false
         field: { name: image, label: Photo, widget: image }
-      - { name: credits, label: Credits, widget: text, required: false }
+      - { name: credits, label: Credits, widget: text, required: false, hint: 'One credit per line, written as  role: names  (e.g. gaffer: Duong Nguyen). Roles show in light text, names in bold.' }
 
   - name: pages
     label: Pages
