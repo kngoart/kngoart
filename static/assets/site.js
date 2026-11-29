@@ -1,5 +1,5 @@
 (() => {
-  const KN = window.KN || { copy: 'Copy link', copied: 'Link copied', close: 'Close', open: 'Open page' };
+  const KN = window.KN || { copy: 'Copy link', copied: 'Link copied', close: 'Close', home: '/', homeTitle: document.title, homeLang: '/vi/' };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let drawer = null, activeCard = null; // project drawer state (home page only)
 
@@ -70,10 +70,10 @@
 
   // ---------- project drawer: opens under the clicked row, URL = the project's own page ----------
   if (!grid) return;
-  const homeURL = location.pathname;           // "/" or "/vi/"
-  const homeTitle = document.title;
+  const homeURL = KN.home;            // "/" or "/vi/"
+  const homeTitle = KN.homeTitle;
   const langLink = document.querySelector('.site-header .lang');
-  const homeLangHref = langLink?.getAttribute('href');
+  const homeLangHref = KN.homeLang;
   const cache = new Map();
 
   const fetchProject = (url) => {
@@ -87,12 +87,12 @@
   };
 
   // last visible card in the same row as `card`
+  // (worked out from the column count, so an open drawer can't distort it)
   const rowEnd = (card) => {
     const cards = [...grid.querySelectorAll('.card:not([hidden])')];
-    const top = card.offsetTop;
-    let last = card;
-    for (const c of cards.slice(cards.indexOf(card))) { if (c.offsetTop !== top) break; last = c; }
-    return last;
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+    const i = cards.indexOf(card);
+    return cards[Math.min(cards.length - 1, Math.floor(i / cols) * cols + cols - 1)];
   };
 
   const placeNotch = () => {
@@ -137,14 +137,12 @@
       d = document.createElement('div');
       d.className = 'drawer';
       d.innerHTML = `<div class="drawer-inner"><span class="drawer-notch"></span>
-        <div class="drawer-bar"><a class="open-page" href="${url}">${KN.open} ↗</a><button class="x" aria-label="${KN.close}">×</button></div>
+        <div class="drawer-bar"><button class="x" aria-label="${KN.close}">×</button></div>
         <div class="drawer-body"><p class="drawer-loading">…</p></div></div>`;
-      d.querySelector('.x').addEventListener('click', () => closeDrawer(true));
       anchor.after(d);
     }
     drawer = d; activeCard = card;
     card.classList.add('is-active'); grid.classList.add('has-active');
-    d.querySelector('.open-page').href = url;
     placeNotch();
 
     let data;
@@ -167,11 +165,26 @@
   }
 
   grid.addEventListener('click', (e) => {
+    if (e.target.closest('.drawer .x')) { e.preventDefault(); closeDrawer(true); return; }
     const card = e.target.closest('.card');
     if (!card || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let cmd-click open a new tab
     e.preventDefault();
     openDrawer(card);
   });
+  // opened from a shared project link: the drawer is already in the HTML — put it under the right row
+  const pre = grid.querySelector('.drawer');
+  if (pre) {
+    drawer = pre;
+    activeCard = grid.querySelector(`.card[data-slug="${grid.dataset.open}"]`);
+    activeCard?.classList.add('is-active');
+    cache.set(activeCard.getAttribute('href'), Promise.resolve({ node: pre.querySelector('.project'), title: document.title, langHref: langLink?.getAttribute('href') }));
+    const fix = () => { const a = rowEnd(activeCard); if (drawer.previousElementSibling !== a) a.after(drawer); placeNotch(); };
+    fix();
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, activeCard.getBoundingClientRect().top + window.scrollY - 70);
+    window.addEventListener('load', () => { fix(); window.scrollTo(0, activeCard.getBoundingClientRect().top + window.scrollY - 70); });
+  }
+
   // prefetch on hover / touch so the drawer opens instantly
   const prefetch = (e) => { const c = e.target.closest?.('.card'); if (c) fetchProject(c.getAttribute('href')).catch(() => {}); };
   grid.addEventListener('pointerover', prefetch);

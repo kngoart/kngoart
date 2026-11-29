@@ -138,7 +138,7 @@ ${body}
   <div class="muted">© ${YEAR} ${esc(S.name)}</div>
 </footer>
 <div class="lightbox" hidden><button class="lb-close" aria-label="${t.close}">×</button><img alt=""></div>
-<script>window.KN = ${JSON.stringify({ copy: t.copy, copied: t.copied, close: t.close, open: t.open_page, lang })};</script>
+<script>window.KN = ${JSON.stringify({ copy: t.copy, copied: t.copied, close: t.close, lang, home: pre(lang) + '/', homeTitle: L(S, 'seo_title', lang), homeLang: lang === 'vi' ? '/' : '/vi/' })};</script>
 <script src="/assets/site.js" defer></script>
 </body>
 </html>`;
@@ -154,7 +154,7 @@ const personLD = {
 };
 
 // ---------- pages ----------
-function hero(lang) {
+function hero(lang, asHome = true) {
   const t = T[lang];
   const reel = videoInfo(S.hero_reel || '');
   let media = '';
@@ -168,14 +168,14 @@ function hero(lang) {
   return `<section class="hero" aria-label="Showreel">
   <div class="hero-media">${media}</div>
   <div class="hero-text">
-    <h1><span class="name">${splitName(S.name)}</span><span class="role">${esc(L(S, 'role', lang))}</span></h1>
+    <${asHome ? 'h1' : 'p'} class="hero-title"><span class="name">${splitName(S.name)}</span><span class="role">${esc(L(S, 'role', lang))}</span></${asHome ? 'h1' : 'p'}>
     <p>${esc(L(S, 'base', lang))}</p>
   </div>
   <a class="hero-cue" href="#work" aria-label="${t.work}"><span></span></a>
 </section>`;
 }
 
-function grid(lang) {
+function grid(lang, open = null) {
   const t = T[lang];
   const groups = ['commercial', 'music-video', 'narrative', 'documentary'].filter((g) => projects.some((p) => group(p.category) === g));
   const filters = `<div class="filters" role="group" aria-label="Filter">
@@ -185,11 +185,17 @@ function grid(lang) {
   const cards = projects.map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}" data-slug="${p.slug}">
     <div class="card-img">${img(p.thumbnail, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title, w: 1000, eager: i < 2 })}</div>
     <div class="card-meta"><h2>${esc(p.title)}</h2><span><b>${esc(p.category)}</b> · ${esc(p.location)}</span></div>
-  </a>`).join('\n');
+  </a>${open && open.slug === p.slug ? drawerHTML(lang, open.html) : ''}`).join('\n');
   return `<section id="work" class="work">
   <div class="work-head"><h2 class="label">${t.selected}</h2>${filters}</div>
-  <div class="grid">${cards}</div>
+  <div class="grid${open ? ' has-active' : ''}"${open ? ` data-open="${open.slug}"` : ''}>${cards}</div>
 </section>`;
+}
+
+function drawerHTML(lang, inner) {
+  return `<div class="drawer is-open" style="height:auto"><div class="drawer-inner"><span class="drawer-notch"></span>
+    <div class="drawer-bar"><a class="x" href="${pre(lang)}/#work" aria-label="${T[lang].close}">×</a></div>
+    <div class="drawer-body">${inner}</div></div></div>`;
 }
 
 function homePage(lang) {
@@ -248,7 +254,8 @@ function projectPage(p, idx, lang) {
   return layout({
     lang, pathEn: `/work/${p.slug}/`, pathVi: `/vi/work/${p.slug}/`,
     title: `${p.title} – ${p.category} | ${S.name_ascii}, ${lang === 'vi' ? 'Đạo diễn hình ảnh' : 'Cinematographer'}`,
-    description: desc.slice(0, 160), ogImage: poster, jsonld: [ld, crumbs], body, bodyClass: 'page-project',
+    description: desc.slice(0, 160), ogImage: poster, jsonld: [ld, crumbs], bodyClass: 'home has-open',
+    body: hero(lang, false) + grid(lang, { slug: p.slug, html: body }),
   });
 }
 
