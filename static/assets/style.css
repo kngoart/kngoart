@@ -280,3 +280,6 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .drawer.is-closing { opacity: 0; }
 .grid .card { transition: opacity .24s cubic-bezier(.2,.7,.3,1); }
 .grid .card.is-veiled { opacity: 0; transition: none; }
+
+/* projects without a video open straight on the stills */
+.stills.is-first { margin-top: 8px; }

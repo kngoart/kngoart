@@ -214,13 +214,14 @@ function projectPage(p, idx, lang) {
   const next = projects[(idx + 1) % projects.length];
   const v = videoInfo(p.video);
   const poster = p.stills?.[0] || p.thumbnail;
+  // no video: skip the player entirely and open straight on the stills (first still included)
   const player = v
     ? `<div class="player" data-embed="${esc(v.embed)}">
         ${img(poster, { eager: true, alt: p.title + ' – film still' })}
         <button class="play" aria-label="${t.play}: ${esc(p.title)}"><span></span>${t.play}</button>
       </div>`
-    : `<div class="player is-static">${img(poster, { eager: true, alt: p.title + ' – film still' })}<p class="nofilm">${t.nofilm}</p></div>`;
-  const stills = (p.stills || []).slice(1).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title + ' – film still', w: 1000 })}</button>`).join('\n');
+    : '';
+  const stills = (p.stills || []).slice(v ? 1 : 0).map((u, i) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');
   const btsNotes = (lang === 'vi' && p.bts_notes_vi) ? p.bts_notes_vi : p.bts_notes;
   const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { sizes: '(min-width: 900px) 33vw, 50vw', alt: p.title + ' – behind the scenes', w: 750 })}</button>`).join('\n');
   const summary = (lang === 'vi' && p.summary_vi) ? p.summary_vi : (p.summary || '');
@@ -234,8 +235,9 @@ function projectPage(p, idx, lang) {
     <button class="copy-link" data-url="${SITE}${pre(lang)}/work/${p.slug}/">${t.copy}</button>
   </header>
   ${player}
-  ${summary ? `<div class="prose summary">${paras(summary)}</div>` : ''}
-  ${stills ? `<section class="stills" aria-label="${t.stills}"><h2 class="label">${t.stills}</h2><div class="stills-grid">${stills}</div></section>` : ''}
+  ${v && summary ? `<div class="prose summary">${paras(summary)}</div>` : ''}
+  ${stills ? `<section class="stills${v ? '' : ' is-first'}" aria-label="${t.stills}"><h2 class="label">${t.stills}</h2><div class="stills-grid">${stills}</div></section>` : ''}
+  ${!v && summary ? `<div class="prose summary">${paras(summary)}</div>` : ''}
   ${(btsNotes || btsImgs) ? `<section class="bts"><h2 class="label">${t.bts}</h2><div class="bts-cols"><div class="prose">${paras(btsNotes)}</div>${btsImgs ? `<div class="bts-grid">${btsImgs}</div>` : ''}</div></section>` : ''}
   ${p.credits ? `<section class="credits"><h2 class="label">${t.credits}</h2><p>${esc(p.credits)}</p></section>` : ''}
   <nav class="next" aria-label="${t.next}">
