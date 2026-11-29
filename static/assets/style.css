@@ -228,3 +228,13 @@ i { font-style: normal; }
 .grid.has-active .card:not(.is-active):hover .card-meta { opacity: .8; }
 .card.is-active .card-img { outline: 1px solid rgba(232,229,222,.55); outline-offset: 5px; }
 .card.is-active .card-meta h2 { color: #fff; }
+
+/* smooth, subtle hover zoom (eases in slowly, settles back gently) */
+.card .card-img img {
+  transform: scale(1.001);
+  transition: transform 1.4s cubic-bezier(.22,.61,.36,1), opacity .5s ease, filter .5s ease;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.card:hover .card-img img { transform: scale(1.035); }
+.card .card-meta { transition: opacity .5s ease; }
