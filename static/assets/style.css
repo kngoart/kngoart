@@ -288,3 +288,8 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .credits p { color: var(--muted); font-weight: 300; }
 .credits .role { font-weight: 300; }
 .credits b { font-weight: 600; color: var(--fg); }
+
+/* stills sit edge to edge, no gaps */
+.stills-grid { gap: 0; }
+.stills-grid .still { padding: 0; border: 0; }
+.stills-grid .still img { display: block; }
