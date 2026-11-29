@@ -64,7 +64,7 @@ function group(cat = '') {
 const T = {
   en: {
     work: 'Work', about: 'About', all: 'All', commercial: 'Commercial', 'music-video': 'Music Video',
-    film: 'Film', stills: 'Stills', bts: 'Behind the scenes',
+    film: 'Films', stills: 'Stills', bts: 'Behind the scenes',
     credits: 'Credits', next: 'Next project', back: 'All work', play: 'Play film', contact: 'Contact',
     selected: 'Selected work', from_set: 'From set', gear: 'Own kit', email: 'Email',
     nofilm: 'Film available on request.', skip: 'Skip to content', lang_label: 'Tiếng Việt', notfound: 'Page not found.', copy: 'Copy link', copied: 'Link copied', close: 'Close', open_page: 'Open page',
