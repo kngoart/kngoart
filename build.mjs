@@ -38,6 +38,8 @@ function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 }
   }
   return `<img class="${cls}" src="${esc(u)}" sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
 }
+// full-size link for the lightbox: local images stay relative so they load from whatever address the site is on
+const fullUrl = (u, w = 2500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : u);
 const imgUrl = (u, w = 1500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : (u.startsWith('http') ? u : SITE + u));
 
 function videoInfo(url = '') {
@@ -218,9 +220,9 @@ function projectPage(p, idx, lang) {
         <button class="play" aria-label="${t.play}: ${esc(p.title)}"><span></span>${t.play}</button>
       </div>`
     : `<div class="player is-static">${img(poster, { eager: true, alt: p.title + ' – film still' })}<p class="nofilm">${t.nofilm}</p></div>`;
-  const stills = (p.stills || []).slice(1).map((u) => `<button class="still" data-full="${esc(imgUrl(u, 2500))}">${img(u, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title + ' – film still', w: 1000 })}</button>`).join('\n');
+  const stills = (p.stills || []).slice(1).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title + ' – film still', w: 1000 })}</button>`).join('\n');
   const btsNotes = (lang === 'vi' && p.bts_notes_vi) ? p.bts_notes_vi : p.bts_notes;
-  const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(imgUrl(u, 2500))}">${img(u, { sizes: '(min-width: 900px) 33vw, 50vw', alt: p.title + ' – behind the scenes', w: 750 })}</button>`).join('\n');
+  const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { sizes: '(min-width: 900px) 33vw, 50vw', alt: p.title + ' – behind the scenes', w: 750 })}</button>`).join('\n');
   const summary = (lang === 'vi' && p.summary_vi) ? p.summary_vi : (p.summary || '');
   const desc = summary || `${p.title} – ${p.category} (${p.location}). ${p.role}: ${S.name_ascii}. ${(p.bts_notes || '').split(/\n/)[0].slice(0, 110)}`;
   const body = `<article class="project">
