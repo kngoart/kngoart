@@ -300,3 +300,6 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .bts-grid .still img { display: block; }
 .about-bts-grid figure { aspect-ratio: 16 / 9; }
 @media (max-width: 760px) { .bts-grid { grid-template-columns: 1fr; } }
+
+/* BTS notes span the full content width, aligned with the photos and other sections */
+.bts .prose { max-width: none; }
