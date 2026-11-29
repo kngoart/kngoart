@@ -176,7 +176,7 @@ function hero(lang, asHome = true) {
 
 function grid(lang, open = null) {
   const t = T[lang];
-  const groups = ['commercial', 'music-video', 'film'].filter((g) => projects.some((p) => group(p.category) === g));
+  const groups = ['film', 'music-video', 'commercial'].filter((g) => projects.some((p) => group(p.category) === g));
   const filters = `<div class="filters" role="group" aria-label="Filter">
     <button class="is-on" data-filter="all">${t.all}</button>
     ${groups.map((g) => `<button data-filter="${g}">${t[g]}</button>`).join('')}
