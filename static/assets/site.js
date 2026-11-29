@@ -111,7 +111,7 @@
     if (!drawer) return;
     const d = drawer;
     drawer = null;
-    activeCard?.classList.remove('is-active'); activeCard = null;
+    grid.querySelectorAll('.card.is-active').forEach((c) => c.classList.remove('is-active')); activeCard = null;
     grid.classList.remove('has-active');
     if (instant || reduce) d.remove();
     else { d.classList.remove('is-open'); setHeight(d, 0); d.addEventListener('transitionend', () => d.remove(), { once: true }); }
@@ -123,9 +123,10 @@
     if (activeCard === card) { closeDrawer(true); return; }
     const anchor = rowEnd(card);
     let d = drawer;
+    // always clear the previous selection first (any row)
+    grid.querySelectorAll('.card.is-active').forEach((c) => c.classList.remove('is-active'));
     if (d && d.previousElementSibling === anchor) {
       // same row: swap content in place
-      activeCard?.classList.remove('is-active');
     } else {
       if (d) {
         // remove the old drawer; if it sat above, compensate the scroll so nothing jumps
@@ -169,6 +170,7 @@
     const card = e.target.closest('.card');
     if (!card || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let cmd-click open a new tab
     e.preventDefault();
+    if (e.detail > 0) card.blur();
     openDrawer(card);
   });
   // opened from a shared project link: the drawer is already in the HTML — put it under the right row
