@@ -302,4 +302,4 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 @media (max-width: 760px) { .bts-grid { grid-template-columns: 1fr; } }
 
 /* BTS notes span the full content width, aligned with the photos and other sections */
-.bts .prose { max-width: none; }
+.bts .prose { max-width: none; font-size: clamp(15px, 0.6vw + 10px, 20px); line-height: 1.7; }
