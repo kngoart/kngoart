@@ -303,3 +303,14 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 
 /* BTS notes span the full content width, aligned with the photos and other sections */
 .bts .prose { max-width: none; font-size: clamp(15px, 0.6vw + 10px, 20px); line-height: 1.7; }
+
+/* text blocks on project pages sit in a centred reading column (~68 characters per line);
+   the page padding gives the side margins on small screens */
+.project .summary,
+.project .bts .prose,
+.project .credits p { max-width: 68ch; margin-left: auto; margin-right: auto; }
+.project .bts .prose { margin-bottom: clamp(28px, 4vw, 48px); }
+.project .credits p { max-width: 80ch; }
+@media (max-width: 760px) {
+  .project .summary, .project .bts .prose, .project .credits p { padding: 0 4px; }
+}
