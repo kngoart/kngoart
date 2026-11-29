@@ -266,7 +266,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 /* lighter, see-through header once scrolled (frosted glass + hairline so it still reads as a header) */
 .site-header { transition: background .35s ease, backdrop-filter .35s ease, -webkit-backdrop-filter .35s ease, box-shadow .35s ease; }
 .site-header.is-solid {
-  background: rgba(12,12,11,.5);
+  background: rgba(12,12,11,.6);
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
   backdrop-filter: blur(14px) saturate(1.15);
   box-shadow: 0 1px 0 rgba(232,229,222,.07);
