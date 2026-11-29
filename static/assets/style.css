@@ -271,3 +271,9 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
   backdrop-filter: blur(14px) saturate(1.15);
   box-shadow: 0 1px 0 rgba(232,229,222,.07);
 }
+
+/* closing = fade, not fold */
+.drawer { transition: opacity .32s ease; }
+.drawer.is-closing { opacity: 0; }
+.grid .card { transition: opacity .4s ease; }
+.grid .card.is-veiled { opacity: 0; transition: none; }

@@ -173,17 +173,32 @@
 
   const cardScrollTarget = (card) => Math.max(0, absTop(card) - HEADER);
 
-  async function closeDrawer(updateURL, keepScroll = false) {
+  // Close = a simple crossfade: the project fades out while the other projects brighten.
+  // The drawer is only removed once invisible; any layout change happens while nothing is on show,
+  // and the cards that were hidden behind it fade in.
+  // `stay` (optional): an element that must not move on screen (used when switching rows).
+  // `land` (optional): a card to arrive at (used when switching rows) — the jump happens while faded.
+  async function closeDrawer(updateURL, stay = null, land = null) {
     if (!drawer) return;
     const d = drawer, card = activeCard;
     drawer = null; activeCard = null;
-    select(null);
     if (updateURL) { history.pushState({}, '', KN.home); document.title = KN.homeTitle; if (langLink) langLink.href = KN.homeLang; }
-    const h = await trimToVisible(d);
-    // bring the thumbnail back into view only if it has scrolled off the top
-    const target = !keepScroll && card && absTop(card) < window.scrollY + HEADER ? cardScrollTarget(card) : null;
-    await glide(d, h, 0, target, 380, easeInOut);
+    select(null);                                   // other projects brighten (CSS transition)
+    d.classList.add('is-closing');                  // project fades out (CSS transition)
+    await wait(320);
+
+    const cards = [...grid.querySelectorAll('.card:not([hidden])')];
+    const cardGone = land || (card && card.getBoundingClientRect().bottom < HEADER);   // thumbnail scrolled off the top
+    const fadeIn = stay ? [] : (cardGone ? cards : cards.filter((c) => d.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING));
+    fadeIn.forEach((c) => c.classList.add('is-veiled'));
+    const keep = stay || (!cardGone ? card : null);
+    const before = keep ? keep.getBoundingClientRect().top : 0;
     d.remove();
+    if (keep) jump(window.scrollY + keep.getBoundingClientRect().top - before);   // nothing on screen moves
+    else if (land || card) jump(cardScrollTarget(land || card));                  // land on the thumbnail
+    void grid.offsetHeight;                                                       // commit before fading in
+    requestAnimationFrame(() => fadeIn.forEach((c) => c.classList.remove('is-veiled')));
+    await wait(stay ? 0 : 120);
   }
 
   function makeDrawer() {
@@ -209,7 +224,7 @@
       // same row: fade out, swap content, resize in place
       fromH = await trimToVisible(d);
     } else if (d) {
-      await closeDrawer(false, true);     // different row: fold the old one away (no detour back to it)
+      await closeDrawer(false, null, card); // different row: fade the old one away, land on the new card while faded
       d = null;
     }
     if (!d) { d = makeDrawer(); anchor.after(d); d.classList.add('is-fading'); }
