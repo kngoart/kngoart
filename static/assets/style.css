@@ -321,6 +321,6 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 @media (max-width: 760px) { .stills-grid, .bts-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1280px) { .stills-grid, .bts-grid { grid-template-columns: repeat(3, 1fr); } }
 
-/* portfolio gallery: wider side margins that grow with the screen (same as before on phones) */
-.work { --work-pad: max(var(--pad), calc(6vw - 20px)); padding-left: var(--work-pad); padding-right: var(--work-pad); }
+/* portfolio gallery: slim side margins that grow gently with the screen */
+.work { --work-pad: clamp(12px, 2.5vw + 4px, 64px); padding-left: var(--work-pad); padding-right: var(--work-pad); }
 .work .drawer { margin-left: calc(var(--work-pad) * -1); margin-right: calc(var(--work-pad) * -1); }
