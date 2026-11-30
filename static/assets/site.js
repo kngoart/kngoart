@@ -84,18 +84,40 @@
     } else if (e.key === 'Escape' && drawer) run(() => closeDrawer(true));
   });
 
-  // ---------- category filters (fade out, swap, fade in) ----------
+  // ---------- category filters (crossfade: old layout fades out while the new one fades in) ----------
   const grid = document.querySelector('.grid');
   const buttons = document.querySelectorAll('.filters button');
+  const XFADE = 420;
   buttons.forEach((b) => b.addEventListener('click', () => run(async () => {
     if (b.classList.contains('is-on')) return;
     if (drawer) await closeDrawer(true);
     buttons.forEach((x) => x.classList.toggle('is-on', x === b));
-    grid.classList.add('is-filtering');
-    await wait(220);
     const f = b.dataset.filter;
-    document.querySelectorAll('.card').forEach((c) => { c.hidden = f !== 'all' && c.dataset.group !== f; });
-    grid.classList.remove('is-filtering');
+    const cards = [...grid.querySelectorAll(':scope > .card')];
+    // a frozen copy of the current layout sits on top and fades away
+    const ghost = grid.cloneNode(true);
+    ghost.classList.add('grid-ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.inert = true;
+    const oldH = grid.offsetHeight;
+    cards.forEach((c) => { c.hidden = f !== 'all' && c.dataset.group !== f; });
+    if (reduce) return;
+    const shown = cards.filter((c) => !c.hidden);
+    shown.forEach((c) => c.classList.add('is-veiled'));
+    const newH = grid.offsetHeight;
+    grid.classList.add('is-crossfading');
+    grid.style.height = oldH + 'px';
+    grid.append(ghost);
+    grid.offsetHeight; // commit the starting state before animating
+    requestAnimationFrame(() => {
+      grid.style.height = newH + 'px';
+      ghost.style.opacity = '0';
+      shown.forEach((c) => c.classList.remove('is-veiled'));
+    });
+    await wait(XFADE);
+    ghost.remove();
+    grid.style.height = '';
+    grid.classList.remove('is-crossfading');
   })));
 
   // ---------- project drawer ----------

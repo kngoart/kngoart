@@ -249,9 +249,11 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .drawer.is-ready .drawer-notch { transition: left .45s cubic-bezier(.22,.61,.36,1); }
 .card.is-loading { cursor: progress; }
 
-/* filters: cards fade out, swap, fade back in */
-.grid .card { transition: opacity .22s ease; }
-.grid.is-filtering .card { opacity: 0; }
+/* filters: crossfade between the old and new layout (JS lays a fading copy of the old grid on top) */
+.grid { position: relative; }
+.grid.is-crossfading { overflow: clip; transition: height .42s cubic-bezier(.4,0,.2,1); }
+.grid.is-crossfading > .card { transition: opacity .42s ease; }
+.grid-ghost { position: absolute; top: 0; left: 0; width: 100%; margin: 0; pointer-events: none; transition: opacity .42s ease; }
 
 /* lightbox fades in/out and crossfades between stills */
 .lightbox { opacity: 0; transition: opacity .26s ease; }
