@@ -84,7 +84,7 @@
     } else if (e.key === 'Escape' && drawer) run(() => closeDrawer(true));
   });
 
-  // ---------- category filters (crossfade: old layout fades out while the new one fades in) ----------
+  // ---------- category filters (crossfade: the old layout dissolves into the new one) ----------
   const grid = document.querySelector('.grid');
   const buttons = document.querySelectorAll('.filters button');
   const XFADE = 420;
@@ -100,9 +100,12 @@
     ghost.setAttribute('aria-hidden', 'true');
     ghost.inert = true;
     const oldH = grid.offsetHeight;
+    const oldCount = cards.filter((c) => !c.hidden).length;
     cards.forEach((c) => { c.hidden = f !== 'all' && c.dataset.group !== f; });
     if (reduce) return;
-    const shown = cards.filter((c) => !c.hidden);
+    // the new projects sit fully visible underneath, so each old thumbnail dissolves straight into
+    // the one taking its place (no dip to black); only slots that were empty before fade in
+    const shown = cards.filter((c) => !c.hidden).slice(oldCount);
     shown.forEach((c) => c.classList.add('is-veiled'));
     const newH = grid.offsetHeight;
     grid.classList.add('is-crossfading');
