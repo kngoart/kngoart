@@ -399,7 +399,9 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
   .contact-grid { grid-template-columns: 1.2fr 1fr; }
 }
 
-/* Behind the scenes: equal space above and below the text (no stacked margins from the last paragraph) */
+/* Behind the scenes on project pages: the heading + text sit balanced between the stills above and the photos below
+   (same --bts-space on both sides); 24px between the heading and the text; no stacked margin from the last paragraph */
+.project .bts { --bts-space: clamp(40px, 4.5vw, 64px); margin-top: var(--bts-space); }
 .bts .prose > :last-child { margin-bottom: 0; }
-.bts .bts-cols > .prose  { margin-bottom: 1.5rem; }
-.bts .label              { margin-bottom: 1.5rem; }
+.project .bts .bts-cols > .prose { margin-bottom: var(--bts-space); }
+.bts .label { margin-bottom: 1.5rem; }
