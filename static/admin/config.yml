@@ -8,8 +8,10 @@ backend:
 
 site_url: https://kngoart.com
 display_url: https://kngoart.com
-media_folder: images/uploads
-public_folder: /images/uploads
+# Point at images/ (not a subfolder) so the editor can find and preview both the
+# migrated images in images/sq/ and anything uploaded later.
+media_folder: images
+public_folder: /images
 
 slug:
   encoding: ascii
