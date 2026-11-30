@@ -16,6 +16,17 @@
   const HEADER = 70;
   // instant steps: CSS smooth-scrolling must not interfere with frame-by-frame motion
   const jump = (y) => window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  // smooth scrolling for in-page links only, switched on after the browser has done its own jump to #work on arrival
+  // (a page prepared in the background on link hover is only shown on click: land on #work instantly first, then switch it on)
+  const smoothOn = () => requestAnimationFrame(() => document.documentElement.classList.add('smooth-scroll'));
+  if (document.prerendering) {
+    document.addEventListener('prerenderingchange', () => {
+      const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (t) t.scrollIntoView({ behavior: 'instant' });
+      smoothOn();
+    }, { once: true });
+  } else if (document.readyState === 'complete') smoothOn();
+  else window.addEventListener('load', smoothOn, { once: true });
 
   // ---------- header goes solid after the hero ----------
   const header = document.querySelector('.site-header');

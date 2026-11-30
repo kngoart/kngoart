@@ -197,6 +197,7 @@ ${FONTS_HEAD}
 ${USES_SQS ? '<link rel="preconnect" href="https://images.squarespace-cdn.com">' : ''}
 <link rel="stylesheet" href="/assets/style.css?v=${V.css}">
 ${ld}
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":".site-header a"},"eagerness":"moderate"}]}</script>
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">${t.skip}</a>

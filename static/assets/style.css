@@ -11,7 +11,10 @@
   --track: 0.14em;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+/* smooth scrolling only for jumps within a page (site.js adds the class once the page has loaded),
+   so arriving from another page at /#work lands on the grid straight away instead of gliding down from the top */
+html.smooth-scroll { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 300 15px/1.65 var(--font); -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
@@ -405,3 +408,11 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .bts .prose > :last-child { margin-bottom: 0; }
 .project .bts .bts-cols > .prose { margin-bottom: var(--bts-space); }
 .bts .label { margin-bottom: 1.5rem; }
+
+/* moving between pages (Work ↔ About, language switch): a short crossfade instead of a blank cut.
+   The header is its own layer, so it stays put while the page underneath changes. */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+::view-transition-group(site-header) { animation-duration: .22s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
