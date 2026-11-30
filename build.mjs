@@ -29,6 +29,8 @@ const rich = (s = '') => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
 const paras = (s = '') => String(s).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
   .map((p) => `<p>${rich(p)}</p>`).join('\n');
 // "Khánh Ngô" → <b>Khánh</b> <span>Ngô</span> for weight contrast
+// header logo (from images/Kngoart_Logo.pdf), drawn in the text colour; shown at the top of pages with the slideshow
+const LOGO = '<svg class="wm-logo" viewBox="0 0 480 480" aria-hidden="true" focusable="false"><path d="M7.68 7.68V472.32M92.41 7.68V472.32M387.59 7.68V472.32M472.32 7.68V472.32M92.41 472.32L387.59 7.68M387.59 472.32L240 240" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const splitName = (n) => { const [a, ...b] = n.split(' '); return `<b>${esc(a)}</b> <i>${esc(b.join(' '))}</i>`; };
 
 // Read a local image's pixel size from its file header (JPEG/PNG), so each frame keeps its true aspect ratio
@@ -164,8 +166,8 @@ ${ld}
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">${t.skip}</a>
-<header class="site-header">
-  <a class="wordmark" href="${pre(lang)}/">${splitName(S.name)}</a>
+<header class="site-header${body.includes('class="hero"') ? ' has-hero' : ''}">
+  <a class="wordmark" href="${pre(lang)}/">${LOGO}<span class="wm-name">${splitName(S.name)}</span></a>
   <nav aria-label="Main">
     <a href="${pre(lang)}/#work">${t.work}</a>
     <a href="${pre(lang)}/about/">${t.about}</a>
