@@ -153,14 +153,14 @@ const T = {
     work: 'Work', about: 'About', all: 'All', commercial: 'Commercial', 'music-video': 'Music Video',
     film: 'Films', stills: 'Stills', bts: 'Behind the scenes',
     credits: 'Credits', next: 'Next project', back: 'All work', play: 'Play film', contact: 'Contact',
-    selected: 'Selected work', from_set: 'From set', gear: 'Own kit', email: 'Email',
+    selected: 'Selected work', from_set: 'From set', show_all: (n) => `Show all ${n} photos`, show_less: 'Show fewer', gear: 'Own kit', email: 'Email',
     nofilm: 'Film available on request.', skip: 'Skip to content', lang_label: 'Tiếng Việt', notfound: 'Page not found.', copy: 'Copy link', copied: 'Link copied', close: 'Close', open_page: 'Open page',
   },
   vi: {
     work: 'Dự án', about: 'Giới thiệu', all: 'Tất cả', commercial: 'Quảng cáo', 'music-video': 'MV ca nhạc',
     film: 'Phim', stills: 'Khung hình', bts: 'Hậu trường',
     credits: 'Ê-kíp', next: 'Dự án tiếp theo', back: 'Tất cả dự án', play: 'Xem phim', contact: 'Liên hệ',
-    selected: 'Dự án tiêu biểu', from_set: 'Trên phim trường', gear: 'Thiết bị riêng', email: 'Email',
+    selected: 'Dự án tiêu biểu', from_set: 'Trên phim trường', show_all: (n) => `Xem tất cả ${n} ảnh`, show_less: 'Thu gọn', gear: 'Thiết bị riêng', email: 'Email',
     nofilm: 'Phim có thể gửi khi được yêu cầu.', skip: 'Đến nội dung', lang_label: 'English', notfound: 'Không tìm thấy trang.', copy: 'Sao chép link', copied: 'Đã sao chép', close: 'Đóng', open_page: 'Mở trang riêng',
   },
 };
@@ -222,7 +222,7 @@ ${body}
   </div>
   <div class="muted">© ${YEAR} ${esc(S.name)}</div>
 </footer>
-<div class="lightbox" hidden><button class="lb-close" aria-label="${t.close}">×</button><img alt=""></div>
+<div class="lightbox" hidden><button class="lb-close" aria-label="${t.close}">×</button><img alt=""><p class="lb-cap" aria-live="polite"></p></div>
 <script>window.KN = ${JSON.stringify({ copy: t.copy, copied: t.copied, close: t.close, lang, home: pre(lang) + '/', homeTitle: L(S, 'seo_title', lang), homeLang: lang === 'vi' ? '/' : '/vi/' })};</script>
 <script src="/assets/site.js?v=${V.js}" defer></script>
 </body>
@@ -361,9 +361,28 @@ function contactRows(lang) {
     + row(vi ? 'Mạng xã hội' : 'Social', social) + '\n    ';
 }
 
+// "From set" album on About: every photo in images/projects/*/BTS/, read straight from the folders at build time.
+// Photos listed under About → "From set – photos" lead (in that order); the rest follow project by project in homepage order.
+const ALBUM_PREVIEW = 12; // shown before "Show all" (fills 4, 3 or 2 columns evenly)
+function btsAlbum() {
+  const base = path.join(ROOT, 'images/projects');
+  if (!fs.existsSync(base)) return [];
+  const folderOf = (u) => (u || '').match(/^\/?images\/projects\/([^/]+)\//)?.[1];
+  const titleOf = {}; // folder name → project title (via any image the project uses)
+  projects.forEach((p) => [p.thumbnail, ...(p.stills || []), ...(p.bts_images || [])].forEach((u) => { const f = folderOf(u); if (f && !titleOf[f]) titleOf[f] = p.title; }));
+  const rank = (f) => { const i = projects.findIndex((p) => p.title === titleOf[f]); return i < 0 ? 999 : i; };
+  const folders = fs.readdirSync(base).filter((f) => fs.existsSync(path.join(base, f, 'BTS'))).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  const all = folders.flatMap((f) => fs.readdirSync(path.join(base, f, 'BTS'))
+    .filter((n) => /\.(jpe?g|png|webp)$/i.test(n)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+    .map((n) => ({ u: `/images/projects/${f}/BTS/${n}`, title: titleOf[f] || '' })));
+  const lead = (A.bts_images || []).filter((u) => !(A.side_images || []).includes(u)).map((u) => all.find((x) => x.u === u)).filter(Boolean);
+  return [...lead, ...all.filter((x) => !lead.includes(x))];
+}
+
 function aboutPage(lang) {
   const t = T[lang];
-  const bts = (A.bts_images || []).filter((u) => !(A.side_images || []).includes(u)).map((u) => `<figure>${img(u, { sizes: '(min-width: 761px) 33vw, 50vw', alt: 'Khánh Ngô on set', w: 750 })}</figure>`).join('\n');
+  const album = btsAlbum();
+  const bts = album.map(({ u, title }, i) => `<button class="still${i >= ALBUM_PREVIEW ? ' is-extra' : ''}" data-full="${esc(fullUrl(u))}"${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: '(min-width: 1024px) 25vw, (min-width: 761px) 33vw, 50vw', alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`).join('\n');
   const side = (A.side_images || []).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 38vw, 100vw', alt: 'Khánh Ngô on set', eager: true, w: 1500 })}</figure>`).join('\n');
   const body = `<section class="about">
   <div class="about-bg" aria-hidden="true">${img(A.portrait, { sizes: '100vw', alt: '', eager: true, w: 2500 })}</div>
@@ -378,7 +397,10 @@ function aboutPage(lang) {
 </section>
 <section class="about-bts">
   <div class="about-bts-head"><h2 class="label">${t.from_set}</h2><p>${esc(L(A, 'bts_intro', lang))}</p></div>
-  <div class="about-bts-grid">${bts}</div>
+  <div class="album" data-album>
+    <div class="album-grid">${bts}</div>
+    ${album.length > ALBUM_PREVIEW ? `<button class="album-more" aria-expanded="false" data-more="${esc(t.show_all(album.length))}" data-less="${esc(t.show_less)}">${esc(t.show_all(album.length))}</button>` : ''}
+  </div>
 </section>
 <section class="contact" id="contact">
   <h2 class="label">${t.contact}</h2>

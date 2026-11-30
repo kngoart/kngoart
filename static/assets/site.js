@@ -76,6 +76,16 @@
       setTimeout(() => { copy.textContent = KN.copy; copy.classList.remove('is-done'); }, 2000);
       return;
     }
+    const more = e.target.closest('.album-more');
+    if (more) {
+      const album = more.closest('.album');
+      const open = album.classList.toggle('is-open');
+      more.setAttribute('aria-expanded', open);
+      more.textContent = open ? more.dataset.less : more.dataset.more;
+      // folding back up: keep the button in view instead of leaving the reader far below the album
+      if (!open && more.getBoundingClientRect().top < 0) more.scrollIntoView({ block: 'center' });
+      return;
+    }
     const still = e.target.closest('.still');
     if (still) openLightbox(still);
   });
@@ -83,17 +93,23 @@
   // ---------- lightbox (fades in/out, crossfades between stills) ----------
   const lb = document.querySelector('.lightbox');
   const lbImg = lb?.querySelector('img');
+  const lbCap = lb?.querySelector('.lb-cap');
   let lbItems = [], lbCur = 0;
   const lbShow = (n) => {
     lbCur = (n + lbItems.length) % lbItems.length;
     const src = lbItems[lbCur].dataset.full;
     lbImg.classList.add('is-loading');
     const pre = new Image();
-    pre.onload = pre.onerror = () => { lbImg.src = src; lbImg.alt = lbItems[lbCur].querySelector('img')?.alt || ''; requestAnimationFrame(() => lbImg.classList.remove('is-loading')); };
+    pre.onload = pre.onerror = () => {
+      lbImg.src = src; lbImg.alt = lbItems[lbCur].querySelector('img')?.alt || '';
+      // album photos show their project and position; project pages stay caption-free
+      if (lbCap) { const c = lbItems[lbCur].dataset.cap; const inAlbum = lbItems[lbCur].closest('[data-album]'); lbCap.textContent = inAlbum ? `${c ? c + '  ·  ' : ''}${lbCur + 1} / ${lbItems.length}` : ''; }
+      requestAnimationFrame(() => lbImg.classList.remove('is-loading'));
+    };
     pre.src = src;
   };
   function openLightbox(still) {
-    lbItems = [...still.closest('.project').querySelectorAll('.still')];
+    lbItems = [...still.closest('[data-album], .project').querySelectorAll('.still')];
     lbShow(lbItems.indexOf(still));
     lb.hidden = false; document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('is-on')));

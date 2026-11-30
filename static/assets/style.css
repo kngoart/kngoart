@@ -416,3 +416,20 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
 ::view-transition-group(site-header) { animation-duration: .22s; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* ===== About: "From set" album (every BTS photo, read from the project folders) ===== */
+.album-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.album .still { position: relative; aspect-ratio: 3 / 2; padding: 0; border: 0; }
+.album .still img { display: block; transition: opacity .3s, transform .45s ease; }
+.album .still:hover img { opacity: 1; transform: scale(1.045); }
+.album-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 8px; text-align: left; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--fg); background: linear-gradient(transparent, rgba(0,0,0,.6)); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.album .still:hover .album-cap, .album .still:focus-visible .album-cap { opacity: 1; }
+.album:not(.is-open) .is-extra { display: none; }
+.album.is-open .is-extra { animation: album-in .5s ease both; }
+@keyframes album-in { from { opacity: 0; } }
+.album-more { display: block; margin: 28px auto 0; padding: 11px 22px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--fg); transition: border-color .25s, background .25s; }
+.album-more:hover { border-color: var(--muted); background: rgba(255,255,255,.04); }
+@media (max-width: 1023px) { .album-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .album-grid { grid-template-columns: repeat(2, 1fr); gap: 4px; } .album-cap { display: none; } }
+.lb-cap { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: pre; pointer-events: none; }
+.lb-cap:empty { display: none; }
