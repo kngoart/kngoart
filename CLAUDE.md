@@ -16,6 +16,7 @@ Every session (project chat or Code) reads it from the repo, so update it here i
 - kngoart.com is still on Squarespace. The domain has NOT been switched yet.
 - Admin editor: /admin (Sveltia CMS, GitHub token sign-in). Media folder = `images/` (public `/images`).
 - Images: copied off Squarespace into `images/sq/` by the "Copy images off Squarespace" GitHub Action.
+- **Image naming (Khánh's rule):** project stills and BTS photos are named `ProjectName_Type_NN` in the order they appear in the project, e.g. `SeTheNao_Stills_01.jpg`, `SeTheNao_BTS_01.jpg`. ProjectName = the slug in CamelCase (`3-plus-1` → `3Plus1`, `oakemk-tw` → `OmAnhKhiEmMuonKhocTW`); extension lowercase, `.jpeg` → `.jpg`. Thumbnails that aren't also stills keep their original names. New uploads through /admin don't get renamed automatically.
 
 ## How the site is built
 - `node build.mjs` → `dist/` (zero dependencies). `wrangler.jsonc` serves `./dist`.
