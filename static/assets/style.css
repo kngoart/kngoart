@@ -351,7 +351,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
    A fixed, screen-sized layer inside the drawer, clipped to the drawer's shape, so it stays put while you scroll the project. */
 .drawer-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #040404; }
 .bd-layer { position: absolute; inset: -100px; background: center / cover no-repeat; filter: blur(40px); opacity: 0; transition: opacity .8s ease; }
-.bd-layer.is-on { opacity: .35; }
+.bd-layer.is-on { opacity: .2; }
 .drawer-inner { z-index: 1; background: transparent; }
 
 /* the notch is a real cutout in the drawer, so the page shows through it */
