@@ -230,23 +230,19 @@ function grid(lang, open = null) {
   const cards = projects.map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}" data-slug="${p.slug}">
     <div class="card-img">${img(p.thumbnail, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title, w: 1000, eager: i < 2 })}</div>
     <div class="card-meta"><h2>${esc(p.title)}</h2><span><b>${esc(p.category)}</b> · ${esc(p.location)}</span></div>
-  </a>${open && open.slug === p.slug ? drawerHTML(lang, open.html) : ''}`).join('\n');
+  </a>${open && open.slug === p.slug ? drawerHTML(lang, open.html, open.thumb) : ''}`).join('\n');
   return `<section id="work" class="work">
   <div class="work-head"><h2 class="label">${t.selected}</h2>${filters}</div>
   <div class="grid${open ? ' has-active' : ''}"${open ? ` data-open="${open.slug}"` : ''}>${cards}</div>
 </section>`;
 }
 
-function drawerHTML(lang, inner) {
-  return `<div class="drawer is-open" style="height:auto"><div class="drawer-inner">
+// drawer background: the project's thumbnail, blurred and dimmed (a fixed layer seen only through the drawer)
+function drawerHTML(lang, inner, thumb) {
+  const bg = thumb ? `<div class="bd-layer is-on" style="background-image:url(&quot;${esc(fullUrl(thumb, 1000))}&quot;)"></div>` : '';
+  return `<div class="drawer is-open" style="height:auto"><div class="drawer-bg" aria-hidden="true">${bg}</div><div class="drawer-inner">
     <div class="drawer-bar"><a class="x" href="${pre(lang)}/#work" aria-label="${T[lang].close}">×</a></div>
     <div class="drawer-body">${inner}</div></div></div>`;
-}
-
-// blurred, dimmed copy of the open project's thumbnail behind the whole page (fixed layer)
-function backdrop(open = null) {
-  const layer = open?.thumbnail ? `<div class="bd-layer is-on" style="background-image:url(&quot;${esc(fullUrl(open.thumbnail, 1000))}&quot;)"></div>` : '';
-  return `<div class="backdrop${layer ? ' is-on' : ''}" aria-hidden="true">${layer}</div>`;
 }
 
 function homePage(lang) {
@@ -255,7 +251,7 @@ function homePage(lang) {
     ogImage: S.hero_stills?.[0], bodyClass: 'home', jsonld: [personLD, {
       '@context': 'https://schema.org', '@type': 'WebSite', name: S.name_ascii, url: SITE + '/', inLanguage: ['en', 'vi'],
     }],
-    body: backdrop() + hero(lang) + grid(lang),
+    body: hero(lang) + grid(lang),
   });
 }
 
@@ -308,7 +304,7 @@ function projectPage(p, idx, lang) {
     lang, pathEn: `/work/${p.slug}/`, pathVi: `/vi/work/${p.slug}/`,
     title: `${p.title} – ${p.category} | ${S.name_ascii}, ${lang === 'vi' ? 'Đạo diễn hình ảnh' : 'Cinematographer'}`,
     description: desc.slice(0, 160), ogImage: poster, jsonld: [ld, crumbs], bodyClass: 'home has-open',
-    body: backdrop(p) + hero(lang, false) + grid(lang, { slug: p.slug, html: body }),
+    body: hero(lang, false) + grid(lang, { slug: p.slug, html: body, thumb: p.thumbnail }),
   });
 }
 

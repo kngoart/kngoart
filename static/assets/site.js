@@ -132,35 +132,25 @@
   const placeNotch = (d = drawer, card = activeCard) => {
     if (!d || !card) return;
     const r = card.getBoundingClientRect(), b = d.getBoundingClientRect();
-    d.firstElementChild.style.setProperty('--notch-x', (r.left + r.width / 2 - b.left) + 'px');
+    d.style.setProperty('--notch-x', (r.left + r.width / 2 - b.left) + 'px');
   };
 
-  // page backdrop: the open project's thumbnail, blurred, behind everything; crossfades between projects
-  const bd = document.querySelector('.backdrop');
-  let bdSrc = bd?.querySelector('.bd-layer') ? 'preset' : null;
-  const backdrop = (card) => {
-    if (!bd) return;
-    if (!card) { bd.classList.remove('is-on'); bdSrc = null; return; }
+  // drawer background: the project's thumbnail, blurred, behind the drawer content; crossfades when switching projects
+  const setBackdrop = (d, card) => {
+    const bg = d.querySelector('.drawer-bg');
     const im = card.querySelector('.card-img img');
     const src = im && (im.currentSrc || im.src);
-    if (!src || src === bdSrc) { bd.classList.add('is-on'); return; }
-    const crossfade = bdSrc && bd.classList.contains('is-on');
-    bdSrc = src;
-    const old = [...bd.children];
+    if (!bg || !src || bg.dataset.src === src) return;
+    const old = [...bg.children];
+    const first = !bg.dataset.src && !old.length;
+    bg.dataset.src = src;
     const layer = document.createElement('div');
-    layer.className = 'bd-layer';
+    layer.className = 'bd-layer' + (first ? ' is-on' : '');
     layer.style.backgroundImage = `url("${src.replace(/"/g, '%22')}")`;
-    if (!crossfade) {                       // nothing showing: put the image in place, then fade the whole layer in
-      old.forEach((o) => o.remove());
-      layer.classList.add('is-on');
-      bd.appendChild(layer);
-      void bd.offsetWidth;
-      bd.classList.add('is-on');
-      return;
-    }
-    bd.appendChild(layer);                  // new image fades in on top of the old one
+    bg.appendChild(layer);
+    if (first) return;
     void layer.offsetWidth;
-    layer.classList.add('is-on');
+    layer.classList.add('is-on');           // new image fades in over the old one
     setTimeout(() => old.forEach((o) => o.remove()), reduce ? 0 : 900);
   };
 
@@ -214,7 +204,6 @@
     drawer = null; activeCard = null;
     if (updateURL) { history.pushState({}, '', KN.home); document.title = KN.homeTitle; if (langLink) langLink.href = KN.homeLang; }
     select(null);                                   // other projects brighten (CSS transition)
-    if (!land) backdrop(null);                      // backdrop fades out (switching rows crossfades instead)
     d.classList.add('is-closing');                  // project fades out (CSS transition)
     await wait(240);
 
@@ -236,7 +225,7 @@
     const d = document.createElement('div');
     d.className = 'drawer';
     d.style.height = '0px';
-    d.innerHTML = `<div class="drawer-inner">
+    d.innerHTML = `<div class="drawer-bg" aria-hidden="true"></div><div class="drawer-inner">
       <div class="drawer-bar"><button class="x" aria-label="${KN.close}">×</button></div>
       <div class="drawer-body"></div></div>`;
     return d;
@@ -249,7 +238,6 @@
     card.classList.add('is-loading');
     try { data = await fetchProject(url); } catch { location.href = url; return; } finally { card.classList.remove('is-loading'); }
 
-    backdrop(card);
     const anchor = rowEnd(card);
     let d = drawer, fromH = 0;
     if (d && d.previousElementSibling === anchor) {
@@ -263,6 +251,7 @@
 
     drawer = d; activeCard = card;
     select(card);
+    setBackdrop(d, card);
     placeNotch(d, card);
 
     const body = d.querySelector('.drawer-body');
@@ -274,7 +263,7 @@
     if (langLink && data.langHref) langLink.href = data.langHref;
 
     // open to one screen's height (the rest is revealed by simply scrolling), while the page glides the card to the top
-    const full = d.firstElementChild.scrollHeight;
+    const full = d.querySelector('.drawer-inner').scrollHeight;
     const toH = Math.min(full, window.innerHeight);
     requestAnimationFrame(() => d.classList.remove('is-fading'));
     await glide(d, fromH, toH, cardScrollTarget(card), 420, easeOut);
