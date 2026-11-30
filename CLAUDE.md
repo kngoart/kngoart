@@ -16,7 +16,8 @@ Every session (project chat or Code) reads it from the repo, so update it here i
 - kngoart.com is still on Squarespace. The domain has NOT been switched yet.
 - Admin editor: /admin (Sveltia CMS, GitHub token sign-in). Media folder = `images/` (public `/images`).
 - Images: copied off Squarespace into `images/sq/` by the "Copy images off Squarespace" GitHub Action.
-- **Image naming (Khánh's rule):** project stills and BTS photos are named `ProjectName_Type_NN` in the order they appear in the project, e.g. `SeTheNao_Stills_01.jpg`, `SeTheNao_BTS_01.jpg`. ProjectName = the slug in CamelCase (`3-plus-1` → `3Plus1`, `oakemk-tw` → `OmAnhKhiEmMuonKhocTW`); extension lowercase, `.jpeg` → `.jpg`. Thumbnails that aren't also stills keep their original names. New uploads through /admin don't get renamed automatically.
+- **Image naming (Khánh's rule):** project stills and BTS photos are named `ProjectName_Type_NN` in the order they appear in the project, e.g. `SeTheNao_Stills_01.jpg`, `SeTheNao_BTS_01.jpg`. ProjectName = the slug in CamelCase (`3-plus-1` → `3Plus1`, `oakemk-tw` → `OmAnhKhiEmMuonKhocTW`); extension lowercase, `.jpeg` → `.jpg`. Each project's stills and BTS live in **`images/projects/<Project Name>/`**, the slug in title case with spaces (`se-the-nao` → `Se The Nao`, `3-plus-1` → `3 Plus 1`, `oakemk-tw` → `Om Anh Khi Em Muon Khoc TW`). Thumbnails that aren't also stills, plus About/hero-only images, stay in `images/sq/`. New uploads through /admin aren't renamed or filed automatically.
+- Paths with spaces are stored raw in content JSON; `build.mjs` encodes local paths (`href()` → `encodeURI`) wherever it outputs them.
 
 ## How the site is built
 - `node build.mjs` → `dist/` (zero dependencies). `wrangler.jsonc` serves `./dist`.
@@ -42,7 +43,7 @@ Every session (project chat or Code) reads it from the repo, so update it here i
 ## Admin add-ons
 Sveltia can't do these, so they're iOS-styled standalone pages under `static/admin/`. They reuse the editor's GitHub sign-in (`sveltia-cms.user` in localStorage) and save through the GitHub git-data API as one commit. A blue pill button in /admin opens each, shown only on the relevant view.
 - **/admin/order/**: "Reorder projects" on the Projects list. Drag the ≡ handle (or press and hold on a phone; arrow keys work). Save changes only the `order` lines.
-- **/admin/assets/**: "Organize in folders" in Assets. Files-app style: new folders and sub-folders (names cleaned to ASCII letters, numbers, - and _; empty folders kept with `.gitkeep`), upload into a folder, Select or press-and-hold to move images/folders, rename, delete empty folders. Moves and renames rewrite every `/images/...` reference in `content/` in the same commit.
+- **/admin/assets/**: "Organize in folders" in Assets. Files-app style: new folders and sub-folders (names cleaned to ASCII letters, numbers, spaces, - and _; empty folders kept with `.gitkeep`), upload into a folder, Select or press-and-hold to move images/folders, rename, delete empty folders. Moves and renames rewrite every `/images/...` reference in `content/` in the same commit.
 
 ## Still open
 - **ThuThach_THUMBNAIL_2.3.1.jpg** (About, top-right still) still loads from Squarespace: re-run the "Copy images off Squarespace" action before cancelling Squarespace.

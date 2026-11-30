@@ -312,9 +312,9 @@
     return s;
   }
 
-  // folder names: plain letters, numbers, - and _ so image addresses stay clean (Vietnamese accents are dropped)
+  // folder names: plain letters, numbers, spaces, - and _ (Vietnamese accents are dropped), e.g. "Se The Nao"
   const clean = (name) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
-    .trim().replace(/[\s/\\]+/g, '-').replace(/[^A-Za-z0-9._-]/g, '').replace(/^[.-]+/, '').replace(/-+/g, '-').slice(0, 60);
+    .replace(/[/\\]+/g, '-').replace(/[^A-Za-z0-9 ._-]/g, '').replace(/\s+/g, ' ').trim().replace(/^[.-]+/, '').replace(/-+/g, '-').slice(0, 60);
 
   function nameSheet({ title, okLabel, initial = '', inDir, current = null, onOk }) {
     sheet({
