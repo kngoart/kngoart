@@ -21,6 +21,10 @@ Portfolio site for Khánh Ngô, cinematographer / DOP. Fast, dark, image-first, 
 
 Go to /admin → Projects → New. Fill in the title, URL slug, category, Vimeo/YouTube link, thumbnail, stills, behind-the-scenes notes and photos, and credits, then Publish. To change the homepage order, click **Reorder projects** (blue button on the Projects list, or go to /admin/order/), drag the rows by their ≡ handle (on a phone you can also press and hold a row), then **Save**.
 
+## Organizing images in folders
+
+In /admin → Assets, click **Organize in folders** (or go to /admin/assets/). Create folders and sub-folders, upload straight into a folder, and use **Select** (or press and hold an image) to move images or rename and delete empty folders. Moving or renaming updates every project, About and settings field that uses those images in the same save, so nothing breaks.
+
 ## Homepage reel
 
 In /admin → Pages → Site settings, paste a Vimeo link into "Homepage reel". Vimeo's silent background mode needs a paid Vimeo plan; otherwise use a `.mp4` link. Leave it empty to show the still slideshow instead.
