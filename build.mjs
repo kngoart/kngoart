@@ -308,13 +308,17 @@ function projectPage(p, idx, lang) {
 
 function aboutPage(lang) {
   const t = T[lang];
-  const bts = (A.bts_images || []).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 33vw, 50vw', alt: 'Khánh Ngô on set', w: 750 })}</figure>`).join('\n');
+  const bts = (A.bts_images || []).filter((u) => !(A.side_images || []).includes(u)).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 33vw, 50vw', alt: 'Khánh Ngô on set', w: 750 })}</figure>`).join('\n');
+  const side = (A.side_images || []).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 38vw, 100vw', alt: 'Khánh Ngô on set', eager: true, w: 1500 })}</figure>`).join('\n');
   const body = `<section class="about">
-  <div class="about-portrait">${img(A.portrait, { sizes: '(min-width: 900px) 40vw, 100vw', alt: S.name + ' – cinematographer', eager: true, w: 1000 })}</div>
-  <div class="about-text">
-    <h1>${rich(L(A, 'headline', lang))}</h1>
-    <div class="prose">${paras(L(A, 'body', lang))}</div>
-    <p class="gear"><span class="label">${t.gear}</span>${esc(L(A, 'gear', lang))}</p>
+  <div class="about-bg" aria-hidden="true">${img(A.portrait, { sizes: '100vw', alt: '', eager: true, w: 2500 })}</div>
+  <div class="about-inner">
+    <div class="about-text">
+      <h1>${rich(L(A, 'headline', lang))}</h1>
+      <div class="prose">${paras(L(A, 'body', lang))}</div>
+      <p class="gear"><em>${esc(L(A, 'gear', lang))}</em></p>
+    </div>
+    <div class="about-side">${side}</div>
   </div>
 </section>
 <section class="about-bts">
@@ -330,7 +334,7 @@ function aboutPage(lang) {
   return layout({
     lang, pathEn: '/about/', pathVi: '/vi/about/',
     title: lang === 'vi' ? `Giới thiệu – ${S.name}, Đạo diễn hình ảnh tại TP.HCM` : `About – ${S.name_ascii}, Cinematographer / DOP in Saigon, Vietnam`,
-    description: L(A, 'body', lang).split('\n')[0].slice(0, 160), ogImage: A.portrait, jsonld: [personLD], body, bodyClass: 'page-about',
+    description: L(A, 'body', lang).replace(/\*\*/g, '').split('\n')[0].slice(0, 160), ogImage: A.portrait, jsonld: [personLD], body, bodyClass: 'page-about',
   });
 }
 

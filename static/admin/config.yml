@@ -66,7 +66,11 @@ collections:
         file: content/about.json
         format: json
         fields:
-          - { name: portrait, label: Portrait, widget: image }
+          - { name: portrait, label: "Background photo (dimmed behind the text)", widget: image }
+          - name: side_images
+            label: "Photos beside the text"
+            widget: list
+            field: { name: image, label: Photo, widget: image }
           - { name: headline_en, label: "Headline (EN)", widget: string, hint: "**bold part** works here too." }
           - { name: headline_vi, label: "Headline (VI)", widget: string }
           - { name: body_en, label: "About text (EN)", widget: text, hint: "Wrap words in **double asterisks** to make them bold." }
