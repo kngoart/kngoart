@@ -37,6 +37,7 @@ Every session (project chat or Code) reads it from the repo, so update it here i
   Close and switching rows = **crossfade only** (no collapsing). Hover zoom 4.5% at 0.45s.
 - Header once scrolled: frosted glass, `rgba(12,12,11,.6)` + blur 14px + hairline.
 - **Header logo:** on pages with the slideshow (home, /vi/, film pages) the header shows Khánh's logo (from `images/Kngoart_Logo.pdf`, inlined as an SVG in `build.mjs`, drawn in the text colour); it crossfades into the name tied to the scroll position (`--wm` 0→1 set in `site.js`: starts when the slideshow's big name reaches the header, complete when the header turns solid; a .3s transition only smooths wheel steps). Other pages (About) show the name.
+- **Project info line:** CATEGORY · ROLE · LOCATION · YEAR (year only if set; role skipped if empty).
 - **Film player on big screens (≥1280px):** side margins, max 1500px wide and never taller than ~78% of the screen; each film's own shape is passed as `--ar` so 3:2 / 4:3 films obey the height cap too.
 - BTS lives per project (notes + photos) plus a "From set" strip on About.
 - **About page = the original Squarespace layout**: IMG_8001 full-bleed behind, 60% black overlay; text left (light 300, bold phrases 700 exactly as on the old site, italic kit line); two stills stacked right (`side_images`). "From set" strip and contact follow below.
