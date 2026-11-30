@@ -313,6 +313,19 @@ function projectPage(p, idx, lang) {
   });
 }
 
+// Contact details as labelled rows, all from Site settings. "Phone" is dropped from the apps list (it has its own row).
+function contactRows(lang) {
+  const vi = lang === 'vi';
+  const apps = (S.phone_apps || '').split(',').map((x) => x.trim()).filter((x) => x && !/^(phone|điện thoại)$/i.test(x));
+  const social = [['Instagram', S.instagram], ['YouTube', S.youtube], ['Vimeo', S.vimeo], ['IMDb', S.imdb]].filter(([, u]) => u)
+    .map(([n, u]) => `<a href="${esc(u)}" rel="noopener">${n}</a>`).join(' <span>·</span> ');
+  const row = (label, html) => (html ? `\n      <div><dt>${label}</dt><dd>${html}</dd></div>` : '');
+  return row('Email', S.email && `<a href="mailto:${esc(S.email)}">${esc(S.email)}<span class="arrow" aria-hidden="true"> ↗</span></a>`)
+    + row(vi ? 'Điện thoại' : 'Phone', S.phone && `<a href="tel:${esc(S.phone.replace(/\s/g, ''))}">${esc(S.phone)}</a>`)
+    + row(vi ? 'Nhắn tin' : 'Messaging', apps.map(esc).join(' <span>·</span> '))
+    + row(vi ? 'Mạng xã hội' : 'Social', social) + '\n    ';
+}
+
 function aboutPage(lang) {
   const t = T[lang];
   const bts = (A.bts_images || []).filter((u) => !(A.side_images || []).includes(u)).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 33vw, 50vw', alt: 'Khánh Ngô on set', w: 750 })}</figure>`).join('\n');
@@ -334,9 +347,10 @@ function aboutPage(lang) {
 </section>
 <section class="contact" id="contact">
   <h2 class="label">${t.contact}</h2>
-  <p class="contact-line">${esc(L(A, 'contact_line', lang))}</p>
-  <p class="contact-big"><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></p>
-  <p><a href="tel:${esc(S.phone.replace(/\s/g, ''))}">${esc(S.phone)}</a> <span class="muted">— ${esc(S.phone_apps)}</span></p>
+  <div class="contact-grid">
+    <p class="contact-title">${esc(L(A, 'contact_line', lang))}</p>
+    <dl class="contact-list">${contactRows(lang)}</dl>
+  </div>
 </section>`;
   return layout({
     lang, pathEn: '/about/', pathVi: '/vi/about/',
