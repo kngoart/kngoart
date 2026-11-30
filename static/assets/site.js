@@ -290,6 +290,37 @@
     return d;
   }
 
+  // Switching to a project in another row: the whole Work area dips to dark as one,
+  // everything is swapped while nothing is visible (old drawer out, new drawer in at full size,
+  // page placed on the new card), then it all rises back together. No intermediate states on show.
+  async function switchRows(card, data, push) {
+    const old = drawer;
+    grid.classList.add('is-dipping');
+    await wait(270);
+
+    old.remove();
+    const d = makeDrawer();
+    d.style.height = 'auto';
+    d.classList.add('is-ready');
+    rowEnd(card).after(d);
+    drawer = d; activeCard = card;
+    select(card);
+    setBackdrop(d, card);
+    placeNotch(d, card);
+    d.querySelector('.drawer-body').appendChild(data.node.cloneNode(true));
+    if (push) history.pushState({ slug: card.dataset.slug }, '', card.getAttribute('href'));
+    document.title = data.title;
+    if (langLink && data.langHref) langLink.href = data.langHref;
+    jump(cardScrollTarget(card));
+    placeNotch(d, card);
+
+    void grid.offsetHeight;                         // commit the new layout while still dark
+    grid.classList.add('is-rising');
+    grid.classList.remove('is-dipping');
+    await wait(460);
+    grid.classList.remove('is-rising');
+  }
+
   async function openDrawer(card, push = true) {
     if (activeCard === card) return closeDrawer(true);
     const url = card.getAttribute('href');
@@ -303,8 +334,7 @@
       // same row: fade out, swap content, resize in place
       fromH = await trimToVisible(d);
     } else if (d) {
-      await closeDrawer(false, null, card); // different row: fade the old one away, land on the new card while faded
-      d = null;
+      return switchRows(card, data, push);  // different row: one dip-to-dark crossfade
     }
     if (!d) { d = makeDrawer(); anchor.after(d); d.classList.add('is-fading'); }
 
