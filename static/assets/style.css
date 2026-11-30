@@ -371,7 +371,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 
 
 /* header: the logo at the top of pages with the slideshow, crossfading into the name as you scroll down it.
-   --wm (0 → 1) is set by site.js from the scroll position: 0 = halfway down the slideshow, 1 = header turns solid.
+   --wm (0 → 1) is set by site.js from the scroll position: 0 = the slideshow's big name reaches the header, 1 = header turns solid.
    The short transition only smooths out mouse-wheel steps. The logo floats, so the header keeps its height. */
 .wordmark { position: relative; }
 .wm-logo { position: absolute; left: 0; top: 50%; width: 34px; height: 34px; translate: 0 -50%; color: var(--fg);
