@@ -416,7 +416,3 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
 ::view-transition-group(site-header) { animation-duration: .22s; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-
-/* switching to a project in another row: the Work area dips to dark as one, then rises */
-.grid.is-dipping > .card, .grid.is-dipping > .drawer { opacity: 0 !important; transition: opacity .26s cubic-bezier(.4,0,1,1) !important; }
-.grid.is-rising > .card, .grid.is-rising > .drawer { transition: opacity .45s cubic-bezier(0,0,.2,1) !important; }

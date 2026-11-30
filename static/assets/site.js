@@ -245,7 +245,9 @@
     const dist = toScroll == null ? 0 : Math.abs(toScroll - fromS);
     const dur = Math.min(900, base + dist * 0.18 + Math.abs(toH - fromH) * 0.08);
     return tween(dur, (t) => {
-      d.style.height = (fromH + (toH - fromH) * easeH(t)) + 'px';
+      const e = easeH(t), h = fromH + (toH - fromH) * e;
+      d.style.height = h + 'px';
+      if (d._grow) setCancel(d, footprint(h, d._grow.mt) - d._grow.full * e);   // footprint follows full·e exactly
       if (toScroll != null) jump(fromS + (Math.min(toScroll, maxScroll()) - fromS) * easeInOut(t));
     }, (t) => t);
   }
@@ -280,6 +282,29 @@
     await wait(stay ? 0 : 120);
   }
 
+  // Layout bookkeeping for animated drawers.
+  // In a CSS grid a drawer always adds one row gap, and its negative top margin stops counting once it is
+  // shorter than that margin — neither can be cancelled from inside the drawer. So the cards in the row just
+  // below it get a temporary negative top margin ("cancel") that makes the drawer's real footprint follow a
+  // smooth curve exactly. With no row below, the grid's bottom margin takes the cancel instead.
+  const gridGap = () => parseFloat(getComputedStyle(grid).rowGap) || 0;
+  const rowBelow = (d) => {
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1, out = [];
+    for (let n = d.nextElementSibling; n && out.length < cols; n = n.nextElementSibling) {
+      if (!n.classList.contains('card')) break;
+      if (!n.hidden) out.push(n);
+    }
+    return out;
+  };
+  // footprint of a drawer of height h with top margin mt, as the grid actually lays it out
+  const footprint = (h, mt) => gridGap() + Math.max(0, h + mt);
+  const setCancel = (d, px) => {
+    const below = d._below || (d._below = rowBelow(d));
+    if (below.length) below.forEach((c) => { c.style.marginTop = px ? (-px) + 'px' : ''; });
+    else grid.style.marginBottom = px ? (-px) + 'px' : '';
+  };
+  const clearCancel = (d) => { setCancel(d, 0); d._below = null; };
+
   function makeDrawer() {
     const d = document.createElement('div');
     d.className = 'drawer';
@@ -290,35 +315,66 @@
     return d;
   }
 
-  // Switching to a project in another row: the whole Work area dips to dark as one,
-  // everything is swapped while nothing is visible (old drawer out, new drawer in at full size,
-  // page placed on the new card), then it all rises back together. No intermediate states on show.
+  // Switching to a project in another row — same unfold as a normal open, made smooth:
+  // 1) the new project is selected straight away (no highlight flicker);
+  // 2) the old drawer fades out in place (like closing);
+  // 3) once it's invisible it is trimmed to the part on screen (screen unchanged), then ONE timeline
+  //    closes that gap, unfolds the new drawer under its thumbnail and glides that thumbnail to the top.
+  //    Scroll is recalculated every frame from the new thumbnail's position, so nothing jumps.
   async function switchRows(card, data, push) {
     const old = drawer;
-    grid.classList.add('is-dipping');
-    await wait(270);
-
-    old.remove();
-    const d = makeDrawer();
-    d.style.height = 'auto';
-    d.classList.add('is-ready');
-    rowEnd(card).after(d);
-    drawer = d; activeCard = card;
+    old.style.height = old.offsetHeight + 'px';
     select(card);
-    setBackdrop(d, card);
-    placeNotch(d, card);
-    d.querySelector('.drawer-body').appendChild(data.node.cloneNode(true));
+    old.classList.add('is-closing');                 // fade out (CSS .24s)
     if (push) history.pushState({ slug: card.dataset.slug }, '', card.getAttribute('href'));
     document.title = data.title;
     if (langLink && data.langHref) langLink.href = data.langHref;
-    jump(cardScrollTarget(card));
-    placeNotch(d, card);
+    await wait(250);
 
-    void grid.offsetHeight;                         // commit the new layout while still dark
-    grid.classList.add('is-rising');
-    grid.classList.remove('is-dipping');
-    await wait(460);
-    grid.classList.remove('is-rising');
+    // trim the (now invisible) old drawer to what's on screen. The visible content stays put: the scroll is
+    // corrected by how far a reference element below the drawer really moved (measured, not assumed).
+    const vh = window.innerHeight, r = old.getBoundingClientRect(), s0 = window.scrollY, top0 = absTop(old);
+    const ref = old.nextElementSibling || grid, before = absTop(ref) + (ref === grid ? grid.offsetHeight : 0);
+    const moved = () => absTop(ref) + (ref === grid ? grid.offsetHeight : 0) - before;
+    if (r.bottom <= 0) { old.style.height = '0px'; jump(s0 + moved()); }
+    else if (r.top >= vh) { old.style.height = '0px'; jump(s0); }
+    else if (r.top < 0 && r.bottom > vh) { old.style.height = vh + 'px'; jump(top0); }
+    else if (r.top < 0) { old.style.height = r.bottom + 'px'; jump(s0 + moved()); }
+    else if (r.bottom > vh) { old.style.height = (vh - r.top) + 'px'; jump(s0); }
+    const oldH = old.offsetHeight, oldMt = parseFloat(getComputedStyle(old).marginTop) || 0;
+    const oldFull = footprint(oldH, oldMt);
+
+    // the new drawer, under the new card's row, starting with zero footprint
+    const d = makeDrawer();
+    rowEnd(card).after(d);
+    d.classList.add('is-fading');
+    drawer = d; activeCard = card;
+    setBackdrop(d, card);
+    placeNotch(d, card);
+    d.querySelector('.drawer-body').appendChild(data.node.cloneNode(true));
+    const toH = Math.min(d.querySelector('.drawer-inner').scrollHeight, vh);
+    const newMt = parseFloat(getComputedStyle(d).marginTop) || 0, newFull = gridGap() + newMt + toH;
+    const y0 = card.getBoundingClientRect().top, y1 = HEADER;
+    const apply = (c, g) => {
+      const ho = oldH * (1 - c); old.style.height = ho + 'px';
+      setCancel(old, footprint(ho, oldMt) - oldFull * (1 - c));        // old footprint → 0 smoothly
+      const hn = toH * g; d.style.height = hn + 'px';
+      setCancel(d, footprint(hn, newMt) - newFull * g);               // new footprint 0 → full smoothly
+      jump(window.scrollY + card.getBoundingClientRect().top - (y0 + (y1 - y0) * easeInOut(c === 1 && g === 1 ? 1 : curT)));
+    };
+    let curT = 0;
+    apply(0, 0);                                                      // same frame as insertion: nothing moves
+
+    const dur = Math.min(950, 520 + Math.abs(y1 - y0) * 0.14 + oldH * 0.05);
+    requestAnimationFrame(() => d.classList.remove('is-fading'));
+    await tween(dur, (t) => {
+      curT = t;
+      apply(easeInOut(Math.min(1, t * 1.15)), easeInOut(Math.max(0, (t - 0.12) / 0.88)));
+    }, (t) => t);
+    // finish: remove the old drawer and both compensations in one go (net layout change: zero)
+    clearCancel(old); old.remove(); clearCancel(d);
+    jump(window.scrollY + card.getBoundingClientRect().top - y1);
+    if (drawer === d) { d.style.height = 'auto'; d.classList.add('is-ready'); placeNotch(d, card); }
   }
 
   async function openDrawer(card, push = true) {
@@ -354,8 +410,14 @@
     // open to one screen's height (the rest is revealed by simply scrolling), while the page glides the card to the top
     const full = d.querySelector('.drawer-inner').scrollHeight;
     const toH = Math.min(full, window.innerHeight);
+    if (fromH === 0) {                                     // brand-new drawer: start with zero footprint
+      const mt = parseFloat(getComputedStyle(d).marginTop) || 0;
+      d._grow = { mt, full: gridGap() + mt + toH };
+      setCancel(d, footprint(0, mt));
+    }
     requestAnimationFrame(() => d.classList.remove('is-fading'));
-    await glide(d, fromH, toH, cardScrollTarget(card), 420, easeOut);
+    await glide(d, fromH, toH, cardScrollTarget(card), 460, easeInOut);
+    if (d._grow) { clearCancel(d); d._grow = null; }
     if (drawer === d) { d.style.height = 'auto'; d.classList.add('is-ready'); }
   }
 
