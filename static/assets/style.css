@@ -379,6 +379,16 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .site-header.has-hero .wm-logo { opacity: calc(1 - var(--wm, 0)); }
 .site-header.has-hero .wm-name { opacity: var(--wm, 0); }
 .site-header.has-hero:not(.wm-past) .wm-logo { pointer-events: auto; }
+/* …and the frosted glass fades in over the same stretch of scroll (--wm), instead of switching at one point:
+   the top gradient fades out as the glass fades in. Pages without the slideshow keep the on/off switch. */
+.site-header.has-hero, .site-header.has-hero.is-solid { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.site-header.has-hero::before, .site-header.has-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; transition: opacity .3s linear; }
+.site-header.has-hero::before { background: linear-gradient(to bottom, rgba(12,12,11,.75), rgba(12,12,11,0)); opacity: calc(1 - var(--wm, 0)); }
+.site-header.has-hero::after {
+  background: rgba(12,12,11,.6); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: 0 1px 0 rgba(232,229,222,.07); opacity: var(--wm, 0);
+}
+@media (prefers-reduced-motion: reduce) { .site-header.has-hero::before, .site-header.has-hero::after { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .wm-logo, .wm-name { transition: none; } }
 
 /* Contact (About page): the tagline as the headline on the left, labelled details on the right; one column on phones */
