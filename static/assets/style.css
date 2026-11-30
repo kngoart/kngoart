@@ -346,3 +346,16 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
   .about-inner { grid-template-columns: 1fr; padding-top: 104px; }
   .about-side { margin-top: 8px; }
 }
+
+/* ===== project backdrop: the open project's thumbnail fills the page behind everything ===== */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .7s ease; }
+.backdrop.is-on { opacity: .35; }
+.bd-layer { position: absolute; inset: -100px; background: center / cover no-repeat; filter: blur(40px); opacity: 0; transition: opacity .8s ease; }
+.bd-layer.is-on { opacity: 1; }
+
+/* drawer is slightly see-through so the backdrop shows behind it; the notch is a real cutout */
+@property --notch-x { syntax: '<length>'; inherits: false; initial-value: 50vw; }
+.drawer-inner { background: rgba(4,4,4,.78);
+  clip-path: polygon(0 0, calc(var(--notch-x) - 16px) 0, var(--notch-x) 16px, calc(var(--notch-x) + 16px) 0, 100% 0, 100% 100%, 0 100%); }
+.drawer.is-ready .drawer-inner { transition: --notch-x .45s cubic-bezier(.22,.61,.36,1); }
+.drawer-notch { display: none; }

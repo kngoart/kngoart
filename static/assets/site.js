@@ -128,10 +128,40 @@
     return cards[Math.min(cards.length - 1, Math.floor(i / cols) * cols + cols - 1)];
   };
 
+  // the notch is a cutout in the drawer (clip-path), centred under the active card
   const placeNotch = (d = drawer, card = activeCard) => {
     if (!d || !card) return;
     const r = card.getBoundingClientRect(), b = d.getBoundingClientRect();
-    d.querySelector('.drawer-notch').style.left = (r.left + r.width / 2 - b.left) + 'px';
+    d.firstElementChild.style.setProperty('--notch-x', (r.left + r.width / 2 - b.left) + 'px');
+  };
+
+  // page backdrop: the open project's thumbnail, blurred, behind everything; crossfades between projects
+  const bd = document.querySelector('.backdrop');
+  let bdSrc = bd?.querySelector('.bd-layer') ? 'preset' : null;
+  const backdrop = (card) => {
+    if (!bd) return;
+    if (!card) { bd.classList.remove('is-on'); bdSrc = null; return; }
+    const im = card.querySelector('.card-img img');
+    const src = im && (im.currentSrc || im.src);
+    if (!src || src === bdSrc) { bd.classList.add('is-on'); return; }
+    const crossfade = bdSrc && bd.classList.contains('is-on');
+    bdSrc = src;
+    const old = [...bd.children];
+    const layer = document.createElement('div');
+    layer.className = 'bd-layer';
+    layer.style.backgroundImage = `url("${src.replace(/"/g, '%22')}")`;
+    if (!crossfade) {                       // nothing showing: put the image in place, then fade the whole layer in
+      old.forEach((o) => o.remove());
+      layer.classList.add('is-on');
+      bd.appendChild(layer);
+      void bd.offsetWidth;
+      bd.classList.add('is-on');
+      return;
+    }
+    bd.appendChild(layer);                  // new image fades in on top of the old one
+    void layer.offsetWidth;
+    layer.classList.add('is-on');
+    setTimeout(() => old.forEach((o) => o.remove()), reduce ? 0 : 900);
   };
 
   const select = (card) => {
@@ -184,6 +214,7 @@
     drawer = null; activeCard = null;
     if (updateURL) { history.pushState({}, '', KN.home); document.title = KN.homeTitle; if (langLink) langLink.href = KN.homeLang; }
     select(null);                                   // other projects brighten (CSS transition)
+    if (!land) backdrop(null);                      // backdrop fades out (switching rows crossfades instead)
     d.classList.add('is-closing');                  // project fades out (CSS transition)
     await wait(240);
 
@@ -205,7 +236,7 @@
     const d = document.createElement('div');
     d.className = 'drawer';
     d.style.height = '0px';
-    d.innerHTML = `<div class="drawer-inner"><span class="drawer-notch"></span>
+    d.innerHTML = `<div class="drawer-inner">
       <div class="drawer-bar"><button class="x" aria-label="${KN.close}">×</button></div>
       <div class="drawer-body"></div></div>`;
     return d;
@@ -218,6 +249,7 @@
     card.classList.add('is-loading');
     try { data = await fetchProject(url); } catch { location.href = url; return; } finally { card.classList.remove('is-loading'); }
 
+    backdrop(card);
     const anchor = rowEnd(card);
     let d = drawer, fromH = 0;
     if (d && d.previousElementSibling === anchor) {
