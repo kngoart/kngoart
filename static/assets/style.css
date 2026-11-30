@@ -95,8 +95,9 @@ iframe.hero-video { width: 177.78vh; height: 56.25vw; min-width: 100%; min-heigh
 .stills .label, .bts .label, .credits .label { display: block; margin-bottom: 18px; }
 .stills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); }
 .still { display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg-2); cursor: zoom-in; }
-.still img { width: 100%; height: 100%; object-fit: cover; transition: opacity .3s; }
-.still:hover img { opacity: .85; }
+.still img { width: 100%; height: 100%; object-fit: cover; transition: opacity .3s, filter .35s ease; }
+/* hover: the photo lights up a touch (brighter, a little richer) instead of dimming */
+.still:hover img { filter: brightness(1.12) saturate(1.06); }
 .bts-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
 .bts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .bts-grid .still { aspect-ratio: 3 / 2; }
@@ -420,7 +421,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 /* ===== About: "From set" album (every BTS photo, read from the project folders) ===== */
 .album-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .album .still { position: relative; aspect-ratio: 3 / 2; padding: 0; border: 0; }
-.album .still img { display: block; transition: opacity .3s, transform .45s ease; }
+.album .still img { display: block; transition: opacity .3s, filter .35s ease, transform .45s ease; }
 .album .still:hover img { opacity: 1; transform: scale(1.045); }
 .album-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 8px; text-align: left; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--fg); background: linear-gradient(transparent, rgba(0,0,0,.6)); opacity: 0; transition: opacity .3s; pointer-events: none; }
 .album .still:hover .album-cap, .album .still:focus-visible .album-cap { opacity: 1; }
