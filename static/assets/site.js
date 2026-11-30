@@ -20,9 +20,22 @@
   // ---------- header goes solid after the hero ----------
   const header = document.querySelector('.site-header');
   const hero = document.querySelector('.hero');
-  const onScroll = () => header.classList.toggle('is-solid', window.scrollY > (hero ? hero.offsetHeight - 80 : 20));
+  // logo → name crossfade follows the scroll: starts halfway down the slideshow, done when the header turns solid
+  let wmRaf = 0;
+  const onScroll = () => {
+    const y = window.scrollY, end = hero ? hero.offsetHeight - 80 : 20;
+    header.classList.toggle('is-solid', y > end);
+    if (hero && !wmRaf) wmRaf = requestAnimationFrame(() => {
+      wmRaf = 0;
+      const e = hero.offsetHeight - 80, start = e * 0.5;
+      const p = Math.min(1, Math.max(0, (window.scrollY - start) / (e - start)));
+      header.style.setProperty('--wm', p.toFixed(3));
+      header.classList.toggle('wm-past', p > 0.5);
+    });
+  };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
 
   // ---------- hero slideshow (until a reel is set) ----------
   const slides = [...document.querySelectorAll('.hero-slide')];

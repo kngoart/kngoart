@@ -370,12 +370,14 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 }
 
 
-/* header: the logo at the top of pages with the slideshow, crossfading into the name once scrolled past it
-   (the switch is the same moment the header turns solid). The logo floats, so the header keeps its height. */
+/* header: the logo at the top of pages with the slideshow, crossfading into the name as you scroll down it.
+   --wm (0 → 1) is set by site.js from the scroll position: 0 = halfway down the slideshow, 1 = header turns solid.
+   The short transition only smooths out mouse-wheel steps. The logo floats, so the header keeps its height. */
 .wordmark { position: relative; }
 .wm-logo { position: absolute; left: 0; top: 50%; width: 34px; height: 34px; translate: 0 -50%; color: var(--fg);
-  opacity: 0; pointer-events: none; transition: opacity .35s ease; }
-.wm-name { transition: opacity .35s ease; }
-.site-header.has-hero:not(.is-solid) .wm-logo { opacity: 1; pointer-events: auto; }
-.site-header.has-hero:not(.is-solid) .wm-name { opacity: 0; }
+  opacity: 0; pointer-events: none; transition: opacity .3s linear; }
+.wm-name { transition: opacity .3s linear; }
+.site-header.has-hero .wm-logo { opacity: calc(1 - var(--wm, 0)); }
+.site-header.has-hero .wm-name { opacity: var(--wm, 0); }
+.site-header.has-hero:not(.wm-past) .wm-logo { pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .wm-logo, .wm-name { transition: none; } }
