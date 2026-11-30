@@ -361,3 +361,9 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .drawer { clip-path: polygon(0 0, calc(var(--notch-x) - 16px) 0, var(--notch-x) 16px, calc(var(--notch-x) + 16px) 0, 100% 0, 100% 100%, 0 100%); }
 .drawer.is-ready { transition: opacity .24s ease, --notch-x .45s cubic-bezier(.22,.61,.36,1); }
 .drawer-notch { display: none; }
+
+/* big screens: the film (thumbnail + video) gets side margins instead of running edge to edge;
+   max 1500px wide, never taller than ~78% of the screen, centred. Phones/tablets unchanged. */
+@media (min-width: 1280px) {
+  .project .player { max-width: min(100%, 1500px, calc(78vh * 16 / 9)); margin-left: auto; margin-right: auto; }
+}
