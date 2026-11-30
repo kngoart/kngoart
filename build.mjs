@@ -59,9 +59,12 @@ function dims(u) {
   dimCache.set(u, r);
   return r;
 }
-const ratioStyle = (u) => { const d = dims(u); return d ? ` style="aspect-ratio: ${d.w} / ${d.h}"` : ''; };
+// withVar: also expose the ratio as --ar, so CSS can size the film by its own shape (see .project .player)
+const ratioStyle = (u, withVar = false) => { const d = dims(u); return d ? ` style="aspect-ratio: ${d.w} / ${d.h}${withVar ? `; --ar: ${d.w} / ${d.h}` : ''}"` : ''; };
 
 const isSqs = (u) => /squarespace-cdn\.com/.test(u);
+// local paths may contain spaces (project folders like "Se The Nao"), so encode them for use in HTML and URLs
+const href = (u) => (/^https?:/.test(u) ? u : encodeURI(u));
 function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 } = {}) {
   if (!u) return '';
   const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
@@ -71,11 +74,11 @@ function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 }
     return `<img class="${cls}" src="${base}?format=${w}w" srcset="${srcset}" sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
   }
   const d = dims(u);
-  return `<img class="${cls}" src="${esc(u)}"${d ? ` width="${d.w}" height="${d.h}"` : ''} sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
+  return `<img class="${cls}" src="${esc(href(u))}"${d ? ` width="${d.w}" height="${d.h}"` : ''} sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
 }
 // full-size link for the lightbox: local images stay relative so they load from whatever address the site is on
-const fullUrl = (u, w = 2500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : u);
-const imgUrl = (u, w = 1500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : (u.startsWith('http') ? u : SITE + u));
+const fullUrl = (u, w = 2500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : href(u));
+const imgUrl = (u, w = 1500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : (u.startsWith('http') ? u : SITE + href(u)));
 
 function videoInfo(url = '') {
   let m;
@@ -262,7 +265,7 @@ function projectPage(p, idx, lang) {
   const poster = p.stills?.[0] || p.thumbnail;
   // no video: skip the player entirely and open straight on the stills (first still included)
   const player = v
-    ? `<div class="player" data-embed="${esc(v.embed)}"${ratioStyle(poster)}>
+    ? `<div class="player" data-embed="${esc(v.embed)}"${ratioStyle(poster, true)}>
         ${img(poster, { eager: true, alt: p.title + ' – film still' })}
         <button class="play" aria-label="${t.play}: ${esc(p.title)}"><span></span>${t.play}</button>
       </div>`

@@ -174,9 +174,16 @@
     layer.style.backgroundImage = `url("${src.replace(/"/g, '%22')}")`;
     bg.appendChild(layer);
     if (first) return;
-    void layer.offsetWidth;
-    layer.classList.add('is-on');           // new image fades in over the old one
-    setTimeout(() => old.forEach((o) => o.remove()), reduce ? 0 : 900);
+    // true crossfade: the old image fades out while the new one fades in (no brightness bump, no pop at the end).
+    // Start only once the new image is decoded, so it can't appear late.
+    const start = () => requestAnimationFrame(() => {
+      if (bg.dataset.src !== src) return;   // switched again meanwhile
+      old.forEach((o) => o.classList.remove('is-on'));
+      layer.classList.add('is-on');
+      setTimeout(() => old.forEach((o) => o.remove()), reduce ? 0 : 1000);
+    });
+    const pre = new Image(); pre.src = src;
+    (pre.decode ? pre.decode() : Promise.resolve()).then(start, start);
   };
 
   const select = (card) => {

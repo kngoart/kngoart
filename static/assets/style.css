@@ -352,7 +352,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 /* ===== drawer background: the open project's thumbnail, blurred and dimmed =====
    A fixed, screen-sized layer inside the drawer, clipped to the drawer's shape, so it stays put while you scroll the project. */
 .drawer-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #040404; }
-.bd-layer { position: absolute; inset: -100px; background: center / cover no-repeat; filter: blur(4px); opacity: 0; transition: opacity .8s ease; }
+.bd-layer { position: absolute; inset: -100px; background: center / cover no-repeat; filter: blur(4px); opacity: 0; transition: opacity .8s ease-in-out; }
 .bd-layer.is-on { opacity: .2; }
 .drawer-inner { z-index: 1; background: transparent; }
 
@@ -361,3 +361,10 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .drawer { clip-path: polygon(0 0, calc(var(--notch-x) - 16px) 0, var(--notch-x) 16px, calc(var(--notch-x) + 16px) 0, 100% 0, 100% 100%, 0 100%); }
 .drawer.is-ready { transition: opacity .24s ease, --notch-x .45s cubic-bezier(.22,.61,.36,1); }
 .drawer-notch { display: none; }
+
+/* big screens: the film (thumbnail + video) gets side margins instead of running edge to edge;
+   max 1500px wide, never taller than ~78% of the screen, centred. Phones/tablets unchanged.
+   --ar is each film's own shape (set by the build); films without one use the default 16:9. */
+@media (min-width: 1280px) {
+  .project .player { max-width: min(100%, 1500px, calc(78vh * var(--ar, 16 / 9))); margin-left: auto; margin-right: auto; }
+}

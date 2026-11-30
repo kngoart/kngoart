@@ -24,6 +24,9 @@ collections:
     folder: content/projects
     extension: json
     format: json
+    # own media folder → a "Projects" entry in the Assets column that opens on the per-project folders
+    media_folder: /images/projects
+    public_folder: /images/projects
     create: true
     delete: true
     identifier_field: title

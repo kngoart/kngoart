@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Asset folders · kngoart.com</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f2f2f7; --cell: #fff; --text: #000; --sub: #6c6c70; --sep: rgba(60, 60, 67, .2); --fill: rgba(120, 120, 128, .12);
+    --blue: #007aff; --red: #ff3b30; --bar: rgba(242, 242, 247, .82); --folder: #5ac8fa; --folder-dark: #34aadc;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .16), 0 2px 6px rgba(0, 0, 0, .08); --dim: rgba(0, 0, 0, .32);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000; --cell: #1c1c1e; --text: #fff; --sub: #98989f; --sep: rgba(84, 84, 88, .55); --fill: rgba(118, 118, 128, .24);
+      --blue: #0a84ff; --red: #ff453a; --bar: rgba(18, 18, 18, .8); --folder: #64d2ff; --folder-dark: #3aa8d8;
+      --shadow: 0 10px 30px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .12); --dim: rgba(0, 0, 0, .55);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh;
+    font: 17px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:disabled { opacity: .35; cursor: default; }
+  a { color: var(--blue); text-decoration: none; }
+  [hidden] { display: none !important; }
+
+  /* top bar */
+  .bar { position: sticky; top: 0; z-index: 20; height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+    background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: .5px solid transparent; transition: border-color .2s; }
+  .bar.scrolled { border-bottom-color: var(--sep); }
+  .bar h1 { margin: 0; font-size: 17px; font-weight: 600; max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar .back { justify-self: start; display: inline-flex; align-items: center; gap: 2px; color: var(--blue); max-width: 30vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar .back svg { width: 12px; height: 20px; flex: none; }
+  .bar .right { justify-self: end; color: var(--blue); }
+  .bar .right.done { font-weight: 600; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 4px 16px calc(110px + env(safe-area-inset-bottom)); }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 12px 4px 4px; font-size: 13px; color: var(--sub); }
+  .crumbs button { color: var(--blue); }
+  .crumbs .sep { opacity: .6; }
+  .tools { display: flex; gap: 10px; margin: 12px 0 16px; }
+  .tool { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 10px; background: var(--fill); color: var(--blue); font-size: 15px; font-weight: 500; transition: transform .12s; }
+  .tool:active { transform: scale(.96); }
+  .tool svg { width: 19px; height: 19px; }
+  .count { margin: 0 4px 10px; font-size: 13px; color: var(--sub); }
+
+  /* grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 22px 14px; }
+  .item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; border-radius: 12px; padding: 4px 2px; transition: transform .12s; }
+  .item:active { transform: scale(.97); }
+  .item .pic { width: 100%; aspect-ratio: 1; display: grid; place-items: center; position: relative; }
+  .item .pic img { max-width: 100%; max-height: 100%; border-radius: 6px; object-fit: contain; box-shadow: 0 1px 3px rgba(0,0,0,.18); background: var(--fill); }
+  .item .pic .fallback { width: 64%; height: 64%; color: var(--sub); }
+  .item .folder-ico { width: 86%; }
+  .item .name { font-size: 13px; line-height: 1.25; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+  .item .info { font-size: 12px; color: var(--sub); margin-top: -4px; }
+  .check { position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #fff;
+    background: rgba(0,0,0,.18); box-shadow: 0 1px 3px rgba(0,0,0,.3); display: none; place-items: center; }
+  .check svg { width: 14px; height: 14px; color: #fff; opacity: 0; }
+  body.selecting .check { display: grid; }
+  .item.sel .check { background: var(--blue); border-color: #fff; }
+  .item.sel .check svg { opacity: 1; }
+  .item.sel .pic { opacity: .82; }
+  .empty { text-align: center; color: var(--sub); padding: 56px 24px; font-size: 15px; }
+
+  /* bottom toolbar while selecting */
+  .selbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: .5px solid var(--sep);
+    translate: 0 110%; transition: translate .28s cubic-bezier(.2,.8,.2,1); }
+  body.selecting .selbar { translate: 0 0; }
+  .selbar button { color: var(--blue); font-size: 16px; }
+  .selbar button.del { color: var(--red); }
+  .selbar .n { font-size: 13px; color: var(--sub); }
+
+  /* sheets / dialogs */
+  .scrim { position: fixed; inset: 0; z-index: 40; background: var(--dim); opacity: 0; transition: opacity .25s; }
+  .scrim.on { opacity: 1; }
+  .sheet { position: fixed; z-index: 41; left: 50%; bottom: 0; width: min(560px, 100%); max-height: 86vh; display: flex; flex-direction: column;
+    background: var(--bg); border-radius: 14px 14px 0 0; box-shadow: var(--shadow); translate: -50% 105%; transition: translate .32s cubic-bezier(.2,.8,.2,1);
+    padding-bottom: env(safe-area-inset-bottom); }
+  .sheet.on { translate: -50% 0; }
+  @media (min-width: 700px) { .sheet { bottom: auto; top: 50%; border-radius: 14px; translate: -50% -40%; opacity: 0; transition: translate .28s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+    .sheet.on { translate: -50% -50%; opacity: 1; } }
+  .sheet header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 16px; border-bottom: .5px solid var(--sep); }
+  .sheet header h2 { margin: 0; font-size: 17px; font-weight: 600; text-align: center; }
+  .sheet header .l { justify-self: start; color: var(--blue); }
+  .sheet header .r { justify-self: end; color: var(--blue); font-weight: 600; }
+  .sheet .body { padding: 16px; overflow: auto; }
+  .sheet input[type=text] { width: 100%; padding: 12px 14px; border-radius: 10px; border: 0; background: var(--cell); color: var(--text); font: inherit; outline: none; }
+  .sheet input[type=text]:focus { box-shadow: 0 0 0 2px var(--blue); }
+  .sheet .hint { margin: 8px 4px 0; font-size: 13px; color: var(--sub); }
+  .tree { list-style: none; margin: 0; padding: 0; background: var(--cell); border-radius: 12px; overflow: hidden; }
+  .tree li button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 14px; text-align: left; border-bottom: .5px solid var(--sep); }
+  .tree li:last-child button { border-bottom: 0; }
+  .tree li button svg { width: 26px; flex: none; }
+  .tree li button .tick { margin-left: auto; color: var(--blue); font-weight: 600; visibility: hidden; }
+  .tree li button.on .tick { visibility: visible; }
+  .tree li button:disabled { opacity: .35; }
+
+  /* preview */
+  .viewer { position: fixed; inset: 0; z-index: 45; background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); opacity: 0; transition: opacity .2s; color: #fff; }
+  .viewer.on { opacity: 1; }
+  .viewer img { max-width: 100%; max-height: 72vh; border-radius: 4px; }
+  .viewer .meta { font-size: 13px; color: rgba(255,255,255,.7); text-align: center; word-break: break-all; }
+  .viewer .row { display: flex; gap: 18px; }
+  .viewer button { color: #0a84ff; font-size: 16px; }
+
+  .state { text-align: center; color: var(--sub); padding: 64px 24px; font-size: 15px; }
+  .state p { margin: 0 0 16px; }
+  .state .btn { display: inline-block; background: var(--blue); color: #fff; font-weight: 600; padding: 10px 18px; border-radius: 10px; }
+  .spinner { width: 22px; height: 22px; margin: 0 auto 12px; border: 2.5px solid var(--sep); border-top-color: var(--sub); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { rotate: 1turn; } }
+  .busy { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--dim); }
+  .busy div { background: var(--cell); color: var(--text); padding: 18px 22px; border-radius: 14px; box-shadow: var(--shadow); font-size: 15px; text-align: center; min-width: 180px; }
+  .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 24px; opacity: 0; z-index: 70;
+    max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 14px; font-size: 15px; background: var(--cell); color: var(--text); box-shadow: var(--shadow);
+    transition: opacity .25s, translate .25s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+  .toast.on { opacity: 1; translate: -50% 0; }
+  .toast.err { color: var(--red); }
+  body.selecting .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  /* folder tree sidebar */
+  .side { position: fixed; z-index: 15; top: calc(52px + env(safe-area-inset-top)); bottom: 0; left: 0; width: 270px; overflow: auto;
+    padding: 12px 10px calc(24px + env(safe-area-inset-bottom)); background: var(--bg); border-right: .5px solid var(--sep); }
+  .side h3 { margin: 6px 10px 8px; font-size: 13px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: .04em; }
+  .tree-nav ul { list-style: none; margin: 0; padding: 0; }
+  .tree-nav ul ul { display: none; }
+  .tree-nav li.open > ul { display: block; }
+  .tree-nav .node { display: flex; align-items: center; gap: 4px; border-radius: 8px; padding-right: 8px; }
+  .tree-nav .node:hover { background: var(--fill); }
+  .tree-nav .node.cur { background: var(--blue); color: #fff; }
+  .tree-nav .node.cur .n { color: rgba(255,255,255,.8); }
+  .tree-nav .tw { flex: none; width: 24px; height: 32px; display: grid; place-items: center; color: var(--sub); }
+  .tree-nav .node.cur .tw { color: #fff; }
+  .tree-nav .tw svg { width: 10px; height: 10px; transition: rotate .2s ease; }
+  .tree-nav li.open > .node .tw svg { rotate: 90deg; }
+  .tree-nav .go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 32px; text-align: left; font-size: 15px; }
+  .tree-nav .go svg { width: 20px; flex: none; }
+  .tree-nav .go .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tree-nav .n { font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .folders-btn { display: none; }
+  @media (min-width: 860px) {
+    main { margin-left: 270px; max-width: none; padding-left: 28px; padding-right: 28px; }
+    .selbar { left: 270px; }
+  }
+  @media (max-width: 859px) {
+    .side { top: 0; z-index: 42; width: min(300px, 84vw); padding-top: calc(16px + env(safe-area-inset-top)); translate: -102% 0;
+      transition: translate .3s cubic-bezier(.2,.8,.2,1); box-shadow: var(--shadow); border-right: 0; }
+    body.side-open .side { translate: 0 0; }
+    .side-scrim { position: fixed; inset: 0; z-index: 41; background: var(--dim); opacity: 0; pointer-events: none; transition: opacity .25s; }
+    body.side-open .side-scrim { opacity: 1; pointer-events: auto; }
+    .folders-btn { display: inline-flex; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; } }
+</style>
+</head>
+<body>
+<header class="bar" id="bar">
+  <button class="back" id="back"></button>
+  <h1 id="title">Images</h1>
+  <button class="right" id="selectBtn" hidden>Select</button>
+</header>
+
+<aside class="side" id="side" aria-label="Folders"><h3>Folders</h3><nav class="tree-nav" id="treeNav"></nav></aside>
+<div class="side-scrim" id="sideScrim"></div>
+
+<main>
+  <div class="state" id="state"><div class="spinner"></div>Loading…</div>
+  <div id="view" hidden>
+    <nav class="crumbs" id="crumbs" aria-label="Folder path"></nav>
+    <div class="tools">
+      <button class="tool folders-btn" id="foldersBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Folders</button>
+      <button class="tool" id="newFolder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg>New Folder</button>
+      <button class="tool" id="uploadBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>Upload</button>
+      <input type="file" id="fileInput" multiple accept="image/*,video/*,application/pdf" hidden>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>This folder is empty.<br>Upload images here, or move some in.</div>
+  </div>
+</main>
+
+<div class="selbar" id="selbar">
+  <button id="renameBtn" disabled>Rename</button>
+  <span class="n" id="selCount">Select items</span>
+  <button id="moveBtn" disabled>Move</button>
+  <button class="del" id="deleteBtn" disabled hidden>Delete</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ROOT = 'images';                    // the editor's media folder (see config.yml)
+  let REPO = 'kngoart/kngoart', BRANCH = 'main', token = '';
+  let files = new Set();                    // every file path under images/ (including .gitkeep)
+  let cwd = ROOT, selecting = false, selected = new Set();
+  const preview = new Map();                // path → src to show before the site has rebuilt (uploads, moves)
+  const IMG = /\.(jpe?g|png|gif|webp|avif|svg)$/i;
+
+  const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const base = (p) => p.slice(p.lastIndexOf('/') + 1);
+  const parent = (p) => p.slice(0, p.lastIndexOf('/'));
+  const enc = (p) => p.split('/').map(encodeURIComponent).join('/');
+  const folderSVG = (cls = 'folder-ico') => `<svg class="${cls}" viewBox="0 0 100 80" aria-hidden="true"><path d="M6 14a6 6 0 0 1 6-6h24l8 8h44a6 6 0 0 1 6 6v44a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="var(--folder-dark)"/><path d="M6 26a6 6 0 0 1 6-6h76a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="var(--folder)"/></svg>`;
+  const fileSVG = '<svg class="fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+  const checkSVG = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  // ---------- GitHub ----------
+  async function gh(path, opts = {}) {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+      cache: 'no-store', ...opts,
+      headers: { Authorization: `Bearer ${token}`, Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+    });
+    if (!res.ok) { const e = new Error(`GitHub said ${res.status}`); e.status = res.status; throw e; }
+    return opts.raw ? res.text() : res.json();
+  }
+  const readFile = (path, ref) => gh(`contents/${enc(path)}?ref=${encodeURIComponent(ref)}`, { raw: true });
+
+  async function loadTree(ref) {
+    const t = await gh(`git/trees/${ref}?recursive=1`);
+    files = new Set(t.tree.filter((e) => e.type === 'blob' && e.path.startsWith(ROOT + '/')).map((e) => e.path));
+    return t;
+  }
+
+  // One commit for a whole change. build(head) returns { entries, message }; retried once if someone saved meanwhile.
+  async function commit(build) {
+    for (let attempt = 0; ; attempt++) {
+      const head = (await gh(`git/ref/heads/${encodeURIComponent(BRANCH)}`)).object.sha;
+      const baseTree = (await gh(`git/commits/${head}`)).tree.sha;
+      const { entries, message } = await build(head, baseTree);
+      if (!entries.length) return;
+      const tree = await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: baseTree, tree: entries }) });
+      const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [head] }) });
+      try { await gh(`git/refs/heads/${encodeURIComponent(BRANCH)}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); }
+      catch (e) { if (e.status === 422 && attempt === 0) continue; throw e; }
+      await loadTree(tree.sha);
+      return;
+    }
+  }
+
+  // ---------- model ----------
+  function folders() {
+    const set = new Set([ROOT]);
+    files.forEach((f) => { let p = parent(f); while (p && p.startsWith(ROOT)) { set.add(p); p = parent(p); } });
+    return [...set].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }));
+  }
+  const childFolders = (dir) => folders().filter((f) => parent(f) === dir);
+  const childFiles = (dir) => [...files].filter((f) => parent(f) === dir && base(f) !== '.gitkeep')
+    .sort((a, b) => base(a).localeCompare(base(b), undefined, { sensitivity: 'base', numeric: true }));
+  const filesUnder = (dir) => [...files].filter((f) => f.startsWith(dir + '/'));
+  const visibleCount = (dir) => filesUnder(dir).filter((f) => base(f) !== '.gitkeep').length;
+  const label = (dir) => (dir === ROOT ? 'Images' : base(dir));
+  const url = (p) => '/' + enc(p);
+  const pub = (p) => '/' + p;                // how content files refer to an asset (public_folder: /images)
+
+  // ---------- render ----------
+  function render() {
+    if (!folders().includes(cwd)) cwd = ROOT;
+    $('title').textContent = label(cwd);
+    const back = $('back');
+    back.innerHTML = `<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(cwd === ROOT ? 'Admin' : label(parent(cwd)))}`;
+    const parts = cwd.split('/');
+    $('crumbs').innerHTML = parts.map((p, i) => {
+      const path = parts.slice(0, i + 1).join('/');
+      return i === parts.length - 1 ? `<span>${esc(label(path))}</span>` : `<button data-go="${esc(path)}">${esc(label(path))}</button><span class="sep">›</span>`;
+    }).join('');
+    const fs = childFolders(cwd), fl = childFiles(cwd);
+    $('grid').innerHTML = fs.map((d) => `<div class="item" role="button" tabindex="0" data-path="${esc(d)}" data-kind="dir">
+        <div class="pic">${folderSVG()}<span class="check">${checkSVG}</span></div>
+        <div class="name">${esc(base(d))}</div><div class="info">${visibleCount(d)} item${visibleCount(d) === 1 ? '' : 's'}</div></div>`).join('')
+      + fl.map((f) => `<div class="item" role="button" tabindex="0" data-path="${esc(f)}" data-kind="file">
+        <div class="pic">${IMG.test(f) ? `<img src="${esc(preview.get(f) || url(f))}" alt="" loading="lazy" decoding="async" draggable="false">` : fileSVG}<span class="check">${checkSVG}</span></div>
+        <div class="name">${esc(base(f))}</div></div>`).join('');
+    $('grid').querySelectorAll('img').forEach((im) => { im.onerror = () => { im.replaceWith(Object.assign(document.createElement('span'), { innerHTML: fileSVG })); }; });
+    $('empty').hidden = fs.length + fl.length > 0;
+    $('count').textContent = [fs.length && `${fs.length} folder${fs.length === 1 ? '' : 's'}`, fl.length && `${fl.length} file${fl.length === 1 ? '' : 's'}`].filter(Boolean).join(', ');
+    syncSelection();
+    renderTree();
+  }
+
+  // ---------- folder tree (left column): click a folder to open it, the arrow to show/hide its sub-folders ----------
+  let openSet;
+  try { openSet = new Set(JSON.parse(localStorage.getItem('kn-assets-open') || 'null') || [ROOT, ROOT + '/projects']); } catch { openSet = new Set([ROOT]); }
+  const saveOpen = () => { try { localStorage.setItem('kn-assets-open', JSON.stringify([...openSet])); } catch {} };
+  const chev = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 7 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function renderTree() {
+    const all = folders(), kids = (d) => all.filter((f) => parent(f) === d);
+    const node = (d, depth) => {
+      const ch = kids(d), open = openSet.has(d);
+      return `<li class="${open ? 'open' : ''}" data-dir="${esc(d)}">
+        <div class="node${d === cwd ? ' cur' : ''}" style="padding-left:${depth * 14}px">
+          ${ch.length ? `<button class="tw" data-toggle aria-label="${open ? 'Hide' : 'Show'} sub-folders of ${esc(label(d))}" aria-expanded="${open}">${chev}</button>` : '<span class="tw"></span>'}
+          <button class="go" data-open>${folderSVG('')}<span class="t">${esc(label(d))}</span><span class="n">${visibleCount(d)}</span></button>
+        </div>
+        ${ch.length ? `<ul>${ch.map((c) => node(c, depth + 1)).join('')}</ul>` : ''}
+      </li>`;
+    };
+    $('treeNav').innerHTML = `<ul>${node(ROOT, 0)}</ul>`;
+  }
+  $('treeNav').onclick = (e) => {
+    const li = e.target.closest('li[data-dir]'); if (!li) return;
+    const d = li.dataset.dir;
+    if (e.target.closest('[data-toggle]')) { openSet.has(d) ? openSet.delete(d) : openSet.add(d); saveOpen(); return renderTree(); }
+    if (e.target.closest('[data-open]')) { openSet.add(d); saveOpen(); document.body.classList.remove('side-open'); go(d); }
+  };
+  $('foldersBtn').onclick = () => document.body.classList.add('side-open');
+  $('sideScrim').onclick = () => document.body.classList.remove('side-open');
+
+  // opening a folder (from anywhere) unfolds its parents in the tree, so you can see where you are
+  const reveal = (dir) => { for (let p = parent(dir); p && p.startsWith(ROOT); p = parent(p)) openSet.add(p); saveOpen(); };
+  function go(dir) { cwd = dir; reveal(dir); selected.clear(); render(); scrollTo(0, 0); }
+  $('back').onclick = () => { if (cwd === ROOT) location.href = '/admin/'; else go(parent(cwd)); };
+  $('crumbs').onclick = (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
+  addEventListener('scroll', () => $('bar').classList.toggle('scrolled', scrollY > 4), { passive: true });
+
+  // ---------- selecting ----------
+  $('selectBtn').onclick = () => setSelecting(!selecting);
+  function setSelecting(on) {
+    selecting = on; selected.clear();
+    document.body.classList.toggle('selecting', on);
+    $('selectBtn').textContent = on ? 'Done' : 'Select';
+    $('selectBtn').classList.toggle('done', on);
+    syncSelection();
+  }
+  function syncSelection() {
+    $('grid').querySelectorAll('.item').forEach((el) => el.classList.toggle('sel', selected.has(el.dataset.path)));
+    const n = selected.size, sel = [...selected];
+    $('selCount').textContent = n ? `${n} selected` : 'Select items';
+    $('moveBtn').disabled = !n;
+    $('renameBtn').disabled = !(n === 1 && !files.has(sel[0]));
+    const emptyDirs = n && sel.every((p) => !files.has(p) && visibleCount(p) === 0);
+    $('deleteBtn').hidden = !emptyDirs; $('deleteBtn').disabled = !emptyDirs;
+    $('moveBtn').hidden = !!emptyDirs;
+  }
+  function activate(el) {
+    const p = el.dataset.path;
+    if (selecting) { selected.has(p) ? selected.delete(p) : selected.add(p); return syncSelection(); }
+    if (el.dataset.kind === 'dir') go(p); else view(p);
+  }
+  $('grid').addEventListener('click', (e) => { const el = e.target.closest('.item'); if (el) activate(el); });
+  $('grid').addEventListener('keydown', (e) => { const el = e.target.closest('.item'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); activate(el); } });
+  // press and hold an item (or right-click) to start selecting with it
+  let holdT = null;
+  $('grid').addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.item'); if (!el || selecting) return;
+    holdT = setTimeout(() => { holdT = 'fired'; setSelecting(true); selected.add(el.dataset.path); syncSelection(); if (navigator.vibrate) try { navigator.vibrate(8); } catch {} }, 450);
+  });
+  const clearHold = () => { if (holdT && holdT !== 'fired') clearTimeout(holdT); };
+  ['pointerup', 'pointercancel', 'pointermove'].forEach((t) => $('grid').addEventListener(t, (e) => { if (t !== 'pointermove' || Math.abs(e.movementY) + Math.abs(e.movementX) > 3) clearHold(); }));
+  $('grid').addEventListener('click', (e) => { if (holdT === 'fired') { holdT = null; e.stopImmediatePropagation(); } }, true);
+  $('grid').addEventListener('contextmenu', (e) => { const el = e.target.closest('.item'); if (!el) return; e.preventDefault(); if (!selecting) setSelecting(true); selected.add(el.dataset.path); syncSelection(); });
+
+  // ---------- sheets ----------
+  function sheet({ title, okLabel, body, onOpen, onOk }) {
+    const scrim = document.createElement('div'); scrim.className = 'scrim';
+    const s = document.createElement('div'); s.className = 'sheet'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true');
+    s.innerHTML = `<header><button class="l">Cancel</button><h2>${esc(title)}</h2><button class="r">${esc(okLabel)}</button></header><div class="body">${body}</div>`;
+    document.body.append(scrim, s);
+    requestAnimationFrame(() => { scrim.classList.add('on'); s.classList.add('on'); });
+    const close = () => { scrim.classList.remove('on'); s.classList.remove('on'); setTimeout(() => { scrim.remove(); s.remove(); }, 320); };
+    const ok = s.querySelector('.r');
+    s.querySelector('.l').onclick = close; scrim.onclick = close;
+    s.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    ok.onclick = async () => { if (ok.disabled) return; if ((await onOk(s)) !== false) close(); };
+    onOpen && onOpen(s, ok);
+    return s;
+  }
+
+  // folder names: plain letters, numbers, spaces, - and _ (Vietnamese accents are dropped), e.g. "Se The Nao"
+  const clean = (name) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .replace(/[/\\]+/g, '-').replace(/[^A-Za-z0-9 ._-]/g, '').replace(/\s+/g, ' ').trim().replace(/^[.-]+/, '').replace(/-+/g, '-').slice(0, 60);
+
+  function nameSheet({ title, okLabel, initial = '', inDir, current = null, onOk }) {
+    sheet({
+      title, okLabel,
+      body: `<input type="text" id="nm" value="${esc(initial)}" placeholder="Folder name" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="hint" id="nmHint">&nbsp;</p>`,
+      onOpen: (s, ok) => {
+        const input = s.querySelector('#nm'), hint = s.querySelector('#nmHint');
+        const check = () => {
+          const c = clean(input.value), taken = c && c !== current && folders().includes(`${inDir}/${c}`);
+          ok.disabled = !c || taken || c === current;
+          hint.textContent = taken ? 'A folder with that name is already here.' : c && c !== input.value.trim() ? `Will be saved as “${c}”` : ' ';
+        };
+        input.addEventListener('input', check);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok.click(); });
+        check(); setTimeout(() => { input.focus(); input.select(); }, 60);
+      },
+      onOk: (s) => onOk(clean(s.querySelector('#nm').value)),
+    });
+  }
+
+  $('newFolder').onclick = () => nameSheet({
+    title: 'New Folder', okLabel: 'Create', inDir: cwd,
+    onOk: (name) => run('Creating folder…', async () => {
+      await commit(async () => ({ entries: [{ path: `${cwd}/${name}/.gitkeep`, mode: '100644', type: 'blob', content: '' }], message: `Assets: new folder ${cwd}/${name}` }));
+      render(); toast(`Folder “${name}” created.`);
+    }),
+  });
+
+  $('renameBtn').onclick = () => {
+    const dir = [...selected][0];
+    nameSheet({
+      title: 'Rename Folder', okLabel: 'Rename', initial: base(dir), current: base(dir), inDir: parent(dir),
+      onOk: (name) => run('Renaming…', async () => {
+        const n = await moveItems([dir], parent(dir), { [dir]: `${parent(dir)}/${name}` }, `Assets: rename folder ${dir} to ${name}`);
+        setSelecting(false); render(); toast(n ? `Renamed. ${n} page${n === 1 ? '' : 's'} using these images updated too.` : 'Renamed.');
+      }),
+    });
+  };
+
+  $('deleteBtn').onclick = () => {
+    const dirs = [...selected];
+    sheet({
+      title: dirs.length === 1 ? 'Delete Folder' : `Delete ${dirs.length} Folders`, okLabel: 'Delete',
+      body: `<p style="margin:0">Delete ${dirs.length === 1 ? `the empty folder “${esc(base(dirs[0]))}”` : `${dirs.length} empty folders`}? Only empty folders can be deleted.</p>`,
+      onOpen: (s, ok) => { ok.style.color = 'var(--red)'; },
+      onOk: () => run('Deleting…', async () => {
+        await commit(async () => ({ entries: dirs.flatMap(filesUnder).map((p) => ({ path: p, mode: '100644', type: 'blob', sha: null })), message: `Assets: delete empty folder${dirs.length > 1 ? 's' : ''} ${dirs.join(', ')}` }));
+        setSelecting(false); render(); toast('Deleted.');
+      }),
+    });
+  };
+
+  $('moveBtn').onclick = () => {
+    const items = [...selected];
+    const blocked = (d) => items.some((it) => !files.has(it) && (d === it || d.startsWith(it + '/')));   // can't move a folder into itself
+    let target = null;
+    const all = folders();
+    sheet({
+      title: `Move ${items.length} Item${items.length === 1 ? '' : 's'}`, okLabel: 'Move',
+      body: `<ul class="tree">${all.map((d) => `<li><button data-dir="${esc(d)}" style="padding-left:${14 + (d.split('/').length - 1) * 22}px" ${blocked(d) || d === cwd ? 'disabled' : ''}>${folderSVG('')}<span>${esc(label(d))}</span><span class="tick">✓</span></button></li>`).join('')}</ul>
+        <p class="hint">Pages that use these images are updated in the same save, so nothing breaks.</p>`,
+      onOpen: (s, ok) => {
+        ok.disabled = true;
+        s.querySelector('.tree').onclick = (e) => {
+          const b = e.target.closest('[data-dir]'); if (!b || b.disabled) return;
+          s.querySelectorAll('[data-dir]').forEach((x) => x.classList.toggle('on', x === b));
+          target = b.dataset.dir; ok.disabled = false;
+        };
+      },
+      onOk: () => run('Moving…', async () => {
+        const n = await moveItems(items, target, null, `Assets: move ${items.length} item${items.length === 1 ? '' : 's'} to ${target}`);
+        setSelecting(false); render(); toast(`Moved to “${label(target)}”.${n ? ` ${n} page${n === 1 ? '' : 's'} updated too.` : ''}`);
+      }),
+    });
+  };
+
+  // Move files/folders into dest (or rename via explicit map). Rewrites every reference in content/*.json.
+  // Returns how many content files changed.
+  async function moveItems(items, dest, renames, message) {
+    let changedPages = 0;
+    await commit(async (head) => {
+      const full = await gh(`git/trees/${head}?recursive=1`);
+      const blobs = new Map(full.tree.filter((e) => e.type === 'blob').map((e) => [e.path, e]));
+      const map = new Map();                                    // old file path → new file path
+      const taken = new Set([...blobs.keys()]);
+      const unique = (p) => {
+        if (!taken.has(p)) return p;
+        const dot = p.lastIndexOf('.'), stem = dot > p.lastIndexOf('/') ? p.slice(0, dot) : p, ext = dot > p.lastIndexOf('/') ? p.slice(dot) : '';
+        for (let i = 2; ; i++) if (!taken.has(`${stem}-${i}${ext}`)) return `${stem}-${i}${ext}`;
+      };
+      for (const it of items) {
+        const isFile = blobs.has(it);
+        const newRoot = renames?.[it] || `${dest}/${base(it)}`;
+        const srcs = isFile ? [it] : [...blobs.keys()].filter((p) => p.startsWith(it + '/'));
+        for (const p of srcs) {
+          const np = isFile ? unique(newRoot) : unique(newRoot + p.slice(it.length));
+          if (np === p) continue;
+          map.set(p, np); taken.add(np);
+        }
+      }
+      if (!map.size) return { entries: [], message };
+      const entries = [];
+      for (const [o, n] of map) {
+        const b = blobs.get(o);
+        entries.push({ path: n, mode: b.mode, type: 'blob', sha: b.sha }, { path: o, mode: b.mode, type: 'blob', sha: null });
+        if (preview.has(o)) preview.set(n, preview.get(o)); else preview.set(n, url(o));   // keep showing it until the site rebuilds
+      }
+      // keep folders the user can see from disappearing when everything is moved out of them
+      const remaining = new Set([...blobs.keys()].filter((p) => !map.has(p)).concat([...map.values()]));
+      const srcDirs = new Set([...map.keys()].map(parent));
+      for (const d of srcDirs) {
+        const movedAway = items.some((it) => !blobs.has(it) && (d === it || d.startsWith(it + '/')));
+        if (!movedAway && ![...remaining].some((p) => p.startsWith(d + '/'))) entries.push({ path: `${d}/.gitkeep`, mode: '100644', type: 'blob', content: '' });
+      }
+      // update references in content files
+      const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pairs = [...map].filter(([o]) => base(o) !== '.gitkeep').map(([o, n]) => [new RegExp(reEsc(pub(o)) + '(?=["\'\\s)?#,]|$)', 'g'), pub(n)]);
+      const contentFiles = [...blobs.keys()].filter((p) => p.startsWith('content/') && /\.(json|md|ya?ml)$/.test(p));
+      changedPages = 0;
+      await Promise.all(contentFiles.map(async (p) => {
+        const text = await readFile(p, head);
+        let out = text;
+        for (const [re, n] of pairs) out = out.replace(re, n);
+        if (out !== text) { entries.push({ path: p, mode: '100644', type: 'blob', content: out }); changedPages++; }
+      }));
+      return { entries, message: message + (changedPages ? `\n\nUpdated image paths in ${changedPages} content file${changedPages === 1 ? '' : 's'}.` : '') };
+    });
+    return changedPages;
+  }
+
+  // ---------- upload ----------
+  $('uploadBtn').onclick = () => $('fileInput').click();
+  $('fileInput').onchange = async (e) => {
+    const list = [...e.target.files]; e.target.value = '';
+    if (!list.length) return;
+    const dir = cwd;
+    await run(`Uploading ${list.length} file${list.length === 1 ? '' : 's'}…`, async () => {
+      const blobs = await Promise.all(list.map(async (f) => {
+        const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+        const { sha } = await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' }) });
+        return { f, sha };
+      }));
+      await commit(async () => {
+        const taken = new Set(files);
+        const entries = blobs.map(({ f, sha }) => {
+          const dot = f.name.lastIndexOf('.');
+          const stem = clean(dot > 0 ? f.name.slice(0, dot) : f.name) || 'file', ext = dot > 0 ? f.name.slice(dot).toLowerCase() : '';
+          let p = `${dir}/${stem}${ext}`;
+          for (let i = 2; taken.has(p); i++) p = `${dir}/${stem}-${i}${ext}`;
+          taken.add(p); preview.set(p, URL.createObjectURL(f));
+          return { path: p, mode: '100644', type: 'blob', sha };
+        });
+        return { entries, message: `Assets: upload ${entries.length} file${entries.length === 1 ? '' : 's'} to ${dir}` };
+      });
+      render(); toast(`Uploaded to “${label(dir)}”.`);
+    });
+  };
+
+  // ---------- viewer ----------
+  function view(p) {
+    const v = document.createElement('div'); v.className = 'viewer';
+    v.innerHTML = `${IMG.test(p) ? `<img src="${esc(preview.get(p) || url(p))}" alt="">` : ''}<div class="meta">${esc(pub(p))}</div>
+      <div class="row"><button data-a="copy">Copy path</button><button data-a="close">Close</button></div>`;
+    document.body.append(v); requestAnimationFrame(() => v.classList.add('on'));
+    const close = () => { v.classList.remove('on'); setTimeout(() => v.remove(), 200); removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    addEventListener('keydown', onKey);
+    v.onclick = async (e) => {
+      const a = e.target.dataset.a;
+      if (a === 'copy') { try { await navigator.clipboard.writeText(pub(p)); toast('Path copied.'); } catch { toast(pub(p)); } }
+      else if (a === 'close' || e.target === v) close();
+    };
+  }
+
+  // ---------- helpers ----------
+  async function run(msg, fn) {
+    const b = document.createElement('div'); b.className = 'busy'; b.innerHTML = `<div><div class="spinner"></div>${esc(msg)}</div>`;
+    document.body.append(b);
+    try { await fn(); }
+    catch (e) { toast(e.status === 401 || e.status === 403 ? 'Not saved: sign in to the admin again.' : `Not saved (${e.message}). Try again.`, true); return false; }
+    finally { b.remove(); }
+  }
+  let toastT;
+  function toast(msg, err = false) {
+    const t = $('toast'); t.textContent = msg; t.classList.toggle('err', err); t.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), err ? 5000 : 3200);
+  }
+
+  // ---------- start ----------
+  async function init() {
+    try {
+      const cfg = await (await fetch('/admin/config.yml', { cache: 'no-store' })).text();
+      REPO = (cfg.match(/^\s*repo:\s*["']?([\w.-]+\/[\w.-]+)/m) || [])[1] || REPO;
+      BRANCH = (cfg.match(/^\s*branch:\s*["']?([\w./-]+)/m) || [])[1] || BRANCH;
+    } catch {}
+    try { token = JSON.parse(localStorage.getItem('sveltia-cms.user') || '{}').token || ''; } catch {}
+    const state = $('state');
+    if (!token) { state.innerHTML = '<p>Sign in to the admin first, then come back here.</p><a class="btn" href="/admin/">Open admin</a>'; return; }
+    try {
+      const head = (await gh(`git/ref/heads/${encodeURIComponent(BRANCH)}`)).object.sha;
+      await loadTree((await gh(`git/commits/${head}`)).tree.sha);
+      const start = new URLSearchParams(location.search).get('dir');
+      if (start && folders().includes(start)) { cwd = start; reveal(start); }
+      state.hidden = true; $('view').hidden = false; $('selectBtn').hidden = false;
+      render();
+    } catch (e) {
+      state.innerHTML = e.status === 401 || e.status === 403
+        ? '<p>Your admin sign-in has expired or can’t edit this repo. Sign in again, then come back.</p><a class="btn" href="/admin/">Open admin</a>'
+        : `<p>Couldn’t load the assets (${esc(e.message)}).</p><button class="btn" onclick="location.reload()">Try again</button>`;
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
