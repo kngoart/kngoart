@@ -19,6 +19,24 @@ const projects = fs.readdirSync(path.join(ROOT, 'content/projects'))
   .filter((p) => !p.hidden)
   .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 
+// Inter: self-hosted once the "Make image sizes" Action has put the files in static/fonts/, otherwise from Google Fonts
+const FONT_FILES = [
+  ['latin', 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD'],
+  ['latin-ext', 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF'],
+  ['vietnamese', 'U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB'],
+];
+const fontPath = (n) => path.join(ROOT, 'static/fonts', `inter-${n}.woff2`);
+const SELF_FONTS = FONT_FILES.every(([n]) => fs.existsSync(fontPath(n)) && fs.statSync(fontPath(n)).size > 1000);
+const fontVer = (n) => crypto.createHash('md5').update(fs.readFileSync(fontPath(n))).digest('hex').slice(0, 8);
+const FONTS_HEAD = SELF_FONTS
+  ? `<link rel="preload" href="/fonts/inter-latin.woff2?v=${fontVer('latin')}" as="font" type="font/woff2" crossorigin>
+<style>${FONT_FILES.map(([n, r]) => `@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-${n}.woff2?v=${fontVer(n)}) format('woff2');unicode-range:${r}}`).join('')}</style>`
+  : `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">`;
+// only connect to Squarespace early while some image still lives there
+const USES_SQS = /squarespace-cdn\.com/.test(['content/settings.json', 'content/about.json', ...fs.readdirSync(path.join(ROOT, 'content/projects')).map((f) => 'content/projects/' + f)].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join(''));
+
 const SITE = S.site_url.replace(/\/$/, '');
 const YEAR = new Date().getFullYear();
 
@@ -67,6 +85,21 @@ const ratioStyle = (u, withVar = false) => { const d = dims(u); return d ? ` sty
 const isSqs = (u) => /squarespace-cdn\.com/.test(u);
 // local paths may contain spaces (project folders like "Se The Nao"), so encode them for use in HTML and URLs
 const href = (u) => (/^https?:/.test(u) ? u : encodeURI(u));
+// Smaller WebP copies made by tools/make-sizes.mjs (GitHub Action "Make image sizes") live in img-sizes/.
+// Its manifest holds each original's content hash, used as ?v= so browsers can cache images for a year
+// and still fetch a photo again the moment it's replaced.
+const SIZES_DIR = path.join(ROOT, 'img-sizes');
+const SIZES = fs.existsSync(path.join(SIZES_DIR, 'manifest.json')) ? JSON.parse(fs.readFileSync(path.join(SIZES_DIR, 'manifest.json'), 'utf8')) : {};
+const imgKey = (u) => (u && !/^https?:/.test(u) ? u.replace(/^\/?images\//, '') : null);
+const vq = (u) => { const h = SIZES[imgKey(u)]; return h ? `?v=${h.slice(0, 8)}` : ''; };
+function srcsetFor(u) {
+  const k = imgKey(u); const d = dims(u);
+  if (!k || !SIZES[k] || !d) return '';
+  const base = k.replace(/\.[^.]+$/, '');
+  const list = [640, 1280, 1920].filter((w) => w < d.w && fs.existsSync(path.join(SIZES_DIR, `${base}-${w}.webp`)))
+    .map((w) => `${encodeURI(`/img-sizes/${base}-${w}.webp`)}${vq(u)} ${w}w`);
+  return list.length ? [...list, `${href(u)}${vq(u)} ${d.w}w`].join(', ') : '';
+}
 function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 } = {}) {
   if (!u) return '';
   const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
@@ -76,10 +109,13 @@ function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 }
     return `<img class="${cls}" src="${base}?format=${w}w" srcset="${srcset}" sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
   }
   const d = dims(u);
-  return `<img class="${cls}" src="${esc(href(u))}"${d ? ` width="${d.w}" height="${d.h}"` : ''} sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
+  const ss = srcsetFor(u);
+  return `<img class="${cls}" src="${esc(href(u) + vq(u))}"${ss ? ` srcset="${esc(ss)}"` : ''}${d ? ` width="${d.w}" height="${d.h}"` : ''} sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
 }
+// smallest copy (the drawer background is shown blurred at 20%, so a small file is plenty)
+const smallUrl = (u) => { const k = imgKey(u); const f = k && k.replace(/\.[^.]+$/, '') + '-640.webp'; return f && SIZES[k] && fs.existsSync(path.join(SIZES_DIR, f)) ? encodeURI('/img-sizes/' + f) + vq(u) : fullUrl(u, 1000); };
 // full-size link for the lightbox: local images stay relative so they load from whatever address the site is on
-const fullUrl = (u, w = 2500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : href(u));
+const fullUrl = (u, w = 2500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : href(u) + vq(u));
 const imgUrl = (u, w = 1500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : (u.startsWith('http') ? u : SITE + href(u)));
 
 function videoInfo(url = '') {
@@ -157,10 +193,8 @@ function layout({ lang, pathEn, pathVi, title, description, ogImage, body, jsonl
 ${ogImage ? `<meta property="og:image" content="${esc(imgUrl(ogImage, 1500))}">\n<meta name="twitter:card" content="summary_large_image">` : ''}
 <meta name="theme-color" content="#0c0c0b">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://images.squarespace-cdn.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+${FONTS_HEAD}
+${USES_SQS ? '<link rel="preconnect" href="https://images.squarespace-cdn.com">' : ''}
 <link rel="stylesheet" href="/assets/style.css?v=${V.css}">
 ${ld}
 </head>
@@ -233,7 +267,7 @@ function grid(lang, open = null) {
     ${groups.map((g) => `<button data-filter="${g}">${t[g]}</button>`).join('')}
   </div>`;
   const cards = projects.map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}" data-slug="${p.slug}">
-    <div class="card-img">${img(p.thumbnail, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title, w: 1000, eager: i < 2 })}</div>
+    <div class="card-img">${img(p.thumbnail, { sizes: '(min-width: 761px) 50vw, 100vw', alt: p.title, w: 1000, eager: i < 2 })}</div>
     <div class="card-meta"><h2>${esc(p.title)}</h2><span><b>${esc(p.category)}</b> · ${esc(p.location)}</span></div>
   </a>${open && open.slug === p.slug ? drawerHTML(lang, open.html, open.thumb) : ''}`).join('\n');
   return `<section id="work" class="work">
@@ -244,7 +278,7 @@ function grid(lang, open = null) {
 
 // drawer background: the project's thumbnail, blurred and dimmed (a fixed layer seen only through the drawer)
 function drawerHTML(lang, inner, thumb) {
-  const bg = thumb ? `<div class="bd-layer is-on" style="background-image:url(&quot;${esc(fullUrl(thumb, 1000))}&quot;)"></div>` : '';
+  const bg = thumb ? `<div class="bd-layer is-on" style="background-image:url(&quot;${esc(smallUrl(thumb))}&quot;)"></div>` : '';
   return `<div class="drawer is-open" style="height:auto"><div class="drawer-bg" aria-hidden="true">${bg}</div><div class="drawer-inner">
     <div class="drawer-bar"><a class="x" href="${pre(lang)}/#work" aria-label="${T[lang].close}">×</a></div>
     <div class="drawer-body">${inner}</div></div></div>`;
@@ -272,9 +306,9 @@ function projectPage(p, idx, lang) {
         <button class="play" aria-label="${t.play}: ${esc(p.title)}"><span></span>${t.play}</button>
       </div>`
     : '';
-  const stills = (p.stills || []).slice(v ? 1 : 0).map((u, i) => `<button class="still" data-full="${esc(fullUrl(u))}"${ratioStyle(u)}>${img(u, { sizes: '(min-width: 900px) 50vw, 100vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');
+  const stills = (p.stills || []).slice(v ? 1 : 0).map((u, i) => `<button class="still" data-full="${esc(fullUrl(u))}"${ratioStyle(u)}>${img(u, { sizes: '(min-width: 1280px) 33vw, 50vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');
   const btsNotes = (lang === 'vi' && p.bts_notes_vi) ? p.bts_notes_vi : p.bts_notes;
-  const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { alt: p.title + ' – behind the scenes', w: 1000, sizes: '(min-width: 900px) 50vw, 100vw' })}</button>`).join('\n');
+  const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { alt: p.title + ' – behind the scenes', w: 1000, sizes: '(min-width: 1280px) 18vw, (min-width: 761px) 28vw, 50vw' })}</button>`).join('\n');
   const summary = (lang === 'vi' && p.summary_vi) ? p.summary_vi : (p.summary || '');
   const desc = summary || `${p.title} – ${p.category} (${p.location}). ${p.role}: ${S.name_ascii}. ${(p.bts_notes || '').split(/\n/)[0].slice(0, 110)}`;
   const body = `<article class="project">
@@ -328,7 +362,7 @@ function contactRows(lang) {
 
 function aboutPage(lang) {
   const t = T[lang];
-  const bts = (A.bts_images || []).filter((u) => !(A.side_images || []).includes(u)).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 33vw, 50vw', alt: 'Khánh Ngô on set', w: 750 })}</figure>`).join('\n');
+  const bts = (A.bts_images || []).filter((u) => !(A.side_images || []).includes(u)).map((u) => `<figure>${img(u, { sizes: '(min-width: 761px) 33vw, 50vw', alt: 'Khánh Ngô on set', w: 750 })}</figure>`).join('\n');
   const side = (A.side_images || []).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 38vw, 100vw', alt: 'Khánh Ngô on set', eager: true, w: 1500 })}</figure>`).join('\n');
   const body = `<section class="about">
   <div class="about-bg" aria-hidden="true">${img(A.portrait, { sizes: '100vw', alt: '', eager: true, w: 2500 })}</div>
@@ -368,6 +402,7 @@ function write(rel, html) {
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(path.join(ROOT, 'static'), OUT, { recursive: true });
 if (fs.existsSync(path.join(ROOT, 'images'))) fs.cpSync(path.join(ROOT, 'images'), path.join(OUT, 'images'), { recursive: true });
+if (fs.existsSync(SIZES_DIR)) fs.cpSync(SIZES_DIR, path.join(OUT, 'img-sizes'), { recursive: true, filter: (f) => !f.endsWith('manifest.json') });
 
 const urls = [];
 for (const lang of ['en', 'vi']) {

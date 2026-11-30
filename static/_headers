@@ -10,3 +10,16 @@ https://:project.:account.workers.dev/*
 
 https://:version-:project.:account.workers.dev/*
   X-Robots-Tag: noindex
+
+# Caching. Versioned files (?v= in every link the site writes) can be kept for a year: a new version gets a new link.
+/assets/style.css
+  Cache-Control: public, max-age=31536000, immutable
+/assets/site.js
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/img-sizes/*
+  Cache-Control: public, max-age=31536000, immutable
+# Originals can also be opened without ?v= (sharing previews, /admin), so keep them a day and refresh quietly after that
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000

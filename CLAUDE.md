@@ -25,6 +25,10 @@ Every session (project chat or Code) reads it from the repo, so update it here i
 - Homepage order = each project's `order` number (1 = first). Hidden projects (`hidden: true`) are left out.
 - Front end: `static/assets/style.css` (later rules override earlier ones), `static/assets/site.js`.
 - EN + /vi/ pages, hreflang, sitemap, JSON-LD, `_redirects` (/work → /#work), `_headers` (noindex on workers.dev/pages.dev).
+- **Speed (Nov 30, 2026):** the GitHub Action "Make image sizes" (`.github/workflows/image-sizes.yml` → `tools/make-sizes.mjs`, sharp) runs on every push that touches `images/` (so /admin uploads and moves too). It writes WebP copies at 640/1280/1920px to `img-sizes/` (same folder layout, `-640.webp` etc.; never wider than the original). `img-sizes/manifest.json` holds each original's md5: copies are rebuilt only when a photo changes, and removed when the original is gone. `img-sizes/` sits outside `images/` on purpose, so it doesn't clutter the /admin media library. Don't edit it by hand.
+  `build.mjs` stays zero-dependency: `img()` adds a `srcset` (copies + the original as the largest) only where copies exist, so a fresh upload shows the original until the Action has run (~1–3 min, then a second deploy). Every local image link gets `?v=<hash>` from the manifest. The drawer background uses the 640 copy. `sizes` per use: cards `(min-width: 761px) 50vw, 100vw`; stills `(min-width: 1280px) 33vw, 50vw`; project BTS `18vw / 28vw / 50vw`. If the grid layout changes, update these.
+  Fonts: the same Action downloads Inter (variable, latin / latin-ext / vietnamese woff2, the files Google Fonts serves) into `static/fonts/` once; the build self-hosts them (preload + inline @font-face) when present, otherwise falls back to Google Fonts.
+  Caching (`static/_headers`): versioned CSS/JS, `/fonts/*` and `/img-sizes/*` are cached for a year (immutable); `/images/*` for a day + stale-while-revalidate (they're also opened without `?v=`). HTML keeps Cloudflare's default (always revalidated).
 
 ## Design decisions (agreed with Khánh)
 - Dark, image-first. References: Charlie Sarroff, Lachlan Milne, Rina Yang, James Laxton.
@@ -58,4 +62,5 @@ Sveltia can't do these, so they're iOS-styled standalone pages under `static/adm
 - Vietnamese About text (drafted by Claude) needs Khánh's review; project titles with diacritics?
 - Hero slideshow: lead with darker stills that crop well on phones.
 - Colour grading as a second service?
+- The GitHub repo is currently **public** (anyone can read it; no secrets are in it). Khánh can switch it to private in GitHub → Settings if he wants.
 - Launch: point kngoart.com to Cloudflare, submit sitemap in Search Console, then cancel Squarespace.
