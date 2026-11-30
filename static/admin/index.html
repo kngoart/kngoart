@@ -9,5 +9,28 @@
 </head>
 <body>
   <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" type="module"></script>
+  <!-- "Reorder" button, shown on the Projects list: opens the drag-and-drop order screen -->
+  <a id="kn-reorder" href="/admin/order/" hidden>
+    <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6.5h16M3 11h16M3 15.5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    Reorder projects
+  </a>
+  <style>
+    #kn-reorder {
+      position: fixed; z-index: 2147483000; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom));
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;
+      font: 600 14px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; text-decoration: none;
+      color: #fff; background: #007aff; box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+    }
+    #kn-reorder[hidden] { display: none; }
+    #kn-reorder svg { width: 16px; height: 16px; }
+    @media (max-width: 767px) { #kn-reorder { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+  </style>
+  <script>
+    (() => {
+      const b = document.getElementById('kn-reorder');
+      const sync = () => { b.hidden = !/^#\/collections\/projects\/?(\?.*)?$/.test(location.hash); };
+      addEventListener('hashchange', sync); sync();
+    })();
+  </script>
 </body>
 </html>

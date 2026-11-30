@@ -33,7 +33,7 @@ collections:
     fields:
       - { name: title, label: Title, widget: string }
       - { name: slug, label: "URL slug (lowercase-with-dashes)", widget: string, hint: "Becomes kngoart.com/work/<slug>. Don't change after publishing." }
-      - { name: order, label: "Order on homepage (1 = first)", widget: number, value_type: int, default: 1 }
+      - { name: order, label: "Order on homepage (1 = first)", widget: number, value_type: int, default: 1, hint: "Easier: use the blue “Reorder projects” button on the Projects list to drag them into place." }
       - { name: hidden, label: "Hide from site", widget: boolean, default: false, required: false }
       - { name: role, label: "Your role", widget: string, default: "Cinematographer" }
       - name: category

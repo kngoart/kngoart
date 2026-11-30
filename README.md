@@ -19,7 +19,7 @@ Portfolio site for Khánh Ngô, cinematographer / DOP. Fast, dark, image-first, 
 
 ## Adding a project
 
-Go to /admin → Projects → New. Fill in the title, URL slug, category, Vimeo/YouTube link, thumbnail, stills, behind-the-scenes notes and photos, and credits, then Publish. "Order" sets its position on the homepage.
+Go to /admin → Projects → New. Fill in the title, URL slug, category, Vimeo/YouTube link, thumbnail, stills, behind-the-scenes notes and photos, and credits, then Publish. To change the homepage order, click **Reorder projects** (blue button on the Projects list, or go to /admin/order/), drag the rows by their ≡ handle (on a phone you can also press and hold a row), then **Save**.
 
 ## Homepage reel
 
