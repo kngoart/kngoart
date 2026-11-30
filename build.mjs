@@ -300,14 +300,15 @@ function projectPage(p, idx, lang) {
   const next = projects[(idx + 1) % projects.length];
   const v = videoInfo(p.video);
   const poster = p.stills?.[0] || p.thumbnail;
-  // no video: skip the player entirely and open straight on the stills (first still included)
+  // no video: skip the player entirely and open straight on the stills. The collage always shows every still,
+  // including the one used as the player's cover frame and the one used as the grid thumbnail.
   const player = v
     ? `<div class="player" data-embed="${esc(v.embed)}"${ratioStyle(poster, true)}>
         ${img(poster, { eager: true, alt: p.title + ' – film still' })}
         <button class="play" aria-label="${t.play}: ${esc(p.title)}"><span></span>${t.play}</button>
       </div>`
     : '';
-  const stills = (p.stills || []).slice(v ? 1 : 0).map((u, i) => `<button class="still" data-full="${esc(fullUrl(u))}"${ratioStyle(u)}>${img(u, { sizes: '(min-width: 1280px) 33vw, 50vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');
+  const stills = (p.stills || []).map((u, i) => `<button class="still" data-full="${esc(fullUrl(u))}"${ratioStyle(u)}>${img(u, { sizes: '(min-width: 1280px) 33vw, 50vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');
   const btsNotes = (lang === 'vi' && p.bts_notes_vi) ? p.bts_notes_vi : p.bts_notes;
   const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { alt: p.title + ' – behind the scenes', w: 1000, sizes: '(min-width: 1280px) 18vw, (min-width: 761px) 28vw, 50vw' })}</button>`).join('\n');
   const summary = (lang === 'vi' && p.summary_vi) ? p.summary_vi : (p.summary || '');

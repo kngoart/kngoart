@@ -46,7 +46,7 @@ collections:
       - { name: location, label: "Location (e.g. Vietnam)", widget: string }
       - { name: year, label: Year, widget: string, required: false }
       - { name: video, label: "Video link (Vimeo or YouTube URL)", widget: string, required: false, hint: "Paste the normal page link, e.g. https://vimeo.com/123456789. Private Vimeo links with a hash work too." }
-      - { name: thumbnail, label: "Thumbnail (16:9)", widget: image }
+      - { name: thumbnail, label: "Cover still (16:9)", hint: "Shown on the homepage grid. Pick one of the project's stills (it also appears in the stills collage).", widget: image }
       - name: stills
         label: "Stills (first one is the video poster)"
         widget: list
