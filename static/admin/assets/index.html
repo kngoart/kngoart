@@ -130,6 +130,38 @@
   .toast.on { opacity: 1; translate: -50% 0; }
   .toast.err { color: var(--red); }
   body.selecting .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  /* folder tree sidebar */
+  .side { position: fixed; z-index: 15; top: calc(52px + env(safe-area-inset-top)); bottom: 0; left: 0; width: 270px; overflow: auto;
+    padding: 12px 10px calc(24px + env(safe-area-inset-bottom)); background: var(--bg); border-right: .5px solid var(--sep); }
+  .side h3 { margin: 6px 10px 8px; font-size: 13px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: .04em; }
+  .tree-nav ul { list-style: none; margin: 0; padding: 0; }
+  .tree-nav ul ul { display: none; }
+  .tree-nav li.open > ul { display: block; }
+  .tree-nav .node { display: flex; align-items: center; gap: 4px; border-radius: 8px; padding-right: 8px; }
+  .tree-nav .node:hover { background: var(--fill); }
+  .tree-nav .node.cur { background: var(--blue); color: #fff; }
+  .tree-nav .node.cur .n { color: rgba(255,255,255,.8); }
+  .tree-nav .tw { flex: none; width: 24px; height: 32px; display: grid; place-items: center; color: var(--sub); }
+  .tree-nav .node.cur .tw { color: #fff; }
+  .tree-nav .tw svg { width: 10px; height: 10px; transition: rotate .2s ease; }
+  .tree-nav li.open > .node .tw svg { rotate: 90deg; }
+  .tree-nav .go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 32px; text-align: left; font-size: 15px; }
+  .tree-nav .go svg { width: 20px; flex: none; }
+  .tree-nav .go .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tree-nav .n { font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .folders-btn { display: none; }
+  @media (min-width: 860px) {
+    main { margin-left: 270px; max-width: none; padding-left: 28px; padding-right: 28px; }
+    .selbar { left: 270px; }
+  }
+  @media (max-width: 859px) {
+    .side { top: 0; z-index: 42; width: min(300px, 84vw); padding-top: calc(16px + env(safe-area-inset-top)); translate: -102% 0;
+      transition: translate .3s cubic-bezier(.2,.8,.2,1); box-shadow: var(--shadow); border-right: 0; }
+    body.side-open .side { translate: 0 0; }
+    .side-scrim { position: fixed; inset: 0; z-index: 41; background: var(--dim); opacity: 0; pointer-events: none; transition: opacity .25s; }
+    body.side-open .side-scrim { opacity: 1; pointer-events: auto; }
+    .folders-btn { display: inline-flex; }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; } }
 </style>
 </head>
@@ -140,11 +172,15 @@
   <button class="right" id="selectBtn" hidden>Select</button>
 </header>
 
+<aside class="side" id="side" aria-label="Folders"><h3>Folders</h3><nav class="tree-nav" id="treeNav"></nav></aside>
+<div class="side-scrim" id="sideScrim"></div>
+
 <main>
   <div class="state" id="state"><div class="spinner"></div>Loading…</div>
   <div id="view" hidden>
     <nav class="crumbs" id="crumbs" aria-label="Folder path"></nav>
     <div class="tools">
+      <button class="tool folders-btn" id="foldersBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Folders</button>
       <button class="tool" id="newFolder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg>New Folder</button>
       <button class="tool" id="uploadBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>Upload</button>
       <input type="file" id="fileInput" multiple accept="image/*,video/*,application/pdf" hidden>
@@ -252,9 +288,40 @@
     $('empty').hidden = fs.length + fl.length > 0;
     $('count').textContent = [fs.length && `${fs.length} folder${fs.length === 1 ? '' : 's'}`, fl.length && `${fl.length} file${fl.length === 1 ? '' : 's'}`].filter(Boolean).join(', ');
     syncSelection();
+    renderTree();
   }
 
-  function go(dir) { cwd = dir; selected.clear(); render(); scrollTo(0, 0); }
+  // ---------- folder tree (left column): click a folder to open it, the arrow to show/hide its sub-folders ----------
+  let openSet;
+  try { openSet = new Set(JSON.parse(localStorage.getItem('kn-assets-open') || 'null') || [ROOT, ROOT + '/projects']); } catch { openSet = new Set([ROOT]); }
+  const saveOpen = () => { try { localStorage.setItem('kn-assets-open', JSON.stringify([...openSet])); } catch {} };
+  const chev = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 7 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function renderTree() {
+    const all = folders(), kids = (d) => all.filter((f) => parent(f) === d);
+    const node = (d, depth) => {
+      const ch = kids(d), open = openSet.has(d);
+      return `<li class="${open ? 'open' : ''}" data-dir="${esc(d)}">
+        <div class="node${d === cwd ? ' cur' : ''}" style="padding-left:${depth * 14}px">
+          ${ch.length ? `<button class="tw" data-toggle aria-label="${open ? 'Hide' : 'Show'} sub-folders of ${esc(label(d))}" aria-expanded="${open}">${chev}</button>` : '<span class="tw"></span>'}
+          <button class="go" data-open>${folderSVG('')}<span class="t">${esc(label(d))}</span><span class="n">${visibleCount(d)}</span></button>
+        </div>
+        ${ch.length ? `<ul>${ch.map((c) => node(c, depth + 1)).join('')}</ul>` : ''}
+      </li>`;
+    };
+    $('treeNav').innerHTML = `<ul>${node(ROOT, 0)}</ul>`;
+  }
+  $('treeNav').onclick = (e) => {
+    const li = e.target.closest('li[data-dir]'); if (!li) return;
+    const d = li.dataset.dir;
+    if (e.target.closest('[data-toggle]')) { openSet.has(d) ? openSet.delete(d) : openSet.add(d); saveOpen(); return renderTree(); }
+    if (e.target.closest('[data-open]')) { openSet.add(d); saveOpen(); document.body.classList.remove('side-open'); go(d); }
+  };
+  $('foldersBtn').onclick = () => document.body.classList.add('side-open');
+  $('sideScrim').onclick = () => document.body.classList.remove('side-open');
+
+  // opening a folder (from anywhere) unfolds its parents in the tree, so you can see where you are
+  const reveal = (dir) => { for (let p = parent(dir); p && p.startsWith(ROOT); p = parent(p)) openSet.add(p); saveOpen(); };
+  function go(dir) { cwd = dir; reveal(dir); selected.clear(); render(); scrollTo(0, 0); }
   $('back').onclick = () => { if (cwd === ROOT) location.href = '/admin/'; else go(parent(cwd)); };
   $('crumbs').onclick = (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
   addEventListener('scroll', () => $('bar').classList.toggle('scrolled', scrollY > 4), { passive: true });
@@ -517,7 +584,7 @@
       const head = (await gh(`git/ref/heads/${encodeURIComponent(BRANCH)}`)).object.sha;
       await loadTree((await gh(`git/commits/${head}`)).tree.sha);
       const start = new URLSearchParams(location.search).get('dir');
-      if (start && folders().includes(start)) cwd = start;
+      if (start && folders().includes(start)) { cwd = start; reveal(start); }
       state.hidden = true; $('view').hidden = false; $('selectBtn').hidden = false;
       render();
     } catch (e) {
