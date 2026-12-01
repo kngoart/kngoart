@@ -481,6 +481,16 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 /* ===== About: "From set" album (every BTS photo, read from the project folders) ===== */
 .album-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .album .still { position: relative; aspect-ratio: 3 / 2; padding: 0; border: 0; }
+/* Dec 1, 2026: full width (edge to edge), no gaps, justified rows. Each photo's flex share = its aspect ratio,
+   so every photo in a row gets the same height and keeps its own shape (landscape and portrait mixed).
+   The ::after filler stops a short last row from being stretched huge. */
+.about-bts .album { margin: 0 calc(-1 * var(--pad)); }
+.album .album-grid { display: flex; flex-wrap: wrap; gap: 0; --row: clamp(150px, 19vw, 340px); }
+.album .album-grid::after { content: ''; flex-grow: 999; flex-basis: calc(var(--row) * 2); }
+.album .album-grid .still { flex-grow: calc(var(--r) * 100); flex-basis: calc(var(--row) * var(--r)); aspect-ratio: var(--r); overflow: hidden; }
+.album .album-grid .still img { width: 100%; height: 100%; object-fit: cover; }
+.album:not(.is-open) .album-grid .is-extra { display: none; }
+.album .album-more { margin-left: auto; margin-right: auto; }
 .album .still img { display: block; transition: opacity .3s, filter .35s ease, transform .45s ease; }
 @media (hover: hover) and (pointer: fine) { .album .still:hover img { opacity: 1; transform: scale(1.045); } }
 .album-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 8px; text-align: left; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--fg); background: linear-gradient(transparent, rgba(0,0,0,.6)); opacity: 0; transition: opacity .3s; pointer-events: none; }
@@ -493,6 +503,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 @media (hover: hover) and (pointer: fine) { .album-more:hover { border-color: var(--muted); background: rgba(255,255,255,.04); } }
 @media (max-width: 1023px) { .album-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 760px) { .album-grid { grid-template-columns: repeat(2, 1fr); gap: 4px; } .album-cap { display: none; } }
+@media (max-width: 760px) { .album .album-grid { gap: 0; --row: 120px; } }
 .lb-cap { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: pre; pointer-events: none; }
 .lb-cap:empty { display: none; }
 /* lightbox arrows (prev / next) */

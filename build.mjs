@@ -411,26 +411,23 @@ function contactRows(lang) {
 
 // "From set" album on About: every photo in images/projects/*/BTS/, read straight from the folders at build time.
 // Photos listed under About → "From set – photos" lead (in that order); the rest follow project by project in homepage order.
-const ALBUM_PREVIEW = 12; // shown before "Show all" (fills 4, 3 or 2 columns evenly)
+const ALBUM_PREVIEW = 24; // shown before "Show all"
 function btsAlbum() {
-  const base = path.join(ROOT, 'images/projects');
-  if (!fs.existsSync(base)) return [];
+  // Khánh picks the album's photos and their order (About → bts_images, via /admin/photos/?about=1).
+  // Each photo is captioned with the project whose folder it lives in.
   const folderOf = (u) => (u || '').match(/^\/?images\/projects\/([^/]+)\//)?.[1];
   const titleOf = {}; // folder name → project title (via any image the project uses)
   projects.forEach((p) => [p.thumbnail, ...(p.stills || []), ...(p.bts_images || [])].forEach((u) => { const f = folderOf(u); if (f && !titleOf[f]) titleOf[f] = p.title; }));
-  const rank = (f) => { const i = projects.findIndex((p) => p.title === titleOf[f]); return i < 0 ? 999 : i; };
-  const folders = fs.readdirSync(base).filter((f) => fs.existsSync(path.join(base, f, 'BTS'))).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
-  const all = folders.flatMap((f) => fs.readdirSync(path.join(base, f, 'BTS'))
-    .filter((n) => /\.(jpe?g|png|webp)$/i.test(n)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
-    .map((n) => ({ u: `/images/projects/${f}/BTS/${n}`, title: titleOf[f] || '' })));
-  const lead = (A.bts_images || []).filter((u) => !(A.side_images || []).includes(u)).map((u) => all.find((x) => x.u === u)).filter(Boolean);
-  return [...lead, ...all.filter((x) => !lead.includes(x))];
+  return (A.bts_images || []).filter((u) => u && fs.existsSync(path.join(ROOT, u.replace(/^\//, ''))))
+    .map((u) => ({ u, title: titleOf[folderOf(u)] || '' }));
 }
 
 function aboutPage(lang) {
   const t = T[lang];
   const album = btsAlbum();
-  const bts = album.map(({ u, title }, i) => `<button class="still${i >= ALBUM_PREVIEW ? ' is-extra' : ''}"${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: '(min-width: 1024px) 25vw, (min-width: 761px) 33vw, 50vw', alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`).join('\n');
+  // full-width, gapless justified rows: each photo keeps its own shape; its width share is its aspect ratio (--r)
+  const bts = album.map(({ u, title }, i) => { const d = dims(u); const r = d ? (d.w / d.h).toFixed(4) : '1.5';
+    return `<button class="still${i >= ALBUM_PREVIEW ? ' is-extra' : ''}" style="--r: ${r}"${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: `(min-width: 1024px) ${Math.round(Math.min(60, r * 18))}vw, (min-width: 761px) ${Math.round(Math.min(80, r * 26))}vw, ${Math.round(Math.min(100, r * 40))}vw`, alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`; }).join('\n');
   const side = (A.side_images || []).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 38vw, 100vw', alt: 'Khánh Ngô on set', eager: true, w: 1500 })}</figure>`).join('\n');
   // "Working with me" columns and the clients line (a credit links to its project only while that project is visible)
   const working = (A.working || []).map((s) => `<div><h3>${esc(L(s, 'title', lang))}</h3><div class="prose">${paras(L(s, 'text', lang))}</div></div>`).join('\n');
@@ -449,13 +446,13 @@ ${working || credits ? `<section class="working">
   ${working ? `<h2 class="label">${t.working}</h2><div class="working-cols">${working}</div>` : ''}
   ${credits ? `<div class="clients"><h2 class="label">${t.clients}</h2><p>${credits}</p></div>` : ''}
 </section>` : ''}
-<section class="about-bts">
+${album.length ? `<section class="about-bts">
   <div class="about-bts-head"><h2 class="label">${t.from_set}</h2><p>${esc(L(A, 'bts_intro', lang))}</p></div>
   <div class="album" data-album>
     <div class="album-grid">${bts}</div>
     ${album.length > ALBUM_PREVIEW ? `<button class="album-more" aria-expanded="false" data-more="${esc(t.show_all(album.length))}" data-less="${esc(t.show_less)}">${esc(t.show_all(album.length))}</button>` : ''}
   </div>
-</section>
+</section>` : ''}
 <section class="contact" id="contact">
   <h2 class="label">${t.contact}</h2>
   <div class="contact-grid">

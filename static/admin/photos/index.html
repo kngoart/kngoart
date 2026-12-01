@@ -110,6 +110,7 @@
   .sheet header .r { justify-self: end; color: var(--blue); font-weight: 600; }
   .sheet header .r:disabled { opacity: .35; }
   .sheet .body { overflow: auto; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
+  .sheet .grp-h { margin-top: 22px; }
   .sheet .sub { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 0 2px 10px; font-size: 13px; color: var(--sub); }
   .sheet .sub button { color: var(--blue); font-size: 14px; }
   .pick .tile { cursor: pointer; }
@@ -191,9 +192,15 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const slug = new URLSearchParams(location.search).get('p') || '';
-  if (slug) document.getElementById('back').href = `/admin/#/collections/projects/entries/${encodeURIComponent(slug)}`;
-  const FILE = `content/projects/${slug}.json`;
+  const QS = new URLSearchParams(location.search);
+  // ABOUT mode (?about=1): the About page's "From set" album. One list (about.json → bts_images), picked from the
+  // BTS folders of every project; no uploads, no cover.
+  const ABOUT = QS.has('about');
+  const slug = ABOUT ? 'about' : QS.get('p') || '';
+  if (slug) document.getElementById('back').href = ABOUT ? '/admin/#/collections/pages/entries/about' : `/admin/#/collections/projects/entries/${encodeURIComponent(slug)}`;
+  const FILE = ABOUT ? 'content/about.json' : `content/projects/${slug}.json`;
+  const isBtsPath = (p) => /^images\/projects\/[^/]+\/bts\/[^/]+$/i.test(p) && IMG.test(p);
+  const projectOfDir = {};                  // ABOUT: project folder → project title (for group headings)
   const FIELD = { stills: 'stills', bts: 'bts_images' };
   const TYPE = { stills: 'Stills', bts: 'BTS' };
   const IMG = /\.(jpe?g|png|webp|avif|gif)$/i;
@@ -289,11 +296,14 @@
         ${imgTag(u)}<span class="n">${i + 1}</span>
         ${tab === 'stills' && u === cover ? '<span class="badge cover">★ Cover</span>' : tab === 'stills' && i === 0 ? '<span class="badge">Video poster</span>' : ''}
         ${pending.has(repoPath(u)) ? '<span class="new">New</span>' : ''}<span class="check"></span></div>`).join('')
+      : ABOUT ? `<div class="empty">The “From set” album is empty.<br>Tap <b>Add photos</b> to pick from every project’s behind-the-scenes folder.</div>`
       : `<div class="empty">No ${tab === 'stills' ? 'stills' : 'behind-the-scenes photos'} yet.<br>Tap <b>Add photos</b> to pick from the project’s folder, or <b>Upload new</b>.</div>`;
     grid.style.display = list.length ? '' : 'block';
     $('cStills').textContent = lists.stills.length ? `(${lists.stills.length})` : '';
     $('cBts').textContent = lists.bts.length ? `(${lists.bts.length})` : '';
-    $('hint').innerHTML = tab === 'stills'
+    $('hint').innerHTML = ABOUT
+      ? 'The photos shown in the “From set” album on the About page, in this order. Drag to reorder (on a phone: press and hold, then drag). Tap a photo for more.'
+      : tab === 'stills'
       ? 'Drag to reorder (on a phone: press and hold, then drag). Tap a photo for more. The first still is the video’s poster; ★ Cover is the one on the homepage grid.'
       : 'Drag to reorder (on a phone: press and hold, then drag). Tap a photo for more. These also appear in the “From set” album on the About page.';
     $('sortBtn').hidden = list.length < 2;
@@ -402,7 +412,7 @@
       tab === 'stills' && u !== cover && ['★ Use as cover (homepage grid)', () => { cover = u; }],
       i > 0 && ['Move to start', () => { lists[tab].splice(i, 1); lists[tab].unshift(u); }],
       i < n - 1 && ['Move to end', () => { lists[tab].splice(i, 1); lists[tab].push(u); }],
-      ['Remove from project', () => remove([u]), 'danger'],
+      [ABOUT ? 'Remove from the album' : 'Remove from project', () => remove([u]), 'danger'],
     ].filter(Boolean));
   }
   function menu(u, actions) {
@@ -424,16 +434,30 @@
 
   // ---------- add from the project's folder ----------
   $('addBtn').onclick = () => {
-    const dir = folderFor(tab) + '/';
+    const dir = ABOUT ? 'images/projects/' : folderFor(tab) + '/';
     const inList = new Set(lists[tab].map(repoPath));
-    const avail = [...new Set([...repoFiles.keys(), ...pending.keys()])].filter((p) => p.startsWith(dir) && IMG.test(p) && !inList.has(p) && !p.slice(dir.length).includes('/')).sort((a, b) => natural(a, b));
+    const folderName = (p) => p.split('/')[2];
+    const avail = ABOUT
+      ? [...repoFiles.keys()].filter((p) => isBtsPath(p) && !inList.has(p)).sort((a, b) => folderName(a).localeCompare(folderName(b), undefined, { numeric: true }) || natural(a, b))
+      : [...new Set([...repoFiles.keys(), ...pending.keys()])].filter((p) => p.startsWith(dir) && IMG.test(p) && !inList.has(p) && !p.slice(dir.length).includes('/')).sort((a, b) => natural(a, b));
+    const groups = [];                                          // ABOUT: one group per project folder
+    if (ABOUT) avail.forEach((p) => { const f = folderName(p); if (!groups.length || groups[groups.length - 1].f !== f) groups.push({ f, ps: [] }); groups[groups.length - 1].ps.push(p); });
+    const tileHTML = (p) => `<div class="tile" data-p="${esc(p)}">${imgTag(pubPath(p))}<span class="check"></span></div>`;
     const pick = new Set();
     const scrim = document.createElement('div'); scrim.className = 'scrim';
     const s = document.createElement('div'); s.className = 'sheet';
-    s.innerHTML = `<header><button class="l" data-a="cancel">Cancel</button><h2>Add ${tab === 'stills' ? 'stills' : 'BTS photos'}</h2><button class="r" data-a="add" disabled>Add</button></header>
+    s.innerHTML = ABOUT
+      ? `<header><button class="l" data-a="cancel">Cancel</button><h2>Add to “From set”</h2><button class="r" data-a="add" disabled>Add</button></header>
+      <div class="body">
+        <div class="sub"><span>From every project’s <b>BTS</b> folder · ${avail.length} not in the album yet</span>${avail.length ? '<button data-a="all">Select all</button>' : ''}</div>
+        ${groups.length ? groups.map((g) => `<div class="sub grp-h"><span><b>${esc(projectOfDir[g.f] || g.f)}</b> · ${g.ps.length}</span><button data-a="grp" data-f="${esc(g.f)}">Select all</button></div>
+          <div class="grid pick bts">${g.ps.map(tileHTML).join('')}</div>`).join('')
+          : `<div class="empty">Every behind-the-scenes photo is already in the album.<br>Add photos to a project’s BTS folder (Organize in folders, or the project’s Arrange photos) to see them here.</div>`}
+      </div>`
+      : `<header><button class="l" data-a="cancel">Cancel</button><h2>Add ${tab === 'stills' ? 'stills' : 'BTS photos'}</h2><button class="r" data-a="add" disabled>Add</button></header>
       <div class="body">
         <div class="sub"><span>From <b>${esc(dir.replace(/^images\/projects\//, '').replace(/\/$/, ''))}</b> · ${avail.length} not in the project yet</span>${avail.length ? '<button data-a="all">Select all</button>' : ''}</div>
-        ${avail.length ? `<div class="grid pick${tab === 'bts' ? ' bts' : ''}">${avail.map((p) => `<div class="tile" data-p="${esc(p)}">${imgTag(pubPath(p))}<span class="check"></span></div>`).join('')}</div>`
+        ${avail.length ? `<div class="grid pick${tab === 'bts' ? ' bts' : ''}">${avail.map(tileHTML).join('')}</div>`
           : `<div class="empty">Every photo in this folder is already in the project.<br>Use <b>Upload new</b> to add more.</div>`}
       </div>`;
     document.body.append(scrim, s);
@@ -443,6 +467,7 @@
       s.querySelectorAll('.tile').forEach((t) => t.classList.toggle('sel', pick.has(t.dataset.p)));
       const add = s.querySelector('[data-a="add"]'); add.disabled = !pick.size; add.textContent = pick.size ? `Add ${pick.size}` : 'Add';
       const all = s.querySelector('[data-a="all"]'); if (all) all.textContent = pick.size === avail.length ? 'Deselect all' : 'Select all';
+      s.querySelectorAll('[data-a="grp"]').forEach((b) => { const g = groups.find((x) => x.f === b.dataset.f); b.textContent = g.ps.every((p) => pick.has(p)) ? 'Deselect all' : 'Select all'; });
     };
     scrim.onclick = close;
     s.onclick = (e) => {
@@ -450,6 +475,7 @@
       if (t) { pick.has(t.dataset.p) ? pick.delete(t.dataset.p) : pick.add(t.dataset.p); sync(); return; }
       if (a === 'cancel') close();
       if (a === 'all') { if (pick.size === avail.length) pick.clear(); else avail.forEach((p) => pick.add(p)); sync(); }
+      if (a === 'grp') { const g = groups.find((x) => x.f === e.target.closest('[data-a]').dataset.f); const on = g.ps.every((p) => pick.has(p)); g.ps.forEach((p) => (on ? pick.delete(p) : pick.add(p))); sync(); }
       if (a === 'add') {
         const add = avail.filter((p) => pick.has(p)).map(pubPath);        // keep file-name order
         lists[tab] = [...lists[tab], ...add];
@@ -497,12 +523,13 @@
       const baseTree = (await gh(`git/commits/${head}`)).tree.sha;
       // re-read the project so edits made in the editor meanwhile (other fields) are kept
       const obj = JSON.parse(await readFile(FILE, head));
-      obj.stills = lists.stills; obj.bts_images = lists.bts; obj.thumbnail = cover;
+      if (ABOUT) obj.bts_images = lists.bts;
+      else { obj.stills = lists.stills; obj.bts_images = lists.bts; obj.thumbnail = cover; }
       const entries = [{ path: FILE, mode: '100644', type: 'blob', content: JSON.stringify(obj, null, 2) + '\n' },
         ...usedNew.map(([p, { sha }]) => ({ path: p, mode: '100644', type: 'blob', sha }))];
       const tree = await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: baseTree, tree: entries }) });
       const parts = [`${lists.stills.length} stills`, `${lists.bts.length} BTS`, usedNew.length && `${usedNew.length} new`].filter(Boolean).join(', ');
-      const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message: `Photos: ${obj.title || slug} (${parts})`, tree: tree.sha, parents: [head] }) });
+      const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message: ABOUT ? `About: From set album (${lists.bts.length} photos)` : `Photos: ${obj.title || slug} (${parts})`, tree: tree.sha, parents: [head] }) });
       try { await gh(`git/refs/heads/${encodeURIComponent(BRANCH)}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); break; }
       catch (e) { if (e.status === 422 && attempt < 4) continue; throw e; }
     }
@@ -540,18 +567,28 @@
     } catch {}
     try { token = JSON.parse(localStorage.getItem('sveltia-cms.user') || '{}').token || ''; } catch {}
     if (!slug) return showState('<p>Open this from a project in the admin.</p><a class="btn" href="/admin/#/collections/projects">Open projects</a>');
-    $('back').href = `/admin/#/collections/projects/entries/${encodeURIComponent(slug)}`;
+    $('back').href = ABOUT ? '/admin/#/collections/pages/entries/about' : `/admin/#/collections/projects/entries/${encodeURIComponent(slug)}`;
+    if (ABOUT) {                                               // one list, no uploads, no tabs
+      tab = 'bts'; document.querySelector('.seg').hidden = true; $('uploadBtn').hidden = true;
+      $('back').lastChild.textContent = 'About';
+    }
     if (!token) return showState('<p>Sign in to the admin first, then come back here.</p><a class="btn" href="/admin/">Open admin</a>');
     try {
       const head = (await gh(`git/ref/heads/${encodeURIComponent(BRANCH)}`)).object.sha;
       project = JSON.parse(await readFile(FILE, head));
+      if (ABOUT) project.stills = [];
       lists = { stills: [...(project.stills || [])], bts: [...(project.bts_images || [])] };
       cover = project.thumbnail || '';
       saved = { stills: [...lists.stills], bts: [...lists.bts], thumbnail: cover };
       const tree = await gh(`git/trees/${head}?recursive=1`);
-      const dir = projectDir() + '/';
-      repoFiles = new Map(tree.tree.filter((e) => e.type === 'blob' && e.path.startsWith(dir)).map((e) => [e.path, e.sha]));
-      $('title').textContent = project.title || slug; document.title = `${project.title || slug} · photos`;
+      const dir = ABOUT ? 'images/projects/' : projectDir() + '/';
+      repoFiles = new Map(tree.tree.filter((e) => e.type === 'blob' && e.path.startsWith(dir) && (!ABOUT || isBtsPath(e.path))).map((e) => [e.path, e.sha]));
+      if (ABOUT) {                                             // group headings: folder → project title
+        const ents = tree.tree.filter((e) => e.type === 'blob' && /^content\/projects\/[^/]+\.json$/.test(e.path));
+        await Promise.all(ents.map(async (e) => { try { const pj = JSON.parse(await readFile(e.path, head)); [pj.thumbnail, ...(pj.stills || []), ...(pj.bts_images || [])].forEach((u) => { const m = (u || '').match(/^\/images\/projects\/([^/]+)\//); if (m && !projectOfDir[m[1]]) projectOfDir[m[1]] = pj.title; }); } catch {} }));
+      }
+      const title = ABOUT ? 'About · From set' : project.title || slug;
+      $('title').textContent = title; document.title = `${title} · photos`;
       $('state').hidden = true; $('view').hidden = false;
       render();
     } catch (e) {

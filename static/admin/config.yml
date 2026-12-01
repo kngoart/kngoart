@@ -124,8 +124,8 @@ collections:
           - { name: bts_intro_en, label: "From set – intro (EN)", widget: string }
           - { name: bts_intro_vi, label: "From set – intro (VI)", widget: string }
           - name: bts_images
-            label: "From set – photos shown first"
-            hint: "The album already includes every photo in the projects' BTS folders. Photos picked here just lead it, in this order."
+            label: "From set – album photos"
+            hint: "Exactly these photos, in this order, make the “From set” album. Easier: the blue “Arrange photos” button (bottom right) picks many at once from every project's BTS folder and lets you drag them into order."
             widget: list
             field: { name: image, label: Photo, widget: image }
           - { name: contact_line_en, label: "Contact line (EN)", widget: string }

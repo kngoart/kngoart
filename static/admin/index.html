@@ -44,8 +44,10 @@
         b.hidden = !/^#\/collections\/projects\/?(\?.*)?$/.test(location.hash);
         f.hidden = !/^#\/assets(\/|\?|$)/.test(location.hash);
         const m = location.hash.match(/^#\/collections\/projects\/entries\/([^/?#]+)/);
-        p.hidden = !m;
+        const about = /^#\/collections\/pages\/entries\/about(\/|\?|$)/.test(location.hash);   // About → "From set" album
+        p.hidden = !m && !about;
         if (m) p.href = `/admin/photos/?p=${m[1]}`;
+        if (about) p.href = '/admin/photos/?about=1';
       };
       addEventListener('hashchange', sync); sync();
     })();
