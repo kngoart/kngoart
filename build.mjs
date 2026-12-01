@@ -313,7 +313,7 @@ function projectPage(p, idx, lang) {
   const player = v
     ? `<div class="player" data-embed="${esc(v.embed)}"${ratioStyle(poster, true)}>
         ${img(poster, { eager: true, alt: p.title + ' – film still' })}
-        <button class="play" aria-label="${t.play}: ${esc(p.title)}"><span></span>${t.play}</button>
+        <button class="play" aria-label="${t.play}: ${esc(p.title)}"><span></span><b class="play-label">${t.play}</b></button>
       </div>`
     : '';
   const stills = (p.stills || []).map((u, i) => `<button class="still" data-full="${esc(fullUrl(u))}"${ratioStyle(u)}>${img(u, { sizes: '(min-width: 1280px) 33vw, 50vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');

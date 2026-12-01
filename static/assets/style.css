@@ -89,8 +89,17 @@ iframe.hero-video { width: 177.78vh; height: 56.25vw; min-width: 100%; min-heigh
 .player.is-loading iframe { opacity: 0; transition: opacity .4s ease; }
 .player.is-playing iframe { opacity: 1; }
 .player.is-loading .play { pointer-events: none; }
-.player.is-loading .play span { animation: play-wait 1.1s ease-in-out infinite; }
-@keyframes play-wait { 50% { border-color: rgba(232,229,222,.25); box-shadow: 0 0 0 8px rgba(232,229,222,.06); } }
+.play-label { font-weight: inherit; }
+.play span { transition: background .3s, transform .15s ease, border-color .2s; }
+.play span::after { transition: opacity .2s; }
+.play:active span { transform: scale(.92); }                                  /* pressed */
+/* loading: cover dims, the triangle gives way to a spinning arc, label reads "Loading" */
+.player.is-loading img { opacity: .45 !important; }
+.player.is-loading .play span { border-color: rgba(232,229,222,.18); transform: scale(.92); }
+.player.is-loading .play span::after { opacity: 0; }
+.player.is-loading .play span::before { content: ''; position: absolute; inset: -1px; border-radius: 50%;
+  border: 1.5px solid transparent; border-top-color: var(--fg); animation: play-spin .8s linear infinite; }
+@keyframes play-spin { to { transform: rotate(360deg); } }
 .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 11px; font-weight: 500; letter-spacing: var(--track); text-transform: uppercase; }
 .play span { width: 64px; height: 64px; border: 1px solid rgba(232,229,222,.7); border-radius: 50%; position: relative; transition: background .3s; }
 .play span::after { content: ''; position: absolute; left: 26px; top: 21px; border-left: 15px solid var(--fg); border-top: 11px solid transparent; border-bottom: 11px solid transparent; }

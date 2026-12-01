@@ -93,14 +93,32 @@
     if (play) {
       const p = play.closest('.player');
       if (p.classList.contains('is-loading')) return;
-      // keep the cover on screen (with a pulsing ring) until the player has loaded, then fade the player in
+      // Instant feedback: the ring turns into a spinner and the label says "Loading" the moment it's pressed.
+      // The cover stays up while the player loads behind it; for Vimeo it waits until the film is actually
+      // playing (Vimeo's own black loading screen stays hidden), then the player fades in.
       const f = document.createElement('iframe');
       f.src = p.dataset.embed; f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = document.title;
       p.classList.add('is-loading');
-      const show = () => { if (!f.isConnected || p.classList.contains('is-playing')) return; p.classList.add('is-playing');
-        setTimeout(() => { [...p.children].forEach((c) => { if (c !== f) c.remove(); }); p.classList.remove('is-loading'); }, reduce ? 0 : 400); };
-      f.addEventListener('load', show, { once: true });
-      setTimeout(show, 4000);   // never leave the cover up if the load event goes missing
+      const lbl = play.querySelector('.play-label'); if (lbl) lbl.textContent = document.documentElement.lang === 'vi' ? 'Đang tải' : 'Loading';
+      const timers = [];
+      const show = () => {
+        if (!f.isConnected || p.classList.contains('is-playing')) return;
+        p.classList.add('is-playing'); timers.forEach(clearTimeout); removeEventListener('message', onMsg);
+        setTimeout(() => { [...p.children].forEach((c) => { if (c !== f) c.remove(); }); p.classList.remove('is-loading'); }, reduce ? 0 : 400);
+      };
+      const isVimeo = /player\.vimeo\.com/.test(f.src);
+      const onMsg = (m) => {
+        if (m.source !== f.contentWindow || !/vimeo\.com$/.test(new URL(m.origin).hostname)) return;
+        let d = m.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch { return; }
+        if (d?.event === 'ready') {
+          f.contentWindow.postMessage(JSON.stringify({ method: 'addEventListener', value: 'playing' }), m.origin);
+          timers.push(setTimeout(show, 2500));   // autoplay blocked (some phones): show Vimeo's own play button
+        }
+        if (d?.event === 'playing' || d?.event === 'play') show();
+      };
+      if (isVimeo) addEventListener('message', onMsg);
+      else f.addEventListener('load', show, { once: true });
+      timers.push(setTimeout(show, isVimeo ? 8000 : 4000));   // never leave the cover up for good
       p.appendChild(f);
       return;
     }
