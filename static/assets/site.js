@@ -210,7 +210,7 @@
   // order let the stylesheet's transform transition replay the photo sliding in from the side.)
   const finishSlide = () => {
     if (!lbAnim) return; const a = lbAnim; lbAnim = null;
-    lbImg.style.transition = 'none'; lbImg.style.transform = '';
+    lbImg.style.transition = 'none'; lbImg.style.transform = ''; lbImg.style.opacity = '';
     a.anims.forEach((x) => x.cancel()); a.ghost.remove();
     lbImg.offsetWidth; lbImg.style.transition = '';
   };
@@ -246,19 +246,21 @@
         const ghost = lbImg.cloneNode(); ghost.className = 'lb-ghost'; ghost.removeAttribute('srcset'); ghost.src = lbImg.currentSrc;
         Object.assign(ghost.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
         lb.appendChild(ghost);
-        lbImg.style.transition = 'none'; lbImg.style.transform = `translateX(${dir * W}px)`;
+        lbImg.style.transition = 'none'; lbImg.style.opacity = '0';
         setSrc(lbImg, it);
         await lbImg.decode().catch(() => {});
-        // each photo travels just far enough to enter / leave at the screen edge, so they move side by side with little gap
-        const nw = lbImg.getBoundingClientRect().width || r.width;
-        const inD = W / 2 + nw / 2 + Math.max(0, from * dir), outD = W / 2 + r.width / 2 + 8 - Math.abs(from);
-        if (token !== lbToken) { ghost.remove(); return; }
+        // a short travel (Khánh: not from the screen edge): the fades do the rest. ~18% of the screen, at most 280px;
+        // after a swipe the outgoing photo just carries on a little from where the finger left it
+        const travel = Math.min(W * .18, 280);
+        const inD = travel, outD = Math.max(travel - Math.abs(from), 40);
+        if (token !== lbToken) { ghost.remove(); lbImg.style.opacity = ''; return; }
         const opt = { duration: 460, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' };
         const anims = [
           // a quick fade on top of the slide: the incoming photo fades in early, the outgoing one fades out early
           lbImg.animate([{ transform: `translateX(${dir * inD}px)`, opacity: 0 }, { opacity: 0, offset: .12 }, { opacity: 1, offset: .55 }, { transform: 'translateX(0)', opacity: 1 }], opt),
           ghost.animate([{ transform: 'translateX(0)', opacity: 1 }, { opacity: 0, offset: .45 }, { transform: `translateX(${-dir * outD}px)`, opacity: 0 }], opt),
         ];
+        lbImg.style.opacity = '';   // the animation holds it from here
         lbAnim = { anims, ghost };
         anims[0].finished.then(() => { if (lbAnim && lbAnim.ghost === ghost) finishSlide(); }, () => {});
       }
