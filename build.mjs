@@ -453,4 +453,8 @@ ${urls.map((u) => {
 }).join('\n')}
 </urlset>`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: ${SITE}/sitemap.xml\n`);
+// which commit this build is, so /admin can tell when a save is live (Cloudflare's build sets WORKERS_CI_COMMIT_SHA)
+let sha = process.env.WORKERS_CI_COMMIT_SHA || '';
+if (!sha) { try { sha = (await import('node:child_process')).execSync('git rev-parse HEAD', { cwd: ROOT }).toString().trim(); } catch {} }
+write('version.json', JSON.stringify({ sha, built: new Date().toISOString() }));
 console.log(`Built ${urls.length} pages → dist/`);

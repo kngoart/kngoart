@@ -23,3 +23,6 @@ https://:version-:project.:account.workers.dev/*
 # Originals can also be opened without ?v= (sharing previews, /admin), so keep them a day and refresh quietly after that
 /images/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+# /admin polls this to see which save is live: never cache it
+/version.json
+  Cache-Control: no-store

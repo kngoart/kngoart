@@ -41,5 +41,68 @@
       addEventListener('hashchange', sync); sync();
     })();
   </script>
+  <!-- Publishing status: after a save, shows "Publishing…" until the new version is live on the site, then "Live" -->
+  <a id="kn-status" href="/" target="_blank" rel="noopener" hidden aria-live="polite"><i></i><span></span></a>
+  <style>
+    #kn-status {
+      position: fixed; z-index: 2147483000; left: 20px; bottom: calc(20px + env(safe-area-inset-bottom));
+      display: inline-flex; align-items: center; gap: 9px; padding: 10px 16px; border-radius: 999px;
+      font: 600 14px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; text-decoration: none; font-variant-numeric: tabular-nums;
+      color: #fff; background: #3a3a3c; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); transition: background .3s, opacity .4s;
+    }
+    #kn-status[hidden] { display: none; }
+    #kn-status i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; animation: kn-spin .8s linear infinite; }
+    #kn-status.is-live { background: #34c759; }
+    #kn-status.is-live i { border: 0; animation: none; width: 14px; height: 14px;
+      background: no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    #kn-status.is-slow { background: #ff9500; }
+    #kn-status.is-fading { opacity: 0; }
+    @keyframes kn-spin { to { transform: rotate(360deg); } }
+    @media (max-width: 767px) { #kn-status { bottom: calc(84px + env(safe-area-inset-bottom)); left: 12px; } }
+  </style>
+  <script>
+    (() => {
+      const REPO = 'kngoart/kngoart';
+      const el = document.getElementById('kn-status'), label = el.querySelector('span');
+      let latest = '', etag = '', since = 0, wasPublishing = false, hideT = 0;
+      const token = () => { try { return JSON.parse(localStorage.getItem('sveltia-cms.user') || '{}').token || ''; } catch { return ''; } };
+      const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      // newest commit on main (conditional request: an unchanged answer doesn't count against GitHub's limit)
+      async function checkRepo() {
+        const t = token(); if (!t) return;
+        const r = await fetch(`https://api.github.com/repos/${REPO}/commits/main`, {
+          headers: { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github.sha', ...(etag ? { 'If-None-Match': etag } : {}) }, cache: 'no-store' });
+        if (r.status === 304 || !r.ok) return;
+        etag = r.headers.get('ETag') || ''; const sha = (await r.text()).trim();
+        if (sha && sha !== latest) { if (latest) since = Date.now(); latest = sha; }
+      }
+      async function liveSha() {
+        const r = await fetch('/version.json', { cache: 'no-store' });
+        return r.ok ? ((await r.json()).sha || '') : '';
+      }
+      async function tick() {
+        if (document.hidden) return;
+        try {
+          await checkRepo();
+          const live = await liveSha();
+          if (!latest || !live) return;                     // can't tell (signed out, or an older build without version.json)
+          if (live === latest) {
+            if (wasPublishing) {
+              wasPublishing = false; el.className = 'is-live'; label.textContent = 'Live on site'; el.hidden = false;
+              clearTimeout(hideT); hideT = setTimeout(() => { el.classList.add('is-fading'); setTimeout(() => { el.hidden = true; el.className = ''; }, 400); }, 8000);
+            }
+          } else {
+            if (!since) since = Date.now();
+            const s = Math.round((Date.now() - since) / 1000);
+            wasPublishing = true; clearTimeout(hideT); el.hidden = false;
+            el.className = s > 240 ? 'is-slow' : '';
+            label.textContent = s > 240 ? `Still publishing… ${mmss(s)}` : `Publishing… ${mmss(s)}`;
+          }
+        } catch {}
+      }
+      tick(); setInterval(tick, 4000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+    })();
+  </script>
 </body>
 </html>
