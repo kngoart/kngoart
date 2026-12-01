@@ -158,14 +158,14 @@ const T = {
   en: {
     work: 'Work', about: 'About', featured: 'Featured', commercial: 'Commercial', 'music-video': 'Musical',
     film: 'Films', stills: 'Stills', bts: 'Behind the scenes',
-    credits: 'Credits', prev_photo: 'Previous photo', next_photo: 'Next photo', next: 'Next project', back: 'All work', play: 'Play film', contact: 'Contact',
+    credits: 'Credits', prev_photo: 'Previous photo', next_photo: 'Next photo', next: 'Next project', back: 'All work', play: 'Play film', video_n: 'Video', videos: 'Videos', contact: 'Contact',
     selected: 'Selected work', from_set: 'From set', show_all: (n) => `Show all ${n} photos`, show_less: 'Show fewer', gear: 'Own kit', email: 'Email',
     nofilm: 'Film available on request.', skip: 'Skip to content', lang_label: 'Tiếng Việt', notfound: 'Page not found.', copy: 'Copy link', copied: 'Link copied', close: 'Close', open_page: 'Open page',
   },
   vi: {
     work: 'Dự án', about: 'Giới thiệu', featured: 'Nổi bật', commercial: 'Quảng cáo', 'music-video': 'MV ca nhạc',
     film: 'Phim', stills: 'Khung hình', bts: 'Hậu trường',
-    credits: 'Ê-kíp', prev_photo: 'Ảnh trước', next_photo: 'Ảnh sau', next: 'Dự án tiếp theo', back: 'Tất cả dự án', play: 'Xem phim', contact: 'Liên hệ',
+    credits: 'Ê-kíp', prev_photo: 'Ảnh trước', next_photo: 'Ảnh sau', next: 'Dự án tiếp theo', back: 'Tất cả dự án', play: 'Xem phim', video_n: 'Video', videos: 'Các video', contact: 'Liên hệ',
     selected: 'Dự án tiêu biểu', from_set: 'Trên phim trường', show_all: (n) => `Xem tất cả ${n} ảnh`, show_less: 'Thu gọn', gear: 'Thiết bị riêng', email: 'Email',
     nofilm: 'Phim có thể gửi khi được yêu cầu.', skip: 'Đến nội dung', lang_label: 'English', notfound: 'Không tìm thấy trang.', copy: 'Sao chép link', copied: 'Đã sao chép', close: 'Đóng', open_page: 'Mở trang riêng',
   },
@@ -307,16 +307,32 @@ function homePage(lang) {
 function projectPage(p, idx, lang) {
   const t = T[lang];
   const next = projects[(idx + 1) % projects.length];
-  const v = videoInfo(p.video);
   const poster = p.stills?.[0] || p.thumbnail;
+  // Videos: the main one (`video`, cover = first still) plus any extra deliverables (`more_videos`, each with its
+  // own cover and label). One video → the single player as before. Several → one player per video (only the chosen
+  // one shown) and a row of thumbnails under it to switch between them.
+  const vids = [{ url: p.video, title: p.video_title, cover: poster }, ...(p.more_videos || [])]
+    .map((x) => ({ ...videoInfo(x?.url || ''), title: x?.title, cover: x?.cover }))
+    .filter((x) => x.embed)
+    .map((x, i) => ({ ...x, cover: x.cover || (i === 0 ? poster : p.stills?.[i] || poster), title: x.title || (i === 0 ? p.category : `${t.video_n} ${i + 1}`) }));
+  const v = vids[0];
+  const multi = vids.length > 1;
+  const playerHTML = (x, i) => `<div class="player" data-embed="${esc(x.embed)}"${ratioStyle(x.cover, true)}${i ? ' hidden' : ''}>
+        ${img(x.cover, { eager: i === 0, alt: `${p.title} – ${multi ? x.title : 'film still'}` })}
+        <button class="play" aria-label="${t.play}: ${esc(p.title)}${multi ? ' – ' + esc(x.title) : ''}"><span></span><b class="play-label">${t.play}</b></button>
+      </div>`;
   // no video: skip the player entirely and open straight on the stills. The collage always shows every still,
   // including the one used as the player's cover frame and the one used as the grid thumbnail.
-  const player = v
-    ? `<div class="player" data-embed="${esc(v.embed)}"${ratioStyle(poster, true)}>
-        ${img(poster, { eager: true, alt: p.title + ' – film still' })}
-        <button class="play" aria-label="${t.play}: ${esc(p.title)}"><span></span><b class="play-label">${t.play}</b></button>
-      </div>`
-    : '';
+  const player = !v ? '' : !multi ? playerHTML(v, 0) : `<div class="reel">
+      <div class="reel-stage">${vids.map(playerHTML).join('\n')}</div>
+      <div class="reel-nav" role="group" aria-label="${t.videos}">
+        <span class="reel-count" aria-hidden="true"><b>1</b> / ${vids.length}</span>
+        ${vids.map((x, i) => `<button class="reel-item${i ? '' : ' is-on'}" data-i="${i}" aria-pressed="${i ? 'false' : 'true'}">
+          <span class="reel-thumb">${img(x.cover, { w: 480, sizes: '200px', alt: '' })}</span>
+          <span class="reel-label"><b>${String(i + 1).padStart(2, '0')}</b>${esc(x.title)}</span>
+        </button>`).join('')}
+      </div>
+    </div>`;
   const stills = (p.stills || []).map((u, i) => `<button class="still" data-full="${esc(fullUrl(u))}"${ratioStyle(u)}>${img(u, { sizes: '(min-width: 1280px) 33vw, 50vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');
   const btsNotes = (lang === 'vi' && p.bts_notes_vi) ? p.bts_notes_vi : p.bts_notes;
   const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { alt: p.title + ' – behind the scenes', w: 1000, sizes: '(min-width: 1280px) 18vw, (min-width: 761px) 28vw, 50vw' })}</button>`).join('\n');
@@ -345,7 +361,7 @@ function projectPage(p, idx, lang) {
     '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, genre: p.category,
     url: `${SITE}${pre(lang)}/work/${p.slug}/`, image: imgUrl(poster, 1500), contentLocation: p.location,
     contributor: { '@type': 'Person', name: S.name_ascii, roleName: p.role, url: SITE + '/' },
-    ...(p.video ? { video: { '@type': 'VideoObject', name: p.title, embedUrl: v?.embed.split('?')[0], thumbnailUrl: imgUrl(poster, 1500), description: desc, ...(p.upload_date ? { uploadDate: p.upload_date } : {}) } } : {}),
+    ...(v ? { video: (() => { const vo = vids.map((x) => ({ '@type': 'VideoObject', name: multi ? `${p.title} – ${x.title}` : p.title, embedUrl: x.embed.split('?')[0], thumbnailUrl: imgUrl(x.cover, 1500), description: desc, ...(p.upload_date ? { uploadDate: p.upload_date } : {}) })); return multi ? vo : vo[0]; })() } : {}),
   };
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: T[lang].work, item: SITE + pre(lang) + '/' },

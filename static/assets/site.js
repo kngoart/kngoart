@@ -89,6 +89,22 @@
 
   // ---------- delegated clicks: play video, copy link, open stills ----------
   document.addEventListener('click', async (e) => {
+    // several videos: switch which one the player shows (a playing one stops and goes back to its cover)
+    const ri = e.target.closest('.reel-item');
+    if (ri) {
+      const reel = ri.closest('.reel'), i = +ri.dataset.i;
+      const players = [...reel.querySelectorAll('.reel-stage > .player')];
+      if (!players[i].hidden) return;
+      players.forEach((pl, k) => {
+        if (k !== i && pl._orig) { pl.innerHTML = pl._orig; pl.className = 'player'; pl._orig = null; }
+        pl.hidden = k !== i;
+      });
+      players[i].classList.remove('reel-in'); players[i].offsetWidth; if (!reduce) players[i].classList.add('reel-in');
+      reel.querySelectorAll('.reel-item').forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', k === i); });
+      const c = reel.querySelector('.reel-count b'); if (c) c.textContent = i + 1;
+      ri.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+      return;
+    }
     const play = e.target.closest('.play');
     if (play) {
       const p = play.closest('.player');
@@ -96,6 +112,7 @@
       // Instant feedback: the ring turns into a spinner and the label says "Loading" the moment it's pressed.
       // The cover stays up while the player loads behind it; for Vimeo it waits until the film is actually
       // playing (Vimeo's own black loading screen stays hidden), then the player fades in.
+      p._orig = p._orig || p.innerHTML;   // so switching to another video can put this one back to its cover
       const f = document.createElement('iframe');
       f.src = p.dataset.embed; f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = document.title;
       p.classList.add('is-loading');
