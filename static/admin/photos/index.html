@@ -256,7 +256,12 @@
     for (const u of all) { const m = u.match(/^\/images\/projects\/([^/]+)\//); if (m) return `images/projects/${m[1]}`; }
     return `images/projects/${titleCase(slug)}`;
   }
-  const folderFor = (f) => `${projectDir()}/${TYPE[f]}`;
+  // the Stills / BTS folder; matched regardless of letter case, so a folder uploaded as "STILLS" or "bts" is found too
+  const folderFor = (f) => {
+    const want = `${projectDir()}/${TYPE[f]}`, lw = want.toLowerCase() + '/';
+    for (const p of [...repoFiles.keys(), ...pending.keys()]) if (p.toLowerCase().startsWith(lw)) return p.slice(0, want.length);
+    return want;
+  };
   // Name prefix (e.g. "SeTheNao"): from files already in the project's folders, else the slug in CamelCase
   function prefix() {
     for (const p of [...repoFiles.keys(), ...pending.keys()]) { const m = base(p).match(/^(.+)_(Stills|BTS)_\d+\./); if (m && p.startsWith(projectDir() + '/')) return m[1]; }
