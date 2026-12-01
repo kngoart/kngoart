@@ -622,3 +622,5 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .album-less { display: block; margin: 26px auto 0; padding: 8px 14px; font-size: 12px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: rgba(232,229,222,.7); transition: color .25s; }
 .album-less[hidden] { display: none; }
 @media (hover: hover) and (pointer: fine) { .album-less:hover { color: #fff; } }
+/* credits a little larger (Dec 1, Khánh), growing with the screen: 14px phones → 17px big screens */
+.credits p { font-size: clamp(14px, 0.45vw + 10px, 17px); line-height: 1.85; }
