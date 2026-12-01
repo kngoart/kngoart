@@ -123,7 +123,7 @@
   .spinner { width: 22px; height: 22px; margin: 0 auto 12px; border: 2.5px solid var(--sep); border-top-color: var(--sub); border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { rotate: 1turn; } }
   .busy { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--dim); }
-  .busy div { background: var(--cell); color: var(--text); padding: 18px 22px; border-radius: 14px; box-shadow: var(--shadow); font-size: 15px; text-align: center; min-width: 180px; }
+  .busy > div { background: var(--cell); color: var(--text); padding: 18px 22px; border-radius: 14px; box-shadow: var(--shadow); font-size: 15px; text-align: center; min-width: 180px; }
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 24px; opacity: 0; z-index: 70;
     max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 14px; font-size: 15px; background: var(--cell); color: var(--text); box-shadow: var(--shadow);
     transition: opacity .25s, translate .25s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
