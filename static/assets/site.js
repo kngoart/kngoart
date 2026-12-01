@@ -110,24 +110,30 @@
       const c = reel.querySelector('.reel-count b'); if (c) c.textContent = i + 1;
       ri.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
       if (reduce || !from) { players.forEach((pl, k) => { pl.hidden = k !== i; }); return; }
-      // the outgoing one is lifted out of the flow (same place and size) so both can be on screen while they move
-      const sr = stage.getBoundingClientRect(), fr = from.getBoundingClientRect();
-      const h0 = sr.height;
-      const keepStyle = from.getAttribute('style') || '';          // its own aspect-ratio / --ar stay
-      Object.assign(from.style, { position: 'absolute', top: '0px', left: `${fr.left - sr.left}px`, width: `${fr.width}px`, height: `${fr.height}px`, margin: '0' });
-      to.hidden = false;
-      const h1 = to.getBoundingClientRect().height;               // the films can have different shapes: the stage eases between heights
-      const dist = sr.width, ease = 'cubic-bezier(.65, 0, .35, 1)', dur = 600;
+      // A strip, like a real carousel: every video between the current one and the chosen one passes through.
+      // Each is laid out side by side one stage-width apart (each centred in its slot, at its own size), and the
+      // whole strip moves together. The chosen one stays in the page flow so it ends exactly in place.
+      const W = stage.getBoundingClientRect().width, h0 = stage.getBoundingClientRect().height;
+      const lo = Math.min(cur, i), hi = Math.max(cur, i), strip = players.slice(lo, hi + 1);
+      const keep = new Map(strip.map((pl) => [pl, pl.getAttribute('style') || '']));   // own aspect-ratio / --ar stay
+      const box = new Map();                                       // each one's own place and size when shown
+      strip.forEach((pl) => { players.forEach((q) => { q.hidden = q !== pl; }); const r = pl.getBoundingClientRect(), sr = stage.getBoundingClientRect(); box.set(pl, { left: r.left - sr.left, width: r.width, height: r.height }); });
+      players.forEach((q) => { q.hidden = !strip.includes(q); });
+      strip.forEach((pl) => { if (pl === to) return; const b = box.get(pl); Object.assign(pl.style, { position: 'absolute', top: '0px', left: `${b.left}px`, width: `${b.width}px`, height: `${b.height}px`, margin: '0' }); });
+      const h1 = box.get(to).height;
+      const steps = hi - lo;                                       // longer jumps take a little longer, but not much
+      const dur = Math.min(1600, 600 + (steps - 1) * 200), ease = 'cubic-bezier(.55, 0, .25, 1)';
       stage.classList.add('is-sliding');
-      const anims = [
-        to.animate([{ transform: `translateX(${dir * dist}px)` }, { transform: 'none' }], { duration: dur, easing: ease }),
-        from.animate([{ transform: 'none' }, { transform: `translateX(${-dir * dist}px)` }], { duration: dur, easing: ease, fill: 'forwards' }),
-        ...(Math.abs(h1 - h0) > 1 ? [stage.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: dur, easing: ease })] : []),
-      ];
+      const anims = strip.map((pl) => {
+        const k = players.indexOf(pl);
+        return pl.animate([{ transform: `translateX(${(k - cur) * W}px)` }, { transform: `translateX(${(k - i) * W}px)` }], { duration: dur, easing: ease, fill: 'forwards' });
+      });
+      if (Math.abs(h1 - h0) > 1) anims.push(stage.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: dur, easing: ease }));
       const done = () => {
         if (stage._done !== done) return; stage._done = null;
         anims.forEach((a) => a.cancel());
-        from.hidden = true; from.setAttribute('style', keepStyle); stage.classList.remove('is-sliding');
+        strip.forEach((pl) => { pl.setAttribute('style', keep.get(pl)); pl.hidden = pl !== to; });
+        stage.classList.remove('is-sliding');
       };
       stage._done = done;
       anims[0].finished.then(done, () => {});
