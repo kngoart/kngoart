@@ -1,5 +1,5 @@
 {
-  "title": "SAMSUNG | Voice of Galaxy: Co Hoi Khong Tu Den",
+  "title": "SAMSUNG | Voice of Galaxy: Cơ Hội Không Tự Đến",
   "slug": "voice-of-galaxy",
   "order": 8,
   "featured": true,
@@ -11,6 +11,8 @@
   "videos": [
     {
       "url": "https://vimeo.com/1129915111",
+      "title": "",
+      "cover": "",
       "date": "2025-10-23"
     }
   ],
@@ -41,5 +43,5 @@
     "/images/projects/Voice Of Galaxy/BTS/VoiceOfGalaxy_BTS_05.jpg",
     "/images/projects/Voice Of Galaxy/BTS/VoiceOfGalaxy_BTS_06.jpg"
   ],
-  "credits": "client: SAMSUNG Vietnam\nproduction house: The Tripod Guys\nexecutive producer: Hoang Duy Khanh\ndirector: Jacob Nguyen\ncamera operator: Co (Tuan Anh)\nfocus puller: Huy Duong\ngaffer: Huy Nguyen\nrental house: Cinespace"
+  "credits": "client: SAMSUNG Vietnam\nproduction house: The Tripod Guys\nexecutive producer: Hoàng Duy Khánh\ndirector: Jacob Nguyễn\ncamera operator: Cò (Tuấn Anh)\nfocus puller: Huy Dương\ngaffer: Huy Nguyễn\nrental house: Cinespace"
 }
