@@ -629,3 +629,5 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .about-inner { padding-bottom: clamp(40px, 4.5vw, 72px); }
 .about-bg { -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%); }
 .clients { padding-top: clamp(20px, 2.4vw, 36px); }
+/* no hairline under the header (Dec 1, Khánh): the frosted glass alone marks it */
+.site-header, .site-header.is-solid, .site-header.has-hero, .site-header.has-hero.is-solid { box-shadow: none; border-bottom: 0; }
