@@ -24,16 +24,44 @@
   "gear_vi": "Thiết bị riêng: ARRI AMIRA, BMPCC đời đầu, Canon 310XL và Canon IXUS 60.",
   "clients": [
     {
-      "name": "Samsung",
-      "slug": "voice-of-galaxy"
-    },
-    {
       "name": "Skoda",
       "slug": "skoda-feature-kv"
     },
     {
-      "name": "Kooperchitect",
-      "slug": "kooper-in-saigon"
+      "name": "Samsung",
+      "slug": "voice-of-galaxy"
+    },
+    {
+      "name": "Hoàng Dũng",
+      "slug": "noi-nho-em-nghe"
+    },
+    {
+      "name": "Machiot",
+      "slug": "be-em-qua-them"
+    },
+    {
+      "name": "Booncha Studio",
+      "slug": "annyeonghaseo"
+    },
+    {
+      "name": "The Tripod Guys",
+      "slug": "voice-of-galaxy"
+    },
+    {
+      "name": "Aamu Film Company",
+      "slug": "parvet"
+    },
+    {
+      "name": "Quang Vinh",
+      "slug": "om-anh-khi-em-muon-khoc"
+    },
+    {
+      "name": "David Vu & Yasmin Hero",
+      "slug": "annyeonghaseo"
+    },
+    {
+      "name": "Spring Auteurs",
+      "slug": "vuon-nhan"
     }
   ],
   "contact_note_en": "For bookings, send your shoot dates, locations, format and any references.",
