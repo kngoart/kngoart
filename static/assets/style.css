@@ -251,7 +251,15 @@ i { font-style: normal; }
 /* finishing: stronger folder notch + hero legibility */
 .drawer-inner { background: #040404; }
 .drawer-notch { margin-left: -16px; border-width: 16px; }
-.hero::after { background: linear-gradient(to top, rgba(12,12,11,.92) 0%, rgba(12,12,11,.55) 28%, rgba(12,12,11,0) 60%); }
+/* Dec 1, 2026 (Khánh: bottom montage row was too dark): the shade sits only behind the name (bottom-left),
+   plus a thin fade at the very bottom into the page; the rest of the bottom row stays as bright as the others */
+.hero::after { background:
+  radial-gradient(ellipse 62% 58% at 0% 100%, rgba(12,12,11,.78) 0%, rgba(12,12,11,.5) 45%, rgba(12,12,11,0) 100%),
+  linear-gradient(to top, rgba(12,12,11,.7) 0%, rgba(12,12,11,0) 9%); }
+.hero-text { text-shadow: 0 1px 2px rgba(0,0,0,.55), 0 2px 18px rgba(0,0,0,.5); }
+@media (max-width: 760px) { .hero::after { background:
+  radial-gradient(ellipse 120% 52% at 0% 100%, rgba(12,12,11,.8) 0%, rgba(12,12,11,.5) 45%, rgba(12,12,11,0) 100%),
+  linear-gradient(to top, rgba(12,12,11,.7) 0%, rgba(12,12,11,0) 9%); } }
 .hero-text .hero-title .name { text-transform: uppercase; letter-spacing: 0.01em; margin-top: 0; color: var(--fg); }
 
 /* hero title can be an <h1> (home) or <p> (project links) */
