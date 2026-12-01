@@ -152,6 +152,14 @@ function videoInfo(url = '') {
 }
 
 // Credits: one per line as "role: names" → role in light text, names in bold
+// Vietnamese for the category / role / location words, used in search descriptions (a word not listed stays as written)
+const VI_WORDS = {
+  'Music Video': 'MV ca nhạc', Commercial: 'Quảng cáo', 'Short Fiction': 'Phim ngắn', 'Feature Fiction': 'Phim điện ảnh', Documentary: 'Phim tài liệu',
+  'Dance Performance': 'Video vũ đạo', Teaser: 'Teaser', Experimental: 'Thể nghiệm',
+  Cinematographer: 'Đạo diễn hình ảnh', 'Co-cinematographer': 'Đồng đạo diễn hình ảnh', Colorist: 'Chỉnh màu', Editor: 'Dựng phim',
+  Vietnam: 'Việt Nam', Taiwan: 'Đài Loan', Finland: 'Phần Lan',
+};
+
 function creditsHtml(text = '') {
   return String(text).split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => {
     const i = l.indexOf(':');
@@ -360,7 +368,9 @@ function projectPage(p, idx, lang) {
   const btsNotes = (lang === 'vi' && p.bts_notes_vi) ? p.bts_notes_vi : p.bts_notes;
   const btsImgs = (p.bts_images || []).map((u) => `<button class="still"${fullAttrs(u)}>${img(u, { alt: p.title + ' – behind the scenes', w: 1000, sizes: '(min-width: 1280px) 18vw, (min-width: 761px) 28vw, 50vw' })}</button>`).join('\n');
   const summary = (lang === 'vi' && p.summary_vi) ? p.summary_vi : (p.summary || '');
-  const desc = summary || `${p.title} – ${p.category} (${p.location}). ${p.role}: ${S.name_ascii}. ${(p.bts_notes || '').split(/\n/)[0].slice(0, 110)}`;
+  // search description: the short description, else a line built from the project's details and first note, in the page's language
+  const loc = (x) => (lang === 'vi' ? String(x || '').split(/,\s*/).map((w) => VI_WORDS[w] || w).join(', ') : x);
+  const desc = summary || `${p.title} – ${loc(p.category)} (${loc(p.location)}). ${loc(p.role)}: ${lang === 'vi' ? S.name : S.name_ascii}. ${(btsNotes || '').split(/\n/)[0].slice(0, 110)}`;
   const body = `<article class="project">
   <header class="project-head">
     <div>

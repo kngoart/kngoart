@@ -37,6 +37,7 @@ Every session (project chat or Code) reads it from the repo, so update it here i
 
 ## SEO (Dec 1, 2026)
 - **The About page is the "hire me" page** (Dec 1, 2026, Khánh: merged the short-lived /vietnam-dp/ page into it; /vietnam-dp/ now redirects). Under the original top section: just "Clients I’ve worked with" (`clients`: names Khánh worked for and with, in his order; each links to a related project) as **one line scrolling endlessly, kept within the page margins** (same column as the About text and photos above: `--pad` sides, max 1680px, short 32px fade at each end; Khánh didn't want it edge to edge) (Dec 1, 2026): pure CSS `.marquee`, two identical copies (each repeats the list to ~30 names so it stays packed on wide screens; only the first set is read by screen readers / reachable by Tab), so there is no seam; speed follows `--n`; small text (15–18px) and tight spacing (Khánh); **never pauses on hover or touch** (Khánh) – hovering only brightens that name; keyboard focus stops it; reduced motion = static wrapped list. Add only names Khánh gives. Links chosen from credits / video titles: Booncha Studio and David Vu & Yasmin Hero → Annyeonghaseo; Samsung and The Tripod Guys → Voice of Galaxy; Quang Vinh → the Vietnamese "Ôm Anh Khi Em Muốn Khóc". Khánh rejected "Working with me" columns and a credits line. Then From set, then Contact with a booking note. Google title/description are About fields. All editable in /admin → Pages → About. Copy drafted by Claude; don't add claims (rates, services, clients) Khánh hasn't stated.
+- Project search descriptions: `summary` if set, else category, location, role and the first note, in the page's language (`VI_WORDS` in build.mjs translates those words on /vi/; add new categories/roles/places there).
 - Videos have an optional `date` (upload date, from Vimeo/YouTube) → `uploadDate` in VideoObject. New videos need it filled in to carry it.
 - `_redirects` also covers old links search engines still list: /contact, /work/only-us, /work/i-hate-my-life.
 - Not done on purpose: moving project content ahead of the grid in the HTML (would mean reworking the drawer; little SEO gain).
@@ -86,9 +87,10 @@ Sveltia can't do these, so they're iOS-styled standalone pages under `static/adm
 
 ## Still open
 - Reel: 20–40s cut, no burned-in text (Vimeo paid plan or .mp4) → `hero_reel` in settings.
-- Missing video links: 3+1, Xin Cam On Toi Se Kien, Ne Lähtee, Rebels, The Story Of.
+- Missing video links: 3+1, Xin Cam On Toi Se Kien, Ne Lähtee, Rebels, The Story Of (not found publicly on Dec 1; ask Khánh).
+- Missing years: 3+1, Rebels, Xin Cảm Ơn, Tôi Sẽ Kiện. The other years (added Dec 1) mostly follow the video's release/upload date; Khánh to correct any shoot year.
 - Vietnamese About text, and the new About sections EN + VI (drafted by Claude), need Khánh's review; project titles with diacritics?
-- SEO content: Vietnamese project notes (`bts_notes_vi`), descriptions for Skoda and Bế Em Qua Thềm, years.
+- Vietnamese project notes (`bts_notes_vi`, all 16 projects with notes) and the Skoda / Bế Em Qua Thềm descriptions (`summary`, `summary_vi`) were translated/drafted by Claude on Dec 1: need Khánh's review. When an English note changes, update the Vietnamese one too. Skoda and Bế Em have no behind-the-scenes note yet (cameras, lenses, lighting: only from Khánh).
 - Hero slideshow: lead with darker stills that crop well on phones.
 - Colour grading as a second service?
 - The GitHub repo is currently **public** (anyone can read it; no secrets are in it). Khánh can switch it to private in GitHub → Settings if he wants.
