@@ -1,5 +1,5 @@
 {
-  "title": "Noi Nho Em Nghe",
+  "title": "Nói Nhỏ Em Nghe",
   "slug": "noi-nho-em-nghe",
   "order": 1,
   "featured": true,
@@ -11,6 +11,8 @@
   "videos": [
     {
       "url": "https://vimeo.com/1216119510",
+      "title": "",
+      "cover": "",
       "date": "2026-08-06"
     }
   ],
@@ -47,5 +49,5 @@
     "/images/projects/Noi Nho Em Nghe/BTS/NoiNhoEmNghe_BTS_05.png",
     "/images/projects/Noi Nho Em Nghe/BTS/NoiNhoEmNghe_BTS_06.png"
   ],
-  "credits": "artist: Hoang Dung, Dept\ndirector: Paul Vi Minh\nproduction house: Booncha Studio\nhead of production: Tram TN Pham\nline producer: Khoi Nguyen\nproduction manager: Cham\nproduction coordinator: Phuong Linh\nproduction assistants: Kim Linh, Phuong Xuan Bach, Phuong Dan Ho\nb-cam operator: Son Tran\n1st AC: Henry Ry\n2nd AC: Thi Hieu Nguyen\ngaffer: Thai Thanh Tu\nbest boy: Thai Thanh Tung\nrental house: Tuan Vu Rental\nbts-video: Loc Hien\neditor: Son Tran\nonline artist: Hoang Khoi Nguyen"
+  "credits": "artist: Hoàng Dũng, Dept\ndirector: Paul Vĩ Minh\nproduction house: Booncha Studio\nhead of production: Trâm TN Phạm\nline producer: Khôi Nguyễn\nproduction manager: Châm\nproduction coordinator: Phương Linh\nproduction assistants: Kim Linh, Phương Xuân Bach, Phương Đan Hồ\nb-cam operator: Sơn Trần\n1st AC: Henry Ry\n2nd AC: Thị Hiếu Nguyễn\ngaffer: Thái Thanh Tú\nbest boy: Thái Thanh Tùng\nrental house: Tuấn Vũ Rental\nbts-video: Lộc Hiển\neditor: Sơn Trần\nonline artist: Hoàng Khôi Nguyễn"
 }
