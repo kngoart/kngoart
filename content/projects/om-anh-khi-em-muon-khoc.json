@@ -1,5 +1,5 @@
 {
-  "title": "OM ANH KHI EM MUON KHOC",
+  "title": "ÔM ANH KHI EM MUỐN KHÓC",
   "slug": "om-anh-khi-em-muon-khoc",
   "order": 6,
   "featured": true,
@@ -11,6 +11,8 @@
   "videos": [
     {
       "url": "https://vimeo.com/1195854194",
+      "title": "",
+      "cover": "",
       "date": "2026-05-27"
     }
   ],
@@ -47,5 +49,5 @@
     "/images/projects/Om Anh Khi Em Muon Khoc/BTS/OmAnhKhiEmMuonKhoc_BTS_05.jpg",
     "/images/projects/Om Anh Khi Em Muon Khoc/BTS/OmAnhKhiEmMuonKhoc_BTS_06.jpg"
   ],
-  "credits": "production house: HIT Studio\nproducers: Thanh Thanh Huong, Vu Minh Huyen\ndirector & editor: Luong Son\n1st AD: Truong Minh Chanh\n2nd AD: Vu Hoang\n1st AC: Thai Minh Tam\n2nd AC: Ma Luong, Nhan Pham\ngaffer: Duong Nguyen\nbest boys: Vinh Tran, Minh Muoi\nlight assistants: Quy Rom, Tran Dat, Trung Nho, Phi Long, Nah\nart director: Traicon\nPR manager: Chu Nguyen\nequipment: HDEquipment, Nghia Phung"
+  "credits": "production house: HIT Studio\nproducers: Thanh Thanh Hương, Vũ Minh Huyền\ndirector & editor: Lương Sơn\n1st AD: Trương Minh Chánh\n2nd AD: Vũ Hoàng\n1st AC: Thái Minh Tâm\n2nd AC: Mã Lượng, Nhân Phạm\ngaffer: Dương Nguyễn\nbest boys: Vinh Trần, Minh Muối\nlight assistants: Quy Rom, Trần Đạt, Trung Nho, Phi Long, Nah\nart director: Traicon\nPR manager: Chu Nguyễn\nequipment: HDEquipment, Nghĩa Phùng"
 }
