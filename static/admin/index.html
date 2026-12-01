@@ -49,6 +49,25 @@
       };
       addEventListener('hashchange', sync); sync();
     })();
+    // Arrange photos / Reorder / Organize in folders save straight to GitHub. The editor keeps its own copy of
+    // each entry in memory, so after such a save it must reload, or it shows "edited by someone else" and stale
+    // photos. Covers: coming back with the browser's Back button (page restored from memory), and an /admin tab
+    // left open in the background (it reloads as soon as you switch back to it).
+    (() => {
+      let pending = false;
+      const reload = () => { pending = false; sessionStorage.removeItem('kn-refresh'); location.reload(); };
+      addEventListener('pageshow', (e) => {
+        if (e.persisted && sessionStorage.getItem('kn-refresh')) reload();
+        else sessionStorage.removeItem('kn-refresh');                 // a normal page load already has the fresh copy
+      });
+      try {
+        new BroadcastChannel('kn-admin').onmessage = (m) => {
+          if (m.data?.type !== 'saved') return;
+          if (document.visibilityState === 'visible') reload(); else pending = true;
+        };
+      } catch {}
+      document.addEventListener('visibilitychange', () => { if (pending && document.visibilityState === 'visible') reload(); });
+    })();
   </script>
   <!-- Publishing status: after a save, shows "Publishing…" until the new version is live on the site, then "Live" -->
   <a id="kn-status" href="/" target="_blank" rel="noopener" hidden aria-live="polite"><i></i><span></span></a>

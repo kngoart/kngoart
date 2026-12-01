@@ -192,6 +192,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const slug = new URLSearchParams(location.search).get('p') || '';
+  if (slug) document.getElementById('back').href = `/admin/#/collections/projects/entries/${encodeURIComponent(slug)}`;
   const FILE = `content/projects/${slug}.json`;
   const FIELD = { stills: 'stills', bts: 'bts_images' };
   const TYPE = { stills: 'Stills', bts: 'BTS' };
@@ -507,6 +508,9 @@
     }
     usedNew.forEach(([p, v]) => { repoFiles.set(p, v.sha); });
     saved = { stills: [...lists.stills], bts: [...lists.bts], thumbnail: cover };
+    // tell the editor (/admin) that this project changed, so it reloads instead of keeping its old copy
+    sessionStorage.setItem('kn-refresh', '1');
+    try { new BroadcastChannel('kn-admin').postMessage({ type: 'saved', slug }); } catch {}
     render(); toast('Saved. Live on the site in about a minute.');
   });
 

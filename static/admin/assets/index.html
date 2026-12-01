@@ -267,6 +267,7 @@
       const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [head] }) });
       try { await gh(`git/refs/heads/${encodeURIComponent(BRANCH)}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); }
       catch (e) { if (e.status === 422 && attempt < 8) { await sleep(400 + Math.random() * 800); continue; } throw e; }   // someone saved meanwhile: redo on top
+      sessionStorage.setItem('kn-refresh', '1'); try { new BroadcastChannel('kn-admin').postMessage({ type: 'saved' }); } catch {}   // the editor reloads to pick this up
       await loadTree(tree.sha);
       return;
     }

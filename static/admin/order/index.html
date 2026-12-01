@@ -367,6 +367,7 @@
         catch (e) { if (e.status === 422 && attempt < 3) continue; throw e; } // someone saved at the same moment: redo on top of it
       }
       baseline = order;
+      sessionStorage.setItem('kn-refresh', '1'); try { new BroadcastChannel('kn-admin').postMessage({ type: 'saved' }); } catch {}   // the editor reloads to pick this up
       toast('Saved. The site updates in about a minute.');
     } catch (e) {
       toast(e.status === 401 || e.status === 403 ? 'Not saved: sign in to the admin again.' : `Not saved (${e.message}). Try again.`, true);
