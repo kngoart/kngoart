@@ -34,7 +34,7 @@ p { margin: 0 0 1em; }
   background: linear-gradient(to bottom, rgba(12,12,11,.75), rgba(12,12,11,0)); transition: background .3s; }
 .site-header.is-solid { background: rgba(12,12,11,.92); backdrop-filter: blur(8px); }
 .site-header nav { display: flex; gap: clamp(16px, 3vw, 36px); }
-.site-header nav a { color: rgba(232,229,222,.75); transition: color .25s, text-shadow .25s; }
+.site-header nav a { color: rgba(232,229,222,.55); transition: color .25s, text-shadow .25s; }
 /* current page (Work / About): a slight glow; hover glows more, so it still reads as a change */
 .site-header nav a[aria-current="page"] { color: rgba(240,238,232,.92); text-shadow: 0 0 8px rgba(255,255,255,.28); }
 @media (hover: hover) and (pointer: fine) { .site-header nav a:hover { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.5); } }
