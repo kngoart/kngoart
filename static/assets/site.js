@@ -62,6 +62,14 @@
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  // ---------- project thumbnails: after the page has loaded, fetch the ones within about two screens of where the
+  // visitor is, so a couple of scrolls down they're already there (phones' own lazy loading starts very late) ----------
+  const nearThumbs = () => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const im = e.target; im.loading = 'eager'; io.unobserve(im); } }), { rootMargin: '200% 0px 200% 0px' });
+    document.querySelectorAll('.grid .card img[loading="lazy"], .stills-grid img[loading="lazy"], .bts-grid img[loading="lazy"], .album-grid img[loading="lazy"]').forEach((im) => io.observe(im));
+  };
+  if (document.readyState === 'complete') setTimeout(nearThumbs, 300); else addEventListener('load', () => setTimeout(nearThumbs, 300), { once: true });
+
   // ---------- About album: 3 rows, the last tile blurred with "+N / See more" (Khánh, replaces the Show all button) ----------
   const albumMore = () => document.querySelectorAll('.album').forEach((al) => {
     const grid = al.querySelector('.album-grid'); if (!grid) return;
@@ -84,8 +92,16 @@
     const SPEED = 28;                                          // px per second
     // fetch each still just before it comes into view (from up to half a screen away)
     const wakeTile = (im) => { if (!im.dataset.src) return; if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); im.removeAttribute('data-srcset'); };
-    const tio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { wakeTile(e.target); tio.unobserve(e.target); } }), { rootMargin: '0px 50% 0px 50%' });
-    montageEl.querySelectorAll('img[data-src]').forEach((im) => tio.observe(im));
+    // While the page loads: stills within half a screen. Once it has loaded: within two screens either side, so a
+    // couple of quick swipes / drags on a row never reach stills that aren't there yet (Khánh).
+    const watch = (margin) => {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { wakeTile(e.target); io.unobserve(e.target); } }), { rootMargin: margin });
+      montageEl.querySelectorAll('img[data-src]').forEach((im) => io.observe(im));
+      return io;
+    };
+    let tio = watch('0px 50% 0px 50%');
+    const widen = () => { tio.disconnect(); tio = watch('0px 200% 0px 200%'); };
+    if (document.readyState === 'complete') setTimeout(widen, 400); else addEventListener('load', () => setTimeout(widen, 400), { once: true });
 
     const rows = [...montageEl.querySelectorAll('.m-row')].map((row, k) => ({
       row, track: row.querySelector('.m-track'), dir: row.classList.contains('is-rev') ? 1 : -1,
