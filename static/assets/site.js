@@ -205,7 +205,15 @@
   // in from the side it lies on. No fade to black in between. dir: 1 = next, -1 = previous, 0 = just appear (open).
   // from: where the current photo already is (px), when a swipe has dragged it.
   let lbToken = 0, lbAnim = null;
-  const finishSlide = () => { if (!lbAnim) return; const a = lbAnim; lbAnim = null; a.anims.forEach((x) => x.cancel()); a.ghost.remove(); lbImg.style.transition = ''; lbImg.style.transform = ''; };
+  // Clear the slide without a second entrance: the photo's inline offset is removed while CSS transitions are still
+  // off, the animation is dropped, and transitions only come back after that has been applied. (Doing it in the other
+  // order let the stylesheet's transform transition replay the photo sliding in from the side.)
+  const finishSlide = () => {
+    if (!lbAnim) return; const a = lbAnim; lbAnim = null;
+    lbImg.style.transition = 'none'; lbImg.style.transform = '';
+    a.anims.forEach((x) => x.cancel()); a.ghost.remove();
+    lbImg.offsetWidth; lbImg.style.transition = '';
+  };
   const setSrc = (el, it) => {
     const ss = it.dataset.srcset;
     if (ss) { el.sizes = '100vw'; el.srcset = ss; } else el.removeAttribute('srcset');

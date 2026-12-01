@@ -382,6 +382,8 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .about .gear { margin: 0; padding: 0; border: 0; color: #fff; font-size: clamp(16px, 0.55vw + 11px, 21px); line-height: 1.8; font-weight: 300; }
 .about-side { display: grid; gap: clamp(8px, 0.8vw, 14px); margin-top: clamp(0px, 1vw, 12px); }
 .about-side figure { margin: 0; }
+.about-side .about-still { padding: 0; border: 0; aspect-ratio: auto; height: auto; background: none; }
+.about-side .about-still img { display: block; height: auto; object-fit: initial; }
 .about-side img { width: 100%; height: auto; }
 @media (max-width: 900px) {
   .about-inner { grid-template-columns: 1fr; padding-top: 104px; }

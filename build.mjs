@@ -429,7 +429,8 @@ function aboutPage(lang) {
   // full-width, gapless justified rows: each photo keeps its own shape; its width share is its aspect ratio (--r)
   const bts = album.map(({ u, title }, i) => { const d = dims(u); const r = d ? (d.w / d.h).toFixed(4) : '1.5';
     return `<button class="still${i >= ALBUM_PREVIEW ? ' is-extra' : ''}" style="--r: ${r}"${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: `(min-width: 1024px) ${Math.round(Math.min(60, r * 18))}vw, (min-width: 761px) ${Math.round(Math.min(80, r * 26))}vw, ${Math.round(Math.min(100, r * 40))}vw`, alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`; }).join('\n');
-  const side = (A.side_images || []).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 38vw, 100vw', alt: 'Khánh Ngô on set', eager: true, w: 1500 })}</figure>`).join('\n');
+  // the two photos beside the text open in the lightbox too, as their own set (arrows, swipe, thumbnail strip)
+  const side = (A.side_images || []).map((u) => `<button class="still about-still"${fullAttrs(u)}>${img(u, { sizes: '(min-width: 900px) 38vw, 100vw', alt: 'Khánh Ngô on set', eager: true, w: 1500 })}</button>`).join('\n');
   // clients: an endlessly scrolling line (a name links to its project only while that project is visible).
   // Two identical copies make the loop seamless. A short list is repeated inside each copy (about 30 names) so it
   // stays tightly packed even on very wide screens; every repeat is hidden from screen readers and the Tab key.
