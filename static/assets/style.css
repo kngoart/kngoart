@@ -434,11 +434,11 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 /* staged instead of a straight crossfade (two pages overlapping read as a double exposure):
    the old page fades out quickly, then the new one fades in while settling 10px up; the dark backdrop shows for a beat in between */
 ::view-transition { background: var(--bg); }
-::view-transition-old(root) { animation: vt-out .24s cubic-bezier(.4, 0, 1, 1) both; }
-::view-transition-new(root) { animation: vt-in .5s cubic-bezier(.22, .61, .36, 1) .16s both; }
+::view-transition-old(root) { animation: vt-out .18s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vt-in .34s cubic-bezier(.22, .61, .36, 1) .1s both; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
-::view-transition-group(site-header), ::view-transition-old(site-header), ::view-transition-new(site-header) { animation-duration: .45s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+::view-transition-group(site-header), ::view-transition-old(site-header), ::view-transition-new(site-header) { animation-duration: .3s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 /* ===== About: "From set" album (every BTS photo, read from the project folders) ===== */
