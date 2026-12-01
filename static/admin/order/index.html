@@ -185,6 +185,7 @@
   function showState(html) { state.innerHTML = html; state.hidden = false; }
 
   function rowHTML(p) {
+    p = { ...p, hidden: p.hidden || (p.featured === false && p.in_category === false) };   // both tab switches off = hidden
     const thumb = p.thumbnail || (p.stills || [])[0] || '';
     const meta = [p.category, p.year].filter(Boolean).join(' · ');
     return `<li class="row${p.hidden ? ' hidden' : ''}" data-path="${esc(p.path)}" data-title="${esc(p.title || p.slug)}">

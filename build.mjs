@@ -16,7 +16,7 @@ const A = read('content/about.json');
 const projects = fs.readdirSync(path.join(ROOT, 'content/projects'))
   .filter((f) => f.endsWith('.json'))
   .map((f) => read('content/projects/' + f))
-  .filter((p) => !p.hidden)
+  .filter((p) => !p.hidden && (p.featured !== false || p.in_category !== false))   // both tab switches off = hidden
   .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 
 // Inter: self-hosted once the "Make image sizes" Action has put the files in static/fonts/, otherwise from Google Fonts
@@ -140,6 +140,7 @@ function creditsHtml(text = '') {
 }
 
 // Which homepage tabs a project shows under. Missing fields count as on (older entries).
+// Projects with both off never get this far: they're dropped above, like `hidden`.
 const isFeatured = (p) => p.featured !== false;
 const inCategory = (p) => p.in_category !== false;
 const showsIn = (p, f) => (f === 'featured' ? isFeatured(p) : inCategory(p) && group(p.category) === f);

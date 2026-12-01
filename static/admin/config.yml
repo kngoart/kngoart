@@ -32,14 +32,13 @@ collections:
     identifier_field: title
     slug: "{{slug}}"
     sortable_fields: [order, title]
-    summary: "{{order}} · {{title}} — {{category}}{{featured | ternary(' · Featured', '')}}{{hidden | ternary(' · HIDDEN', '')}}"
+    summary: "{{order}} · {{title}} — {{category}}{{featured | ternary(' · Featured', '')}}"
     fields:
       - { name: title, label: Title, widget: string }
       - { name: slug, label: "URL slug (lowercase-with-dashes)", widget: string, hint: "Becomes kngoart.com/work/<slug>. Don't change after publishing." }
       - { name: order, label: "Order on homepage (1 = first)", widget: number, value_type: int, default: 1, hint: "Easier: use the blue “Reorder projects” button on the Projects list to drag them into place." }
       - { name: featured, label: "Show in Featured", widget: boolean, default: true, required: false, hint: "Featured is the tab the homepage opens on." }
-      - { name: in_category, label: "Show under its category tab", widget: boolean, default: true, required: false, hint: "Films, Musical or Commercial – decided by the Category below." }
-      - { name: hidden, label: "Hide from site completely", widget: boolean, default: false, required: false, hint: "Removes the project everywhere, including its own page and link. Overrides the two switches above." }
+      - { name: in_category, label: "Show under its category tab", widget: boolean, default: true, required: false, hint: "Films, Musical or Commercial – decided by the Category below. With both switches off the project is hidden from the site completely (no card, no page)." }
       - { name: role, label: "Your role", widget: string, default: "Cinematographer" }
       - name: category
         label: Category
