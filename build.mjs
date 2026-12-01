@@ -489,8 +489,31 @@ function aboutPage(lang) {
   // set (a click on one opens its original).
   const slots = [];
   if (album.length) { while (slots.length < Math.max(album.length, 24) || slots.length % 3) slots.push(slots.length % album.length); }
+  // Shuffled on every build (Dec 1, Khánh), so photos from the same project never sit side by side: no two
+  // neighbours (above/below in a column, left/right in a row, and across the seam where the sheet repeats)
+  // share a project. Random tries; the try with the fewest clashes wins (0 whenever the mix allows it).
+  {
+    const proj = (i) => album[i].title || album[i].u;
+    const rows = 3, cols = slots.length / rows;
+    const clashes = (o) => { let c = 0; for (let k = 0; k < o.length; k++) {
+      if (k % rows && proj(o[k]) === proj(o[k - 1])) c++;                       // above
+      const left = k >= rows ? k - rows : k + (cols - 1) * rows;                // left (wraps across the seam)
+      if (cols > 1 && proj(o[k]) === proj(o[left])) c++;
+    } return c; };
+    let best = slots.slice(), bestC = clashes(best);
+    for (let t = 0; t < 4000 && bestC; t++) {
+      const pool = slots.slice(), o = [];
+      for (let k = 0; k < slots.length; k++) {
+        const ok = pool.map((_, j) => j).filter((j) => (k % rows === 0 || proj(pool[j]) !== proj(o[k - 1])) && (k < rows || proj(pool[j]) !== proj(o[k - rows])));
+        const pick = ok.length ? ok[Math.floor(Math.random() * ok.length)] : Math.floor(Math.random() * pool.length);
+        o.push(pool.splice(pick, 1)[0]);
+      }
+      const c = clashes(o); if (c < bestC) { best = o; bestC = c; }
+    }
+    slots.splice(0, slots.length, ...best);
+  }
   const tile = (i, clone) => { const { u, title } = album[i]; return `<button class="still${clone ? ' is-clone' : ''}"${clone ? ` data-i="${i}" tabindex="-1" aria-hidden="true"` : ''}${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: '(min-width: 1024px) 25vw, (min-width: 761px) 34vw, 50vw', alt: clone ? '' : `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`; };
-  const sheet = (copy) => `<div class="album-sheet"${copy ? ' aria-hidden="true"' : ''}>${slots.map((i, k) => tile(i, copy || k >= album.length)).join('\n')}</div>`;
+  const sheet = (copy) => `<div class="album-sheet"${copy ? ' aria-hidden="true"' : ''}>${slots.map((i, k) => tile(i, copy || slots.indexOf(i) !== k)).join('\n')}</div>`;
   const bts = `<div class="album-drift"><div class="m-row"><div class="m-track">${sheet(false)}${sheet(true)}</div></div></div>`;
   // the two photos beside the text open in the lightbox too, as their own set (arrows, swipe, thumbnail strip)
   // captioned with their project (the folder they live in), like the album photos
