@@ -181,12 +181,14 @@
     const pre = new Image();
     pre.onload = pre.onerror = () => {
       if (dir && !reduce) { lbImg.style.transition = 'none'; lbImg.style.transform = `translateX(${dir * 60}px)`; lbImg.offsetWidth; lbImg.style.transition = ''; lbImg.style.transform = ''; }
+      const ss = lbItems[lbCur].dataset.srcset;
+      if (ss) { lbImg.sizes = '100vw'; lbImg.srcset = ss; } else lbImg.removeAttribute('srcset');
       lbImg.src = src; lbImg.alt = lbItems[lbCur].querySelector('img')?.alt || '';
       // album photos show their project and position; project pages stay caption-free
       if (lbCap) { const c = lbItems[lbCur].dataset.cap; const inAlbum = lbItems[lbCur].closest('[data-album]'); lbCap.textContent = inAlbum ? `${c ? c + '  ·  ' : ''}${lbCur + 1} / ${lbItems.length}` : ''; }
       requestAnimationFrame(() => lbImg.classList.remove('is-loading'));
       // fetch the photos either side, so the next arrow / swipe shows at once
-      [lbCur + 1, lbCur - 1].forEach((k) => { const it = lbItems[(k + lbItems.length) % lbItems.length]; if (it && it !== lbItems[lbCur]) new Image().src = it.dataset.full; });
+      [lbCur + 1, lbCur - 1].forEach((k) => { const it = lbItems[(k + lbItems.length) % lbItems.length]; if (it && it !== lbItems[lbCur]) { const im = new Image(); if (it.dataset.srcset) { im.sizes = '100vw'; im.srcset = it.dataset.srcset; } im.src = it.dataset.full; } });
     };
     pre.src = src;
   };
@@ -198,7 +200,7 @@
   }
   const lbClose = () => {
     lb.classList.remove('is-on'); document.body.style.overflow = '';
-    setTimeout(() => { if (!lb.classList.contains('is-on')) { lb.hidden = true; lbImg.src = ''; } }, reduce ? 0 : 260);
+    setTimeout(() => { if (!lb.classList.contains('is-on')) { lb.hidden = true; lbImg.removeAttribute('srcset'); lbImg.src = ''; } }, reduce ? 0 : 260);
   };
   let lbSwiped = false;
   lb?.addEventListener('click', (e) => {

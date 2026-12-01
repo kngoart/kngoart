@@ -34,7 +34,7 @@ jobs:
           rm -rf node_modules
           git config user.name "image-sizes"
           git config user.email "actions@github.com"
-          git add -A img-sizes static/fonts
+          git add -A img-sizes static/fonts images   # images/: oversized originals replaced by their web masters
           git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
           git commit -m "Image sizes: update smaller copies"
           for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done

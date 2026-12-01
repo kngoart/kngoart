@@ -98,7 +98,7 @@ const vq = (u) => { const h = SIZES[imgKey(u)]; return h ? `?v=${h.slice(0, 8)}`
 // WebP copies for a photo: [[url, width], …] smallest first. Each step is min(step, original width) and the steps
 // stop at the original's width, so once the Action has run the last copy IS the full-size photo and the original
 // (often 5–12 MB) is never sent. Until then (fresh upload) the original stays in as the biggest choice.
-const STEPS = [640, 1280, 1920, 2560];
+const STEPS = [640, 1280, 1920, 2560, 3840];
 function copiesFor(u) {
   const k = imgKey(u); const d = dims(u);
   if (!k || !SIZES[k] || !d) return { list: [], full: false };
@@ -133,7 +133,9 @@ function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 }
 const smallUrl = (u) => { const k = imgKey(u); const f = k && k.replace(/\.[^.]+$/, '') + '-640.webp'; return f && SIZES[k] && fs.existsSync(path.join(SIZES_DIR, f)) ? encodeURI('/img-sizes/' + f) + vq(u) : fullUrl(u, 1000); };
 // full-size link for the lightbox: local images stay relative so they load from whatever address the site is on
 // (lightbox) the biggest WebP copy (full size up to 2560px) instead of the original, which can be 10 MB+
-const fullUrl = (u, w = 2500) => { if (isSqs(u)) return `${u.split('?')[0]}?format=${w}w`; const { list, full } = copiesFor(u); return full ? list[list.length - 1][0] : href(u) + vq(u); };
+const fullUrl = (u, w = 2500) => { if (isSqs(u)) return `${u.split('?')[0]}?format=${w}w`; const { list, full } = copiesFor(u); return full ? (list.filter(([, x]) => x <= 2560).pop() || list[0])[0] : href(u) + vq(u); };
+// lightbox: data-full (≤2560 copy, also used to preload) + data-srcset, so big screens can take the 3840 copy
+const fullAttrs = (u) => { const ss = isSqs(u) ? '' : srcsetFor(u); return ` data-full="${esc(fullUrl(u))}"${ss ? ` data-srcset="${esc(ss)}"` : ''}`; };
 const imgUrl = (u, w = 1500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : (u.startsWith('http') ? u : SITE + href(u)));
 
 function videoInfo(url = '') {
@@ -353,9 +355,9 @@ function projectPage(p, idx, lang) {
         </button>`).join('')}
       </div>
     </div>`;
-  const stills = (p.stills || []).map((u, i) => `<button class="still" data-full="${esc(fullUrl(u))}"${ratioStyle(u)}>${img(u, { sizes: '(min-width: 1280px) 33vw, 50vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');
+  const stills = (p.stills || []).map((u, i) => `<button class="still"${fullAttrs(u)}${ratioStyle(u)}>${img(u, { sizes: '(min-width: 1280px) 33vw, 50vw', alt: p.title + ' – film still', w: 1000, eager: !v && i < 3 })}</button>`).join('\n');
   const btsNotes = (lang === 'vi' && p.bts_notes_vi) ? p.bts_notes_vi : p.bts_notes;
-  const btsImgs = (p.bts_images || []).map((u) => `<button class="still" data-full="${esc(fullUrl(u))}">${img(u, { alt: p.title + ' – behind the scenes', w: 1000, sizes: '(min-width: 1280px) 18vw, (min-width: 761px) 28vw, 50vw' })}</button>`).join('\n');
+  const btsImgs = (p.bts_images || []).map((u) => `<button class="still"${fullAttrs(u)}>${img(u, { alt: p.title + ' – behind the scenes', w: 1000, sizes: '(min-width: 1280px) 18vw, (min-width: 761px) 28vw, 50vw' })}</button>`).join('\n');
   const summary = (lang === 'vi' && p.summary_vi) ? p.summary_vi : (p.summary || '');
   const desc = summary || `${p.title} – ${p.category} (${p.location}). ${p.role}: ${S.name_ascii}. ${(p.bts_notes || '').split(/\n/)[0].slice(0, 110)}`;
   const body = `<article class="project">
@@ -428,7 +430,7 @@ function btsAlbum() {
 function aboutPage(lang) {
   const t = T[lang];
   const album = btsAlbum();
-  const bts = album.map(({ u, title }, i) => `<button class="still${i >= ALBUM_PREVIEW ? ' is-extra' : ''}" data-full="${esc(fullUrl(u))}"${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: '(min-width: 1024px) 25vw, (min-width: 761px) 33vw, 50vw', alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`).join('\n');
+  const bts = album.map(({ u, title }, i) => `<button class="still${i >= ALBUM_PREVIEW ? ' is-extra' : ''}"${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: '(min-width: 1024px) 25vw, (min-width: 761px) 33vw, 50vw', alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`).join('\n');
   const side = (A.side_images || []).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 38vw, 100vw', alt: 'Khánh Ngô on set', eager: true, w: 1500 })}</figure>`).join('\n');
   const body = `<section class="about">
   <div class="about-bg" aria-hidden="true">${img(A.portrait, { sizes: '100vw', alt: '', eager: true, w: 2500 })}</div>
