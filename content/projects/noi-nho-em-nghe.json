@@ -2,6 +2,8 @@
   "title": "Noi Nho Em Nghe",
   "slug": "noi-nho-em-nghe",
   "order": 1,
+  "featured": true,
+  "in_category": true,
   "hidden": false,
   "role": "Cinematographer, Colorist",
   "category": "Music Video",

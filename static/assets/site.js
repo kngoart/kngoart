@@ -144,7 +144,7 @@
     ghost.inert = true;
     const oldH = grid.offsetHeight;
     const oldCount = cards.filter((c) => !c.hidden).length;
-    cards.forEach((c) => { c.hidden = f !== 'all' && c.dataset.group !== f; });
+    cards.forEach((c) => { c.hidden = f === 'featured' ? !('featured' in c.dataset) : !('incat' in c.dataset) || c.dataset.group !== f; });
     if (reduce) return;
     // the new projects sit fully visible underneath, so each old thumbnail dissolves straight into
     // the one taking its place (no dip to black); only slots that were empty before fade in

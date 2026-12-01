@@ -2,6 +2,8 @@
   "title": "OM ANH KHI EM MUON KHOC",
   "slug": "om-anh-khi-em-muon-khoc",
   "order": 6,
+  "featured": true,
+  "in_category": true,
   "hidden": false,
   "role": "Cinematographer, Colorist",
   "category": "Music Video",

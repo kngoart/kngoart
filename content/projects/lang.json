@@ -2,6 +2,8 @@
   "title": "LANG",
   "slug": "lang",
   "order": 2,
+  "featured": true,
+  "in_category": true,
   "hidden": false,
   "role": "Cinematographer",
   "category": "Commercial",

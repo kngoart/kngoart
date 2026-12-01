@@ -2,6 +2,8 @@
   "title": "SAMSUNG | Voice of Galaxy: Co Hoi Khong Tu Den",
   "slug": "voice-of-galaxy",
   "order": 8,
+  "featured": true,
+  "in_category": true,
   "hidden": false,
   "role": "Cinematographer",
   "category": "Commercial",

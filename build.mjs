@@ -139,6 +139,11 @@ function creditsHtml(text = '') {
   }).join(' ');
 }
 
+// Which homepage tabs a project shows under. Missing fields count as on (older entries).
+const isFeatured = (p) => p.featured !== false;
+const inCategory = (p) => p.in_category !== false;
+const showsIn = (p, f) => (f === 'featured' ? isFeatured(p) : inCategory(p) && group(p.category) === f);
+
 // Category → filter group
 function group(cat = '') {
   const c = cat.toLowerCase();
@@ -150,14 +155,14 @@ function group(cat = '') {
 // ---------- i18n ----------
 const T = {
   en: {
-    work: 'Work', about: 'About', all: 'All', commercial: 'Commercial', 'music-video': 'Music Video',
+    work: 'Work', about: 'About', featured: 'Featured', commercial: 'Commercial', 'music-video': 'Music Video',
     film: 'Films', stills: 'Stills', bts: 'Behind the scenes',
     credits: 'Credits', next: 'Next project', back: 'All work', play: 'Play film', contact: 'Contact',
     selected: 'Selected work', from_set: 'From set', show_all: (n) => `Show all ${n} photos`, show_less: 'Show fewer', gear: 'Own kit', email: 'Email',
     nofilm: 'Film available on request.', skip: 'Skip to content', lang_label: 'Tiếng Việt', notfound: 'Page not found.', copy: 'Copy link', copied: 'Link copied', close: 'Close', open_page: 'Open page',
   },
   vi: {
-    work: 'Dự án', about: 'Giới thiệu', all: 'Tất cả', commercial: 'Quảng cáo', 'music-video': 'MV ca nhạc',
+    work: 'Dự án', about: 'Giới thiệu', featured: 'Nổi bật', commercial: 'Quảng cáo', 'music-video': 'MV ca nhạc',
     film: 'Phim', stills: 'Khung hình', bts: 'Hậu trường',
     credits: 'Ê-kíp', next: 'Dự án tiếp theo', back: 'Tất cả dự án', play: 'Xem phim', contact: 'Liên hệ',
     selected: 'Dự án tiêu biểu', from_set: 'Trên phim trường', show_all: (n) => `Xem tất cả ${n} ảnh`, show_less: 'Thu gọn', gear: 'Thiết bị riêng', email: 'Email',
@@ -262,12 +267,14 @@ function hero(lang, asHome = true) {
 
 function grid(lang, open = null) {
   const t = T[lang];
-  const groups = ['film', 'music-video', 'commercial'].filter((g) => projects.some((p) => group(p.category) === g));
+  const groups = ['film', 'music-video', 'commercial'].filter((g) => projects.some((p) => showsIn(p, g)));
+  // opens on Featured; a shared link to a project that isn't featured opens on its category instead
+  const openP = open && projects.find((p) => p.slug === open.slug);
+  const start = openP && !isFeatured(openP) ? group(openP.category) : 'featured';
   const filters = `<div class="filters" role="group" aria-label="Filter">
-    <button class="is-on" data-filter="all">${t.all}</button>
-    ${groups.map((g) => `<button data-filter="${g}">${t[g]}</button>`).join('')}
+    ${['featured', ...groups].map((g) => `<button${g === start ? ' class="is-on"' : ''} data-filter="${g}">${t[g]}</button>`).join('')}
   </div>`;
-  const cards = projects.map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}" data-slug="${p.slug}">
+  const cards = projects.map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}"${isFeatured(p) ? ' data-featured' : ''}${inCategory(p) ? ' data-incat' : ''} data-slug="${p.slug}"${showsIn(p, start) || p === openP ? '' : ' hidden'}>
     <div class="card-img">${img(p.thumbnail, { sizes: '(min-width: 761px) 50vw, 100vw', alt: p.title, w: 1000, eager: i < 2 })}</div>
     <div class="card-meta"><h2>${esc(p.title)}</h2><span><b>${esc(p.category)}</b> · ${esc(p.location)}</span></div>
   </a>${open && open.slug === p.slug ? drawerHTML(lang, open.html, open.thumb) : ''}`).join('\n');
