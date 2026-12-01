@@ -147,7 +147,8 @@ iframe.hero-video { width: 177.78vh; height: 56.25vw; min-width: 100%; min-heigh
   .bts-cols, .about { grid-template-columns: 1fr; }
   .about-portrait { position: static; }
   .about-bts-grid { grid-template-columns: repeat(2, 1fr); }
-  .card-meta { flex-direction: column; gap: 2px; }
+  .card-meta { flex-direction: column; gap: 0; }
+  .card-meta h2, .card-meta span { line-height: 1.35; }   /* stacked on phones: title and its info line sit close */
   .card-meta span { text-align: left; }
   .hero-cue { display: none; }
 }
