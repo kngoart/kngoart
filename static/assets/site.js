@@ -255,8 +255,9 @@
         if (token !== lbToken) { ghost.remove(); return; }
         const opt = { duration: 460, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' };
         const anims = [
-          lbImg.animate([{ transform: `translateX(${dir * inD}px)` }, { transform: 'translateX(0)' }], opt),
-          ghost.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * outD}px)` }], opt),
+          // a quick fade on top of the slide: the incoming photo fades in early, the outgoing one fades out early
+          lbImg.animate([{ transform: `translateX(${dir * inD}px)`, opacity: 0 }, { opacity: 0, offset: .12 }, { opacity: 1, offset: .55 }, { transform: 'translateX(0)', opacity: 1 }], opt),
+          ghost.animate([{ transform: 'translateX(0)', opacity: 1 }, { opacity: 0, offset: .45 }, { transform: `translateX(${-dir * outD}px)`, opacity: 0 }], opt),
         ];
         lbAnim = { anims, ghost };
         anims[0].finished.then(() => { if (lbAnim && lbAnim.ghost === ghost) finishSlide(); }, () => {});
