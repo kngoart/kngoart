@@ -1,5 +1,5 @@
 {
-  "title": "LANG",
+  "title": "LÀNG",
   "slug": "lang",
   "order": 2,
   "featured": true,
@@ -11,6 +11,8 @@
   "videos": [
     {
       "url": "https://vimeo.com/1070833780",
+      "title": "",
+      "cover": "",
       "date": "2025-03-30"
     }
   ],
