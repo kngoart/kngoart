@@ -433,6 +433,20 @@ function projectPage(p, idx, lang) {
 }
 
 // Contact details as labelled rows, all from Site settings. "Phone" is dropped from the apps list (it has its own row).
+// Messaging apps open a chat with Khánh's number (Site settings → Phone): Zalo / WhatsApp via their web links
+// (which hand over to the app when it's installed), Viber via its app link, iMessage via sms: (Messages on
+// iPhone / Mac). Names without a known link stay plain text.
+function appLink(name) {
+  const digits = (S.phone || '').replace(/\D/g, ''); if (!digits) return '';
+  const intl = digits.startsWith('0') ? '84' + digits.slice(1) : digits;   // +84 977… → 84977…
+  const n = name.toLowerCase();
+  if (n.includes('zalo')) return `https://zalo.me/${intl.startsWith('84') ? '0' + intl.slice(2) : intl}`;
+  if (n.includes('whatsapp')) return `https://wa.me/${intl}`;
+  if (n.includes('viber')) return `viber://chat?number=%2B${intl}`;
+  if (n.includes('telegram')) return `https://t.me/+${intl}`;
+  if (n.includes('message') || n === 'sms') return `sms:+${intl}`;
+  return '';
+}
 function contactRows(lang) {
   const vi = lang === 'vi';
   const apps = (S.phone_apps || '').split(',').map((x) => x.trim()).filter((x) => x && !/^(phone|điện thoại)$/i.test(x));
@@ -441,7 +455,7 @@ function contactRows(lang) {
   const row = (label, html) => (html ? `\n      <div><dt>${label}</dt><dd>${html}</dd></div>` : '');
   return row('Email', S.email && `<a href="mailto:${esc(S.email)}">${esc(S.email)}<span class="arrow" aria-hidden="true"> ↗</span></a>`)
     + row(vi ? 'Điện thoại' : 'Phone', S.phone && `<a href="tel:${esc(S.phone.replace(/\s/g, ''))}">${esc(S.phone)}</a>`)
-    + row(vi ? 'Nhắn tin' : 'Messaging', apps.map(esc).join(' <span>·</span> '))
+    + row(vi ? 'Nhắn tin' : 'Messaging', apps.map((n) => { const u = appLink(n); return u ? `<a href="${esc(u)}"${u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(n)}</a>` : esc(n); }).join(' <span>·</span> '))
     + row(vi ? 'Mạng xã hội' : 'Social', social) + '\n    ';
 }
 
