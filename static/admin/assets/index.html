@@ -412,7 +412,8 @@
       onOpen: (s, ok) => {
         const input = s.querySelector('#nm'), hint = s.querySelector('#nmHint');
         const check = () => {
-          const c = clean(input.value), taken = c && c !== current && folders().includes(`${inDir}/${c}`);
+          // names are compared ignoring capitals ("Stills" = "STILLS"); changing only the capitals of the folder being renamed is allowed
+          const lc = (x) => x.toLowerCase(), c = clean(input.value), taken = c && c !== current && folders().some((f) => lc(f) === lc(`${inDir}/${c}`) && f !== `${inDir}/${current}`);
           ok.disabled = !c || taken || c === current;
           hint.textContent = taken ? 'A folder with that name is already here.' : c && c !== input.value.trim() ? `Will be saved as “${c}”` : ' ';
         };
@@ -559,7 +560,7 @@
     // folders only, into places that don't exist yet → the fast way (one tree entry per folder)
     const known = folders();
     const pairs = items.map((it) => [it, renames?.[it] || `${dest}/${base(it)}`]);
-    if (items.every((it) => !files.has(it)) && pairs.every(([o, n]) => o !== n && !known.includes(n) && !n.startsWith(o + '/'))) {
+    if (items.every((it) => !files.has(it)) && pairs.every(([o, n]) => o !== n && !known.some((k) => k.toLowerCase() === n.toLowerCase() && k !== o) && !n.startsWith(o + '/'))) {
       try { return await moveFoldersFast(pairs, message); }
       catch (e) { if (!e.fallback && e.status !== 422) throw e; }   // anything unusual (or GitHub refusing the folder move): do it file by file below
     }
@@ -568,20 +569,21 @@
       const full = await gh(`git/trees/${head}?recursive=1`);
       const blobs = new Map(full.tree.filter((e) => e.type === 'blob').map((e) => [e.path, e]));
       const map = new Map();                                    // old file path → new file path
-      const taken = new Set([...blobs.keys()]);
+      const taken = new Set([...blobs.keys()].map((x) => x.toLowerCase()));   // compared ignoring capitals
       const unique = (p) => {
-        if (!taken.has(p)) return p;
+        if (!taken.has(p.toLowerCase())) return p;
         const dot = p.lastIndexOf('.'), stem = dot > p.lastIndexOf('/') ? p.slice(0, dot) : p, ext = dot > p.lastIndexOf('/') ? p.slice(dot) : '';
-        for (let i = 2; ; i++) if (!taken.has(`${stem}-${i}${ext}`)) return `${stem}-${i}${ext}`;
+        for (let i = 2; ; i++) if (!taken.has(`${stem}-${i}${ext}`.toLowerCase())) return `${stem}-${i}${ext}`;
       };
       for (const it of items) {
         const isFile = blobs.has(it);
         const newRoot = renames?.[it] || `${dest}/${base(it)}`;
         const srcs = isFile ? [it] : [...blobs.keys()].filter((p) => p.startsWith(it + '/'));
+        srcs.forEach((p) => taken.delete(p.toLowerCase()));             // files being moved free their own names (allows a capitals-only rename)
         for (const p of srcs) {
           const np = isFile ? unique(newRoot) : unique(newRoot + p.slice(it.length));
-          if (np === p) continue;
-          map.set(p, np); taken.add(np);
+          if (np === p) { taken.add(p.toLowerCase()); continue; }
+          map.set(p, np); taken.add(np.toLowerCase());
         }
       }
       if (!map.size) return { entries: [], message };
@@ -624,9 +626,10 @@
     await run(`Uploading ${all.length} file${all.length === 1 ? '' : 's'}…`, async (say) => {
       // Files already here with the same name and identical content are skipped, so a failed batch can simply be uploaded again.
       const list = [], same = [];
+      const shaCI = new Map([...shaOf].map(([k, v]) => [k.toLowerCase(), v]));      // file names compared ignoring capitals
       for (const f of all) {
-        const { stem, ext } = nameFor(f), p = `${dir}/${stem}${ext}`;
-        if (shaOf.has(p) && shaOf.get(p) === await gitSha(f)) same.push(f); else list.push(f);
+        const { stem, ext } = nameFor(f), p = `${dir}/${stem}${ext}`.toLowerCase();
+        if (shaCI.has(p) && shaCI.get(p) === await gitSha(f)) same.push(f); else list.push(f);
       }
       if (!list.length) { toast(`All ${all.length} already uploaded.`); return; }
       // A few at a time (GitHub rejects big bursts), with a running count.
@@ -642,12 +645,12 @@
       }));
       say(`Saving ${list.length} file${list.length === 1 ? '' : 's'}…`);
       await commit(async () => {
-        const taken = new Set(files);
+        const taken = new Set([...files].map((x) => x.toLowerCase()));          // "IMG_1.jpg" and "img_1.JPG" count as the same name
         const entries = blobs.map(({ f, sha }) => {
           const { stem, ext } = nameFor(f);
           let p = `${dir}/${stem}${ext}`;
-          for (let i = 2; taken.has(p); i++) p = `${dir}/${stem}-${i}${ext}`;
-          taken.add(p); preview.set(p, URL.createObjectURL(f));
+          for (let i = 2; taken.has(p.toLowerCase()); i++) p = `${dir}/${stem}-${i}${ext}`;
+          taken.add(p.toLowerCase()); preview.set(p, URL.createObjectURL(f));
           return { path: p, mode: '100644', type: 'blob', sha };
         });
         return { entries, message: `Assets: upload ${entries.length} file${entries.length === 1 ? '' : 's'} to ${dir}` };

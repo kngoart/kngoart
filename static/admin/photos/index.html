@@ -200,7 +200,8 @@
   if (slug) document.getElementById('back').href = ABOUT ? '/admin/#/collections/pages/entries/about' : `/admin/#/collections/projects/entries/${encodeURIComponent(slug)}`;
   const FILE = ABOUT ? 'content/about.json' : `content/projects/${slug}.json`;
   const isBtsPath = (p) => /^images\/projects\/[^/]+\/bts\/[^/]+$/i.test(p) && IMG.test(p);
-  const projectOfDir = {};                  // ABOUT: project folder → project title (for group headings)
+  const projectOfDir = {};
+  let projectDirs = [];                     // every images/projects/<folder> (for matching names ignoring capitals)                  // ABOUT: project folder → project title (for group headings)
   const FIELD = { stills: 'stills', bts: 'bts_images' };
   const TYPE = { stills: 'Stills', bts: 'BTS' };
   const IMG = /\.(jpe?g|png|webp|avif|gif)$/i;
@@ -254,7 +255,8 @@
   function projectDir() {
     const all = [cover, ...lists.stills, ...lists.bts, ...saved.stills, ...saved.bts].filter(Boolean);
     for (const u of all) { const m = u.match(/^\/images\/projects\/([^/]+)\//); if (m) return `images/projects/${m[1]}`; }
-    return `images/projects/${titleCase(slug)}`;
+    const want = `images/projects/${titleCase(slug)}`;                   // an existing folder with other capitals counts
+    return projectDirs.find((d) => d.toLowerCase() === want.toLowerCase()) || want;
   }
   // the Stills / BTS folder; matched regardless of letter case, so a folder uploaded as "STILLS" or "bts" is found too
   const folderFor = (f) => {
@@ -264,14 +266,14 @@
   };
   // Name prefix (e.g. "SeTheNao"): from files already in the project's folders, else the slug in CamelCase
   function prefix() {
-    for (const p of [...repoFiles.keys(), ...pending.keys()]) { const m = base(p).match(/^(.+)_(Stills|BTS)_\d+\./); if (m && p.startsWith(projectDir() + '/')) return m[1]; }
+    for (const p of [...repoFiles.keys(), ...pending.keys()]) { const m = base(p).match(/^(.+)_(Stills|BTS)_\d+\./i); if (m && p.toLowerCase().startsWith(projectDir().toLowerCase() + '/')) return m[1]; }
     return camel(slug);
   }
   function nextNumber(f) {
     let max = 0; const dir = folderFor(f) + '/';
     for (const p of [...repoFiles.keys(), ...pending.keys()]) {
-      if (!p.startsWith(dir)) continue;
-      const m = base(p).match(/_(?:Stills|BTS)_(\d+)\./); if (m) max = Math.max(max, Number(m[1]));
+      if (!p.toLowerCase().startsWith(dir.toLowerCase())) continue;
+      const m = base(p).match(/_(?:Stills|BTS)_(\d+)\./i); if (m) max = Math.max(max, Number(m[1]));
     }
     return max + 1;
   }
@@ -444,7 +446,7 @@
     const folderName = (p) => p.split('/')[2];
     const avail = ABOUT
       ? [...repoFiles.keys()].filter((p) => isBtsPath(p) && !inList.has(p)).sort((a, b) => folderName(a).localeCompare(folderName(b), undefined, { numeric: true }) || natural(a, b))
-      : [...new Set([...repoFiles.keys(), ...pending.keys()])].filter((p) => p.startsWith(dir) && IMG.test(p) && !inList.has(p) && !p.slice(dir.length).includes('/')).sort((a, b) => natural(a, b));
+      : [...new Set([...repoFiles.keys(), ...pending.keys()])].filter((p) => p.toLowerCase().startsWith(dir.toLowerCase()) && IMG.test(p) && !inList.has(p) && !p.slice(dir.length).includes('/')).sort((a, b) => natural(a, b));
     const groups = [];                                          // ABOUT: one group per project folder
     if (ABOUT) avail.forEach((p) => { const f = folderName(p); if (!groups.length || groups[groups.length - 1].f !== f) groups.push({ f, ps: [] }); groups[groups.length - 1].ps.push(p); });
     const tileHTML = (p) => `<div class="tile" data-p="${esc(p)}">${imgTag(pubPath(p))}<span class="check"></span></div>`;
@@ -586,8 +588,9 @@
       cover = project.thumbnail || '';
       saved = { stills: [...lists.stills], bts: [...lists.bts], thumbnail: cover };
       const tree = await gh(`git/trees/${head}?recursive=1`);
-      const dir = ABOUT ? 'images/projects/' : projectDir() + '/';
-      repoFiles = new Map(tree.tree.filter((e) => e.type === 'blob' && e.path.startsWith(dir) && (!ABOUT || isBtsPath(e.path))).map((e) => [e.path, e.sha]));
+      projectDirs = [...new Set(tree.tree.filter((e) => e.type === 'blob' && /^images\/projects\/[^/]+\//.test(e.path)).map((e) => e.path.split('/').slice(0, 3).join('/')))];
+      const dir = (ABOUT ? 'images/projects/' : projectDir() + '/').toLowerCase();
+      repoFiles = new Map(tree.tree.filter((e) => e.type === 'blob' && e.path.toLowerCase().startsWith(dir) && (!ABOUT || isBtsPath(e.path))).map((e) => [e.path, e.sha]));
       if (ABOUT) {                                             // group headings: folder → project title
         const ents = tree.tree.filter((e) => e.type === 'blob' && /^content\/projects\/[^/]+\.json$/.test(e.path));
         await Promise.all(ents.map(async (e) => { try { const pj = JSON.parse(await readFile(e.path, head)); [pj.thumbnail, ...(pj.stills || []), ...(pj.bts_images || [])].forEach((u) => { const m = (u || '').match(/^\/images\/projects\/([^/]+)\//); if (m && !projectOfDir[m[1]]) projectOfDir[m[1]] = pj.title; }); } catch {} }));
