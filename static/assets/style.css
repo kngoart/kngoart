@@ -564,3 +564,5 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 @media (max-width: 760px) { .lightbox { --strip-h: 48px; } .lb-strip { gap: 4px; } }
 .lb-strip > :first-child { margin-left: auto; }   /* centred when the set fits, scrolls from the first one when it doesn't */
 .lb-strip > :last-child { margin-right: auto; }
+/* lightbox: the outgoing photo while the next one slides in (site.js) */
+.lightbox .lb-ghost { position: fixed; margin: 0; max-width: none; max-height: none; object-fit: contain; transform: none; transition: none; pointer-events: none; z-index: 1; }

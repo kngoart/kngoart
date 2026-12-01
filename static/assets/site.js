@@ -200,31 +200,62 @@
   const lbImg = lb?.querySelector('img');
   const lbCap = lb?.querySelector('.lb-cap');
   let lbItems = [], lbCur = 0;
-  // dir: 1 = next, -1 = previous (the new photo slides in from that side), 0 = just fade
-  const lbShow = (n, dir = 0) => {
+  // Changing photo, like a carousel: the next photo is fetched and decoded first (neighbours are preloaded, so
+  // usually instantly) while the current one stays up; then both slide together, the old one out and the new one
+  // in from the side it lies on. No fade to black in between. dir: 1 = next, -1 = previous, 0 = just appear (open).
+  // from: where the current photo already is (px), when a swipe has dragged it.
+  let lbToken = 0, lbAnim = null;
+  const finishSlide = () => { if (!lbAnim) return; const a = lbAnim; lbAnim = null; a.anims.forEach((x) => x.cancel()); a.ghost.remove(); lbImg.style.transition = ''; lbImg.style.transform = ''; };
+  const setSrc = (el, it) => {
+    const ss = it.dataset.srcset;
+    if (ss) { el.sizes = '100vw'; el.srcset = ss; } else el.removeAttribute('srcset');
+    el.src = it.dataset.full; el.alt = it.querySelector('img')?.alt || '';
+  };
+  const lbShow = (n, dir = 0, from = 0) => {
     lbCur = (n + lbItems.length) % lbItems.length;
-    const src = lbItems[lbCur].dataset.full;
-    lbImg.classList.add('is-loading');
-    if (dir && !reduce) { lbImg.style.transition = 'opacity .18s ease, transform .18s ease'; lbImg.style.transform = `translateX(${-dir * 60}px)`; }
+    const it = lbItems[lbCur], token = ++lbToken;
     lb.classList.toggle('is-single', lbItems.length < 2);
-    const pre = new Image();
-    pre.onload = pre.onerror = () => {
-      if (dir && !reduce) { lbImg.style.transition = 'none'; lbImg.style.transform = `translateX(${dir * 60}px)`; lbImg.offsetWidth; lbImg.style.transition = ''; lbImg.style.transform = ''; }
-      const ss = lbItems[lbCur].dataset.srcset;
-      if (ss) { lbImg.sizes = '100vw'; lbImg.srcset = ss; } else lbImg.removeAttribute('srcset');
-      lbImg.src = src; lbImg.alt = lbItems[lbCur].querySelector('img')?.alt || '';
-      // album photos show their project and position; project pages stay caption-free
-      if (lbStrip) {
-        lbStrip.querySelectorAll('.lb-thumb').forEach((b, k) => { b.classList.toggle('is-on', k === lbCur); if (k === lbCur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-        const on = lbStrip.querySelector('.lb-thumb.is-on');
-        if (on) lbStrip.scrollTo({ left: on.offsetLeft - (lbStrip.clientWidth - on.offsetWidth) / 2, behavior: lb.classList.contains('is-on') && !reduce ? 'smooth' : 'auto' });
+    // thumbnail strip and caption follow straight away
+    if (lbStrip) {
+      lbStrip.querySelectorAll('.lb-thumb').forEach((b, k) => { b.classList.toggle('is-on', k === lbCur); if (k === lbCur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      const on = lbStrip.querySelector('.lb-thumb.is-on');
+      if (on) lbStrip.scrollTo({ left: on.offsetLeft - (lbStrip.clientWidth - on.offsetWidth) / 2, behavior: lb.classList.contains('is-on') && !reduce ? 'smooth' : 'auto' });
+    }
+    // album photos show their project and position; project pages stay caption-free
+    if (lbCap) { const c = it.dataset.cap; const inAlbum = it.closest('[data-album]'); lbCap.textContent = inAlbum ? `${c ? c + '  ·  ' : ''}${lbCur + 1} / ${lbItems.length}` : ''; }
+    const slide = dir && !reduce && lb.classList.contains('is-on') && lbImg.currentSrc;
+    if (!slide) { finishSlide(); lbImg.classList.add('is-loading'); }
+    const stage = new Image(); setSrc(stage, it);
+    stage.decode().catch(() => {}).then(async () => {
+      if (token !== lbToken) return;                             // another photo was asked for meanwhile
+      if (!slide) {
+        setSrc(lbImg, it);
+        await lbImg.decode().catch(() => {});
+        if (token === lbToken) requestAnimationFrame(() => lbImg.classList.remove('is-loading'));
+      } else {
+        finishSlide();
+        const W = innerWidth, r = lbImg.getBoundingClientRect();
+        const ghost = lbImg.cloneNode(); ghost.className = 'lb-ghost'; ghost.removeAttribute('srcset'); ghost.src = lbImg.currentSrc;
+        Object.assign(ghost.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+        lb.appendChild(ghost);
+        lbImg.style.transition = 'none'; lbImg.style.transform = `translateX(${dir * W}px)`;
+        setSrc(lbImg, it);
+        await lbImg.decode().catch(() => {});
+        // each photo travels just far enough to enter / leave at the screen edge, so they move side by side with little gap
+        const nw = lbImg.getBoundingClientRect().width || r.width;
+        const inD = W / 2 + nw / 2 + Math.max(0, from * dir), outD = W / 2 + r.width / 2 + 8 - Math.abs(from);
+        if (token !== lbToken) { ghost.remove(); return; }
+        const opt = { duration: 460, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' };
+        const anims = [
+          lbImg.animate([{ transform: `translateX(${dir * inD}px)` }, { transform: 'translateX(0)' }], opt),
+          ghost.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * outD}px)` }], opt),
+        ];
+        lbAnim = { anims, ghost };
+        anims[0].finished.then(() => { if (lbAnim && lbAnim.ghost === ghost) finishSlide(); }, () => {});
       }
-      if (lbCap) { const c = lbItems[lbCur].dataset.cap; const inAlbum = lbItems[lbCur].closest('[data-album]'); lbCap.textContent = inAlbum ? `${c ? c + '  ·  ' : ''}${lbCur + 1} / ${lbItems.length}` : ''; }
-      requestAnimationFrame(() => lbImg.classList.remove('is-loading'));
       // fetch the photos either side, so the next arrow / swipe shows at once
-      [lbCur + 1, lbCur - 1].forEach((k) => { const it = lbItems[(k + lbItems.length) % lbItems.length]; if (it && it !== lbItems[lbCur]) { const im = new Image(); if (it.dataset.srcset) { im.sizes = '100vw'; im.srcset = it.dataset.srcset; } im.src = it.dataset.full; } });
-    };
-    pre.src = src;
+      [lbCur + 1, lbCur - 1].forEach((k) => { const nb = lbItems[(k + lbItems.length) % lbItems.length]; if (nb && nb !== lbItems[lbCur]) setSrc(new Image(), nb); });
+    });
   };
   // a set = the grid the photo sits in (Stills, Behind the scenes, or the About album): browsing stays inside it
   const lbStrip = lb?.querySelector('.lb-strip');
@@ -240,6 +271,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('is-on')));
   }
   const lbClose = () => {
+    finishSlide(); lbToken++;
     lb.classList.remove('is-on'); document.body.style.overflow = '';
     setTimeout(() => { if (!lb.classList.contains('is-on')) { lb.hidden = true; lbImg.removeAttribute('srcset'); lbImg.src = ''; } }, reduce ? 0 : 260);
   };
@@ -272,7 +304,7 @@
     if (!horiz) return;
     lbSwiped = true; setTimeout(() => { lbSwiped = false; }, 400);
     lbImg.style.transition = '';
-    if (Math.abs(tdx) > 50) { const d = tdx < 0 ? 1 : -1; lbShow(lbCur + d, d); }
+    if (Math.abs(tdx) > 50) { const d = tdx < 0 ? 1 : -1; lbShow(lbCur + d, d, tdx); }   // carries on from where the finger left it
     else lbImg.style.transform = '';                        // not far enough: spring back
   });
   document.addEventListener('keydown', (e) => {
