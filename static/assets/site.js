@@ -51,6 +51,14 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
 
+  // ---------- About album: "Show all" only when there's more than 3 rows' worth on this screen ----------
+  const albumMore = () => document.querySelectorAll('.album').forEach((al) => {
+    const grid = al.querySelector('.album-grid'), btn = al.querySelector('.album-more'); if (!grid || !btn) return;
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 4;
+    btn.hidden = grid.children.length <= cols * 3;
+  });
+  albumMore(); addEventListener('resize', () => { clearTimeout(albumMore.t); albumMore.t = setTimeout(albumMore, 150); });
+
   // ---------- homepage montage: drifting rows you can also drag / swipe / scroll sideways ----------
   // Each row drifts on its own (alternate rows the other way). Pointing at a row eases its drift to a stop so a
   // still can be clicked; dragging (mouse or finger) or a sideways trackpad scroll moves it by hand, with a little

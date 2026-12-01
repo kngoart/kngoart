@@ -443,7 +443,6 @@ function contactRows(lang) {
 
 // "From set" album on About: every photo in images/projects/*/BTS/, read straight from the folders at build time.
 // Photos listed under About → "From set – photos" lead (in that order); the rest follow project by project in homepage order.
-const ALBUM_PREVIEW = 24; // shown before "Show all"
 // folder → project title, for captions (any image a project uses tells which folder is whose)
 function btsAlbumTitle(u) {
   const f = (u || '').match(/^\/?images\/projects\/([^/]+)\//)?.[1]; if (!f) return '';
@@ -465,9 +464,8 @@ function btsAlbum() {
 function aboutPage(lang) {
   const t = T[lang];
   const album = btsAlbum();
-  // full-width, gapless justified rows: each photo keeps its own shape; its width share is its aspect ratio (--r)
-  const bts = album.map(({ u, title }, i) => { const d = dims(u); const r = d ? (d.w / d.h).toFixed(4) : '1.5';
-    return `<button class="still${i >= ALBUM_PREVIEW ? ' is-extra' : ''}" style="--r: ${r}"${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: `(min-width: 1024px) ${Math.round(Math.min(60, r * 18))}vw, (min-width: 761px) ${Math.round(Math.min(80, r * 26))}vw, ${Math.round(Math.min(100, r * 40))}vw`, alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`; }).join('\n');
+  // full-width, gapless grid of equal 3:2 tiles (4 / 3 / 2 across); 3 rows show until "Show all" (CSS + site.js)
+  const bts = album.map(({ u, title }) => `<button class="still"${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: '(min-width: 1024px) 25vw, (min-width: 761px) 34vw, 50vw', alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`).join('\n');
   // the two photos beside the text open in the lightbox too, as their own set (arrows, swipe, thumbnail strip)
   // captioned with their project (the folder they live in), like the album photos
   const sideCap = (u) => btsAlbumTitle(u);
@@ -498,7 +496,7 @@ ${album.length ? `<section class="about-bts">
   <div class="about-bts-head"><h2 class="label">${t.from_set}</h2><p>${esc(L(A, 'bts_intro', lang))}</p></div>
   <div class="album" data-album>
     <div class="album-grid">${bts}</div>
-    ${album.length > ALBUM_PREVIEW ? `<button class="album-more" aria-expanded="false" data-more="${esc(t.show_all(album.length))}" data-less="${esc(t.show_less)}">${esc(t.show_all(album.length))}</button>` : ''}
+    ${album.length > 6 ? `<button class="album-more" aria-expanded="false" data-more="${esc(t.show_all(album.length))}" data-less="${esc(t.show_less)}">${esc(t.show_all(album.length))}</button>` : ''}
   </div>
 </section>` : ''}
 <section class="contact" id="contact">
