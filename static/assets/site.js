@@ -463,7 +463,7 @@
 
   // prefetch on hover / touch so the drawer opens instantly
   const prefetch = (e) => { const c = e.target.closest?.('.card'); if (c) fetchProject(c.getAttribute('href')).catch(() => {}); };
-  grid.addEventListener('pointerover', prefetch);
+  grid.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') prefetch(e); });   // touch is covered by touchstart
   grid.addEventListener('touchstart', prefetch, { passive: true });
 
   window.addEventListener('popstate', () => run(async () => {
