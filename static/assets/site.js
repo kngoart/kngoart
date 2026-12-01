@@ -66,8 +66,7 @@
   albumMore(); addEventListener('resize', () => { clearTimeout(albumMore.t); albumMore.t = setTimeout(albumMore, 150); });
 
   // ---------- homepage montage: drifting rows you can also drag / swipe / scroll sideways ----------
-  // Each row drifts on its own (alternate rows the other way). Pointing at a row eases its drift to a stop so a
-  // still can be clicked; dragging (mouse or finger) or a sideways trackpad scroll moves it by hand, with a little
+  // Each row drifts on its own (alternate rows the other way), always, also under the pointer; dragging (mouse or finger) or a sideways trackpad scroll moves it by hand, with a little
   // momentum, then the drift picks up again. Each row holds its stills twice, so the position simply wraps.
   const montageEl = document.querySelector('.montage');
   if (montageEl) {
@@ -90,7 +89,7 @@
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (visible) rows.forEach((r) => {
         if (!r.drag) {
-          r.f += ((r.hover || reduce ? 0 : 1) - r.f) * Math.min(1, dt * 4);     // ease the drift in / out
+          r.f += ((reduce ? 0 : 1) - r.f) * Math.min(1, dt * 4);                // keeps drifting, even under the pointer (Khánh)
           r.x += (r.dir * SPEED * r.f + r.v) * dt;
           r.v *= Math.exp(-dt * 2.6);                                           // momentum after a fling fades
         }
