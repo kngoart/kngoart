@@ -595,6 +595,17 @@
     d.classList.add('is-closing');                  // project fades out (CSS transition)
     await wait(240);
 
+    // Near the bottom of the page, removing the drawer would make the page shorter than where we are, so the
+    // browser would snap the scroll position (Khánh: abrupt). Then the (now invisible) drawer is shrunk to its
+    // on-screen part and collapsed smoothly instead, the page settling down with it (and gliding back up to the
+    // thumbnail if that had scrolled away).
+    if (!stay && !land && card) {
+      const mt = parseFloat(getComputedStyle(d).marginTop) || 0;
+      const gone = card.getBoundingClientRect().bottom < HEADER;
+      const target = gone ? cardScrollTarget(card) : window.scrollY;
+      if (target > maxScroll() - footprint(d.offsetHeight, mt) + 1) { await collapse(d, gone ? card : null, mt); return; }
+    }
+
     const cards = [...grid.querySelectorAll('.card:not([hidden])')];
     const cardGone = land || (card && card.getBoundingClientRect().bottom < HEADER);   // thumbnail scrolled off the top
     const fadeIn = stay ? [] : (cardGone ? cards : cards.filter((c) => d.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING));
@@ -607,6 +618,24 @@
     void grid.offsetHeight;                                                       // commit before fading in
     requestAnimationFrame(() => fadeIn.forEach((c) => c.classList.remove('is-veiled')));
     await wait(stay ? 0 : 120);
+  }
+
+  async function collapse(d, land, mt) {
+    const top = absTop(d), h = d.offsetHeight, y = window.scrollY, vh = window.innerHeight;
+    let vis = top >= y ? Math.max(0, Math.min(h, y + vh - top)) : Math.min(h - (y - top), vh);
+    d.style.height = vis + 'px';
+    if (top < y) jump(top);                         // same picture (the drawer is invisible), shorter page
+    const full = footprint(vis, mt), fromS = window.scrollY;
+    const toS = land ? cardScrollTarget(land) : null;
+    const dur = Math.min(900, 380 + vis * 0.25);
+    await tween(dur, (t) => {
+      const e = easeInOut(t), hh = vis * (1 - e);
+      d.style.height = hh + 'px';
+      setCancel(d, footprint(hh, mt) - full * (1 - e));   // the footprint shrinks along the curve exactly
+      if (toS != null) jump(fromS + (Math.min(toS, maxScroll()) - fromS) * e);
+    }, (t) => t);
+    clearCancel(d);
+    d.remove();
   }
 
   // Layout bookkeeping for animated drawers.
