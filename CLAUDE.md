@@ -36,7 +36,7 @@ Every session (project chat or Code) reads it from the repo, so update it here i
   Caching (`static/_headers`): versioned CSS/JS, `/fonts/*` and `/img-sizes/*` are cached for a year (immutable); `/images/*` for a day + stale-while-revalidate (they're also opened without `?v=`). HTML keeps Cloudflare's default (always revalidated).
 
 ## SEO (Dec 1, 2026)
-- **/vietnam-dp/** (+ /vi/): "DP in Vietnam for international productions", linked from every footer, in the sitemap. Text and project picks in `content/international.json` (/admin → Pages → DP in Vietnam page). Copy drafted by Claude from the About text and project notes; don't add claims (rates, services, clients) Khánh hasn't stated.
+- **The About page is the "hire me" page** (Dec 1, 2026, Khánh: merged the short-lived /vietnam-dp/ page into it; /vietnam-dp/ now redirects). Under the original top section: "Working with me" columns (Experience / What I shoot / Camera, which holds the old kit line), "Selected clients and credits" text line (links to projects), then From set, then Contact with a booking note. Google title/description are About fields. All editable in /admin → Pages → About. Copy drafted by Claude; don't add claims (rates, services, clients) Khánh hasn't stated.
 - Videos have an optional `date` (upload date, from Vimeo/YouTube) → `uploadDate` in VideoObject. New videos need it filled in to carry it.
 - `_redirects` also covers old links search engines still list: /contact, /work/only-us, /work/i-hate-my-life.
 - Not done on purpose: moving project content ahead of the grid in the HTML (would mean reworking the drawer; little SEO gain).
@@ -68,7 +68,7 @@ Every session (project chat or Code) reads it from the repo, so update it here i
 - **"From set" album (About, Nov 30, 2026):** `btsAlbum()` in `build.mjs` reads every photo in `images/projects/*/BTS/` at build time, so new BTS photos appear automatically (folder → project title via the project's image paths). Photos picked in About → "From set – photos shown first" lead in that order; the rest follow project by project in homepage order. 12 show first (4 / 3 / 2 across), "Show all N photos" reveals the rest. Hover shows the project name; the lightbox pages through the whole album with "PROJECT · n / N".
 - **Lightbox browsing (Dec 1, 2026):** stills, project BTS and the About album open in the lightbox with ‹ › arrows (thin chevrons at the sides; on phones over the photo's edges on a soft dark disc; hidden when there's only one photo), arrow keys, tap the photo for next, and swipe left/right on phones (photo follows the finger; >50px changes photo, less springs back). Changing photo slides the new one in from the side it came from (60px + fade), the same for arrows, arrow keys, tap and swipe.
 - **BTS spacing (project pages):** the heading + text sit balanced between the stills and the BTS photos: same `--bts-space` (40px phones → 64px big screens) above the heading and below the text; 24px heading → text.
-- **About page = the original Squarespace layout**: IMG_8001 full-bleed behind, 60% black overlay; text left (light 300, bold phrases 700 exactly as on the old site, italic kit line); two stills stacked right (`side_images`). "From set" strip and contact follow below.
+- **About page = the original Squarespace layout**: IMG_8001 full-bleed behind, 60% black overlay; text left (light 300, bold phrases 700 exactly as on the old site; the kit line moved to the Camera column); two stills stacked right (`side_images`). "From set" strip and contact follow below.
 - **Thumbnails are just stills (Khánh, 1 Dec):** the `thumbnail` field ("Cover still" in the editor) must point at one of the project's own `stills`, never a separate file. The stills collage shows every still, including the one used as the video's cover frame and the grid thumbnail.
 - **Drawer background:** the open project's thumbnail is the drawer's own background (`.drawer-bg` / `.bd-layer`), 20% opacity, 4px blur; true crossfade when switching projects.
 
@@ -85,7 +85,7 @@ Sveltia can't do these, so they're iOS-styled standalone pages under `static/adm
 ## Still open
 - Reel: 20–40s cut, no burned-in text (Vimeo paid plan or .mp4) → `hero_reel` in settings.
 - Missing video links: 3+1, Xin Cam On Toi Se Kien, Ne Lähtee, Rebels, The Story Of.
-- Vietnamese About text and the whole /vietnam-dp/ page, EN + VI (drafted by Claude), need Khánh's review; project titles with diacritics?
+- Vietnamese About text, and the new About sections EN + VI (drafted by Claude), need Khánh's review; project titles with diacritics?
 - SEO content: Vietnamese project notes (`bts_notes_vi`), descriptions for Skoda and Bế Em Qua Thềm, years.
 - Hero slideshow: lead with darker stills that crop well on phones.
 - Colour grading as a second service?

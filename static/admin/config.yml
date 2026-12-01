@@ -104,8 +104,23 @@ collections:
           - { name: headline_vi, label: "Headline (VI)", widget: string }
           - { name: body_en, label: "About text (EN)", widget: text, hint: "Wrap words in **double asterisks** to make them bold." }
           - { name: body_vi, label: "About text (VI)", widget: text }
-          - { name: gear_en, label: "Own kit (EN)", widget: string }
-          - { name: gear_vi, label: "Own kit (VI)", widget: string }
+          - name: working
+            label: "Working with me (columns)"
+            widget: list
+            summary: "{{fields.title_en}}"
+            fields:
+              - { name: title_en, label: "Heading (EN)", widget: string }
+              - { name: title_vi, label: "Heading (VI)", widget: string }
+              - { name: text_en, label: "Text (EN)", widget: text }
+              - { name: text_vi, label: "Text (VI)", widget: text }
+          - name: credits
+            label: "Selected clients and credits"
+            widget: list
+            summary: "{{fields.label_en}}"
+            fields:
+              - { name: label_en, label: "Name (EN)", widget: string }
+              - { name: label_vi, label: "Name (VI)", widget: string }
+              - { name: slug, label: "Project URL slug (optional, makes it a link)", widget: string, required: false }
           - { name: bts_intro_en, label: "From set – intro (EN)", widget: string }
           - { name: bts_intro_vi, label: "From set – intro (VI)", widget: string }
           - name: bts_images
@@ -115,28 +130,8 @@ collections:
             field: { name: image, label: Photo, widget: image }
           - { name: contact_line_en, label: "Contact line (EN)", widget: string }
           - { name: contact_line_vi, label: "Contact line (VI)", widget: string }
-      - name: international
-        label: "DP in Vietnam page"
-        file: content/international.json
-        format: json
-        fields:
-          - { name: headline_en, label: "Headline (EN)", widget: string, hint: "**bold part** works here too." }
-          - { name: headline_vi, label: "Headline (VI)", widget: string }
-          - { name: intro_en, label: "Intro (EN)", widget: text }
-          - { name: intro_vi, label: "Intro (VI)", widget: text }
-          - name: sections
-            label: Sections
-            widget: list
-            summary: "{{fields.title_en}}"
-            fields:
-              - { name: title_en, label: "Heading (EN)", widget: string }
-              - { name: title_vi, label: "Heading (VI)", widget: string }
-              - { name: text_en, label: "Text (EN)", widget: text }
-              - { name: text_vi, label: "Text (VI)", widget: text }
-          - name: projects
-            label: "Projects shown (URL slugs)"
-            widget: list
-            field: { name: slug, label: Slug, widget: string }
+          - { name: contact_note_en, label: "Booking note under it (EN)", widget: string, required: false }
+          - { name: contact_note_vi, label: "Booking note under it (VI)", widget: string, required: false }
           - { name: seo_title_en, label: "Google title (EN)", widget: string }
           - { name: seo_title_vi, label: "Google title (VI)", widget: string }
           - { name: seo_description_en, label: "Google description (EN)", widget: text }
