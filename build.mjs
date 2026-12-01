@@ -272,15 +272,16 @@ function grid(lang, open = null) {
   // opens on Featured; a shared link to a project that isn't featured opens on its category instead
   const openP = open && projects.find((p) => p.slug === open.slug);
   const start = openP && !isFeatured(openP) ? group(openP.category) : 'featured';
-  const filters = `<div class="filters" role="group" aria-label="Filter">
-    ${['featured', ...groups].map((g) => `<button${g === start ? ' class="is-on"' : ''} data-filter="${g}">${t[g]}</button>`).join('')}
-  </div>`;
+  // Featured sits on the left where the "Selected work" label used to be; the category tabs stay on the right
+  const tab = (g) => `<button${g === start ? ' class="is-on"' : ''} data-filter="${g}">${t[g]}</button>`;
+  const filters = `<div class="filters filters-lead">${tab('featured')}</div><div class="filters">${groups.map(tab).join('')}</div>`;
   const cards = projects.map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}"${isFeatured(p) ? ' data-featured' : ''}${inCategory(p) ? ' data-incat' : ''} data-slug="${p.slug}"${showsIn(p, start) || p === openP ? '' : ' hidden'}>
     <div class="card-img">${img(p.thumbnail, { sizes: '(min-width: 761px) 50vw, 100vw', alt: p.title, w: 1000, eager: i < 2 })}</div>
     <div class="card-meta"><h2>${esc(p.title)}</h2><span><b>${esc(p.category)}</b> · ${esc(p.location)}</span></div>
   </a>${open && open.slug === p.slug ? drawerHTML(lang, open.html, open.thumb) : ''}`).join('\n');
   return `<section id="work" class="work">
-  <div class="work-head"><h2 class="label">${t.selected}</h2>${filters}</div>
+  <h2 class="sr-only">${t.selected}</h2>
+  <div class="work-head" role="group" aria-label="Filter">${filters}</div>
   <div class="grid${open ? ' has-active' : ''}"${open ? ` data-open="${open.slug}"` : ''}>${cards}</div>
 </section>`;
 }
