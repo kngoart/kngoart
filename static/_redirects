@@ -1,3 +1,10 @@
 /work  /#work  301
 /home  /  301
 /cart  /  301
+# old Squarespace links that search engines still list
+/contact  /about/#contact  301
+/contact/  /about/#contact  301
+/work/only-us  /#work  301
+/work/only-us/  /#work  301
+/work/i-hate-my-life  /#work  301
+/work/i-hate-my-life/  /#work  301

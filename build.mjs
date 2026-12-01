@@ -13,6 +13,7 @@ import crypto from 'node:crypto';
 const ver = (f) => crypto.createHash('md5').update(fs.readFileSync(path.join(ROOT, 'static/assets', f))).digest('hex').slice(0, 8);
 const V = { css: ver('style.css'), js: ver('site.js') };
 const A = read('content/about.json');
+const I = read('content/international.json');   // the “DP in Vietnam” page
 const projects = fs.readdirSync(path.join(ROOT, 'content/projects'))
   .filter((f) => f.endsWith('.json'))
   .map((f) => read('content/projects/' + f))
@@ -179,14 +180,14 @@ const T = {
     work: 'Work', about: 'About', featured: 'Featured', commercial: 'Commercial', 'music-video': 'Musical',
     film: 'Films', stills: 'Stills', bts: 'Behind the scenes',
     credits: 'Credits', prev_photo: 'Previous photo', next_photo: 'Next photo', next: 'Next project', back: 'All work', play: 'Play film', video_n: 'Video', videos: 'Videos', contact: 'Contact',
-    selected: 'Selected work', from_set: 'From set', show_all: (n) => `Show all ${n} photos`, show_less: 'Show fewer', gear: 'Own kit', email: 'Email',
+    selected: 'Selected work', intl_link: 'DP in Vietnam for international productions', from_set: 'From set', show_all: (n) => `Show all ${n} photos`, show_less: 'Show fewer', gear: 'Own kit', email: 'Email',
     nofilm: 'Film available on request.', skip: 'Skip to content', lang_label: 'Tiếng Việt', notfound: 'Page not found.', copy: 'Copy link', copied: 'Link copied', close: 'Close', open_page: 'Open page',
   },
   vi: {
     work: 'Dự án', about: 'Giới thiệu', featured: 'Nổi bật', commercial: 'Quảng cáo', 'music-video': 'MV ca nhạc',
     film: 'Phim', stills: 'Khung hình', bts: 'Hậu trường',
     credits: 'Ê-kíp', prev_photo: 'Ảnh trước', next_photo: 'Ảnh sau', next: 'Dự án tiếp theo', back: 'Tất cả dự án', play: 'Xem phim', video_n: 'Video', videos: 'Các video', contact: 'Liên hệ',
-    selected: 'Dự án tiêu biểu', from_set: 'Trên phim trường', show_all: (n) => `Xem tất cả ${n} ảnh`, show_less: 'Thu gọn', gear: 'Thiết bị riêng', email: 'Email',
+    selected: 'Dự án tiêu biểu', intl_link: 'DOP tại Việt Nam cho đoàn phim quốc tế', from_set: 'Trên phim trường', show_all: (n) => `Xem tất cả ${n} ảnh`, show_less: 'Thu gọn', gear: 'Thiết bị riêng', email: 'Email',
     nofilm: 'Phim có thể gửi khi được yêu cầu.', skip: 'Đến nội dung', lang_label: 'English', notfound: 'Không tìm thấy trang.', copy: 'Sao chép link', copied: 'Đã sao chép', close: 'Đóng', open_page: 'Mở trang riêng',
   },
 };
@@ -246,6 +247,7 @@ ${body}
     ${S.youtube ? `<a href="${esc(S.youtube)}" rel="me noopener" target="_blank">YouTube</a>` : ''}
     ${S.imdb ? `<a href="${esc(S.imdb)}" rel="me noopener" target="_blank">IMDb</a>` : ''}
   </div>
+  <div><a href="${pre(lang)}/vietnam-dp/">${t.intl_link}</a></div>
   <div class="muted">© ${YEAR} ${esc(S.name)}</div>
 </footer>
 <div class="lightbox" hidden><button class="lb-close" aria-label="${t.close}">×</button><button class="lb-nav lb-prev" aria-label="${t.prev_photo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><img alt=""><button class="lb-nav lb-next" aria-label="${t.next_photo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button><p class="lb-cap" aria-live="polite"></p></div>
@@ -334,7 +336,7 @@ function projectPage(p, idx, lang) {
   // thumbnails under it to switch. Empty cover = the still at the same position (1st video → first still).
   // (Older entries with a single `video` field still work.)
   const vids = (p.videos?.length ? p.videos : [{ url: p.video }])
-    .map((x) => ({ ...videoInfo(x?.url || ''), title: x?.title, cover: x?.cover }))
+    .map((x) => ({ ...videoInfo(x?.url || ''), title: x?.title, cover: x?.cover, date: x?.date }))
     .filter((x) => x.embed)
     .map((x, i) => ({ ...x, cover: x.cover || (i === 0 ? poster : p.stills?.[i] || poster), title: x.title || (i === 0 ? p.category : `${t.video_n} ${i + 1}`) }));
   const v = vids[0];
@@ -383,7 +385,7 @@ function projectPage(p, idx, lang) {
     '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, genre: p.category,
     url: `${SITE}${pre(lang)}/work/${p.slug}/`, image: imgUrl(poster, 1500), contentLocation: p.location,
     contributor: { '@type': 'Person', name: S.name_ascii, roleName: p.role, url: SITE + '/' },
-    ...(v ? { video: (() => { const vo = vids.map((x) => ({ '@type': 'VideoObject', name: multi ? `${p.title} – ${x.title}` : p.title, embedUrl: x.embed.split('?')[0], thumbnailUrl: imgUrl(x.cover, 1500), description: desc, ...(p.upload_date ? { uploadDate: p.upload_date } : {}) })); return multi ? vo : vo[0]; })() } : {}),
+    ...(v ? { video: (() => { const vo = vids.map((x) => ({ '@type': 'VideoObject', name: multi ? `${p.title} – ${x.title}` : p.title, embedUrl: x.embed.split('?')[0], thumbnailUrl: imgUrl(x.cover, 1500), description: desc, ...(x.date ? { uploadDate: x.date } : {}) })); return multi ? vo : vo[0]; })() } : {}),
   };
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: T[lang].work, item: SITE + pre(lang) + '/' },
@@ -427,6 +429,35 @@ function btsAlbum() {
   return [...lead, ...all.filter((x) => !lead.includes(x))];
 }
 
+const contactSection = (lang) => `<section class="contact" id="contact">
+  <h2 class="label">${T[lang].contact}</h2>
+  <div class="contact-grid">
+    <p class="contact-title">${esc(L(A, 'contact_line', lang))}</p>
+    <dl class="contact-list">${contactRows(lang)}</dl>
+  </div>
+</section>`;
+
+// “DP in Vietnam”: a text page for overseas producers searching for a local cinematographer (content/international.json)
+function intlPage(lang) {
+  const t = T[lang];
+  const picks = (I.projects || []).map((s) => projects.find((p) => p.slug === s)).filter(Boolean);
+  const sections = (I.sections || []).map((s) => `<section><h2 class="label">${esc(L(s, 'title', lang))}</h2><div class="prose">${paras(L(s, 'text', lang))}</div></section>`).join('\n');
+  const work = picks.map((p) => `<a href="${pre(lang)}/work/${p.slug}/">${img(p.thumbnail, { sizes: '(min-width: 761px) 33vw, 50vw', alt: `${p.title} – ${p.category}`, w: 750 })}<h3>${esc(p.title)}</h3><span>${esc(p.category)} · ${esc(p.location)}</span></a>`).join('\n');
+  const body = `<article class="intl">
+  <header class="intl-head"><h1>${rich(L(I, 'headline', lang))}</h1><div class="prose">${paras(L(I, 'intro', lang))}</div></header>
+  <div class="intl-sections">${sections}</div>
+  ${work ? `<section class="intl-work"><h2 class="label">${t.selected}</h2><div class="intl-grid">${work}</div></section>` : ''}
+</article>
+${contactSection(lang)}`;
+  const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.work, item: SITE + pre(lang) + '/' },
+    { '@type': 'ListItem', position: 2, name: t.intl_link, item: `${SITE}${pre(lang)}/vietnam-dp/` }] };
+  return layout({
+    lang, pathEn: '/vietnam-dp/', pathVi: '/vi/vietnam-dp/', title: L(I, 'seo_title', lang), description: L(I, 'seo_description', lang),
+    ogImage: picks[0]?.thumbnail || S.hero_stills?.[0], jsonld: [personLD, crumbs], body, bodyClass: 'page-intl',
+  });
+}
+
 function aboutPage(lang) {
   const t = T[lang];
   const album = btsAlbum();
@@ -450,13 +481,7 @@ function aboutPage(lang) {
     ${album.length > ALBUM_PREVIEW ? `<button class="album-more" aria-expanded="false" data-more="${esc(t.show_all(album.length))}" data-less="${esc(t.show_less)}">${esc(t.show_all(album.length))}</button>` : ''}
   </div>
 </section>
-<section class="contact" id="contact">
-  <h2 class="label">${t.contact}</h2>
-  <div class="contact-grid">
-    <p class="contact-title">${esc(L(A, 'contact_line', lang))}</p>
-    <dl class="contact-list">${contactRows(lang)}</dl>
-  </div>
-</section>`;
+${contactSection(lang)}`;
   return layout({
     lang, pathEn: '/about/', pathVi: '/vi/about/',
     title: lang === 'vi' ? `Giới thiệu – ${S.name}, Đạo diễn hình ảnh tại TP.HCM` : `About – ${S.name_ascii}, Cinematographer / DOP in Saigon, Vietnam`,
@@ -480,6 +505,7 @@ for (const lang of ['en', 'vi']) {
   const p = pre(lang);
   write(`${p}/index.html`, homePage(lang)); urls.push(`${p}/`);
   write(`${p}/about/index.html`, aboutPage(lang)); urls.push(`${p}/about/`);
+  write(`${p}/vietnam-dp/index.html`, intlPage(lang)); urls.push(`${p}/vietnam-dp/`);
   projects.forEach((pr, i) => { write(`${p}/work/${pr.slug}/index.html`, projectPage(pr, i, lang)); urls.push(`${p}/work/${pr.slug}/`); });
 }
 write('404.html', layout({ lang: 'en', pathEn: '/404', pathVi: '/vi/', title: 'Not found | ' + S.name_ascii, description: 'Page not found',

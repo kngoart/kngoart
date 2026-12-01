@@ -35,6 +35,12 @@ Every session (project chat or Code) reads it from the repo, so update it here i
   Fonts: the same Action downloads Inter (variable, latin / latin-ext / vietnamese woff2, the files Google Fonts serves) into `static/fonts/` once; the build self-hosts them (preload + inline @font-face) when present, otherwise falls back to Google Fonts.
   Caching (`static/_headers`): versioned CSS/JS, `/fonts/*` and `/img-sizes/*` are cached for a year (immutable); `/images/*` for a day + stale-while-revalidate (they're also opened without `?v=`). HTML keeps Cloudflare's default (always revalidated).
 
+## SEO (Dec 1, 2026)
+- **/vietnam-dp/** (+ /vi/): "DP in Vietnam for international productions", linked from every footer, in the sitemap. Text and project picks in `content/international.json` (/admin → Pages → DP in Vietnam page). Copy drafted by Claude from the About text and project notes; don't add claims (rates, services, clients) Khánh hasn't stated.
+- Videos have an optional `date` (upload date, from Vimeo/YouTube) → `uploadDate` in VideoObject. New videos need it filled in to carry it.
+- `_redirects` also covers old links search engines still list: /contact, /work/only-us, /work/i-hate-my-life.
+- Not done on purpose: moving project content ahead of the grid in the HTML (would mean reworking the drawer; little SEO gain).
+
 ## Design decisions (agreed with Khánh)
 - Dark, image-first. References: Charlie Sarroff, Lachlan Milne, Rina Yang, James Laxton.
 - Type: Inter 200–700, mixing bold / regular / light (name: **KHÁNH** bold + NGÔ light).
@@ -79,8 +85,9 @@ Sveltia can't do these, so they're iOS-styled standalone pages under `static/adm
 ## Still open
 - Reel: 20–40s cut, no burned-in text (Vimeo paid plan or .mp4) → `hero_reel` in settings.
 - Missing video links: 3+1, Xin Cam On Toi Se Kien, Ne Lähtee, Rebels, The Story Of.
-- Vietnamese About text (drafted by Claude) needs Khánh's review; project titles with diacritics?
+- Vietnamese About text and the whole /vietnam-dp/ page, EN + VI (drafted by Claude), need Khánh's review; project titles with diacritics?
+- SEO content: Vietnamese project notes (`bts_notes_vi`), descriptions for Skoda and Bế Em Qua Thềm, years.
 - Hero slideshow: lead with darker stills that crop well on phones.
 - Colour grading as a second service?
 - The GitHub repo is currently **public** (anyone can read it; no secrets are in it). Khánh can switch it to private in GitHub → Settings if he wants.
-- Launch: **done Dec 1, 2026** (domain attached, www → root redirect). All 16 old Squarespace URLs (`/work/<slug>`, from its sitemap) exist on the new site; `/home` and `/work` redirect (`_redirects`). Still to do: submit `https://kngoart.com/sitemap.xml` in Google Search Console (Khánh's Google account; the TXT verification record is kept), then cancel the Squarespace *website* plan (not the domain); later transfer the domain to Cloudflare Registrar (~€10/yr vs ~€20).
+- Launch: **done Dec 1, 2026** (domain attached, www → root redirect). All 16 old Squarespace URLs (`/work/<slug>`, from its sitemap) exist on the new site; `/home` and `/work` redirect (`_redirects`). Still to do (SEO): submit `https://kngoart.com/sitemap.xml` in Google Search Console (Khánh's Google account; the TXT verification record is kept), then cancel the Squarespace *website* plan (not the domain); later transfer the domain to Cloudflare Registrar (~€10/yr vs ~€20).

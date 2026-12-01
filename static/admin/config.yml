@@ -67,6 +67,7 @@ collections:
           - { name: url, label: "Link", widget: string, hint: "e.g. https://vimeo.com/123456789 (private links with a hash work too)" }
           - { name: title, label: "Label (optional)", widget: string, required: false, hint: "Only shown when there are several videos, e.g. Full film, Teaser, 15s." }
           - { name: cover, label: "Cover (optional)", widget: image, required: false, hint: "Empty = a still from the project (1st video: the first still, 2nd: the second…)." }
+          - { name: date, label: "Upload date (optional)", widget: string, required: false, hint: "The day the video went up on Vimeo/YouTube, as 2026-12-01. Helps Google list the video." }
       - { name: thumbnail, label: "Cover still (16:9)", hint: "Shown on the homepage grid. Pick one of the project's stills (it also appears in the stills collage).", widget: image }
       - name: stills
         label: "Stills (first one is the video poster)"
@@ -114,6 +115,32 @@ collections:
             field: { name: image, label: Photo, widget: image }
           - { name: contact_line_en, label: "Contact line (EN)", widget: string }
           - { name: contact_line_vi, label: "Contact line (VI)", widget: string }
+      - name: international
+        label: "DP in Vietnam page"
+        file: content/international.json
+        format: json
+        fields:
+          - { name: headline_en, label: "Headline (EN)", widget: string, hint: "**bold part** works here too." }
+          - { name: headline_vi, label: "Headline (VI)", widget: string }
+          - { name: intro_en, label: "Intro (EN)", widget: text }
+          - { name: intro_vi, label: "Intro (VI)", widget: text }
+          - name: sections
+            label: Sections
+            widget: list
+            summary: "{{fields.title_en}}"
+            fields:
+              - { name: title_en, label: "Heading (EN)", widget: string }
+              - { name: title_vi, label: "Heading (VI)", widget: string }
+              - { name: text_en, label: "Text (EN)", widget: text }
+              - { name: text_vi, label: "Text (VI)", widget: text }
+          - name: projects
+            label: "Projects shown (URL slugs)"
+            widget: list
+            field: { name: slug, label: Slug, widget: string }
+          - { name: seo_title_en, label: "Google title (EN)", widget: string }
+          - { name: seo_title_vi, label: "Google title (VI)", widget: string }
+          - { name: seo_description_en, label: "Google description (EN)", widget: text }
+          - { name: seo_description_vi, label: "Google description (VI)", widget: text }
       - name: settings
         label: Site settings & homepage
         file: content/settings.json
