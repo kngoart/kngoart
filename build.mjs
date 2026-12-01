@@ -423,13 +423,21 @@ function contactRows(lang) {
 // "From set" album on About: every photo in images/projects/*/BTS/, read straight from the folders at build time.
 // Photos listed under About → "From set – photos" lead (in that order); the rest follow project by project in homepage order.
 const ALBUM_PREVIEW = 24; // shown before "Show all"
+// folder → project title, for captions (any image a project uses tells which folder is whose)
+function btsAlbumTitle(u) {
+  const f = (u || '').match(/^\/?images\/projects\/([^/]+)\//)?.[1]; if (!f) return '';
+  const p = projects.find((p) => [p.thumbnail, ...(p.stills || []), ...(p.bts_images || [])].some((x) => (x || '').match(/^\/?images\/projects\/([^/]+)\//)?.[1] === f));
+  return p ? p.title : '';
+}
 function btsAlbum() {
   // Khánh picks the album's photos and their order (About → bts_images, via /admin/photos/?about=1).
   // Each photo is captioned with the project whose folder it lives in.
   const folderOf = (u) => (u || '').match(/^\/?images\/projects\/([^/]+)\//)?.[1];
   const titleOf = {}; // folder name → project title (via any image the project uses)
   projects.forEach((p) => [p.thumbnail, ...(p.stills || []), ...(p.bts_images || [])].forEach((u) => { const f = folderOf(u); if (f && !titleOf[f]) titleOf[f] = p.title; }));
-  return (A.bts_images || []).filter((u) => u && fs.existsSync(path.join(ROOT, u.replace(/^\//, ''))))
+  // never repeats a photo the About page already shows (background portrait, the two beside the text)
+  const shown = new Set([A.portrait, ...(A.side_images || [])]);
+  return (A.bts_images || []).filter((u) => u && !shown.has(u) && fs.existsSync(path.join(ROOT, u.replace(/^\//, ''))))
     .map((u) => ({ u, title: titleOf[folderOf(u)] || '' }));
 }
 
@@ -440,7 +448,9 @@ function aboutPage(lang) {
   const bts = album.map(({ u, title }, i) => { const d = dims(u); const r = d ? (d.w / d.h).toFixed(4) : '1.5';
     return `<button class="still${i >= ALBUM_PREVIEW ? ' is-extra' : ''}" style="--r: ${r}"${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: `(min-width: 1024px) ${Math.round(Math.min(60, r * 18))}vw, (min-width: 761px) ${Math.round(Math.min(80, r * 26))}vw, ${Math.round(Math.min(100, r * 40))}vw`, alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`; }).join('\n');
   // the two photos beside the text open in the lightbox too, as their own set (arrows, swipe, thumbnail strip)
-  const side = (A.side_images || []).map((u) => `<button class="still about-still"${fullAttrs(u)}>${img(u, { sizes: '(min-width: 900px) 38vw, 100vw', alt: 'Khánh Ngô on set', eager: true, w: 1500 })}</button>`).join('\n');
+  // captioned with their project (the folder they live in), like the album photos
+  const sideCap = (u) => btsAlbumTitle(u);
+  const side = (A.side_images || []).map((u) => `<button class="still about-still"${fullAttrs(u)}${sideCap(u) ? ` data-cap="${esc(sideCap(u))}"` : ''}>${img(u, { sizes: '(min-width: 900px) 38vw, 100vw', alt: 'Khánh Ngô on set', eager: true, w: 1500 })}</button>`).join('\n');
   // clients: an endlessly scrolling line (a name links to its project only while that project is visible).
   // Two identical copies make the loop seamless. A short list is repeated inside each copy (about 30 names) so it
   // stays tightly packed even on very wide screens; every repeat is hidden from screen readers and the Tab key.

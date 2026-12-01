@@ -230,7 +230,7 @@
       if (on) lbStrip.scrollTo({ left: on.offsetLeft - (lbStrip.clientWidth - on.offsetWidth) / 2, behavior: lb.classList.contains('is-on') && !reduce ? 'smooth' : 'auto' });
     }
     // album photos show their project and position; project pages stay caption-free
-    if (lbCap) { const c = it.dataset.cap; const inAlbum = it.closest('[data-album]'); lbCap.textContent = inAlbum ? `${c ? c + '  ·  ' : ''}${lbCur + 1} / ${lbItems.length}` : ''; }
+    if (lbCap) { const c = it.dataset.cap; const inAlbum = it.closest('[data-album], .about-side'); lbCap.textContent = inAlbum ? `${c ? c + '  ·  ' : ''}${lbCur + 1} / ${lbItems.length}` : ''; }
     const slide = dir && !reduce && lb.classList.contains('is-on') && lbImg.currentSrc;
     if (!slide) { finishSlide(); lbImg.classList.add('is-loading'); }
     const stage = new Image(); setSrc(stage, it);
