@@ -631,3 +631,8 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .clients { padding-top: clamp(20px, 2.4vw, 36px); }
 /* no hairline under the header (Dec 1, Khánh): the frosted glass alone marks it */
 .site-header, .site-header.is-solid, .site-header.has-hero, .site-header.has-hero.is-solid { box-shadow: none; border-bottom: 0; }
+
+/* lightbox gestures are handled in site.js (side swipes change photo, a swipe down closes, Dec 1); only the
+   thumbnail strip scrolls natively */
+.lightbox { touch-action: none; overscroll-behavior: contain; }
+.lightbox .lb-strip { touch-action: pan-x; }

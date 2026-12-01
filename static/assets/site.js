@@ -406,24 +406,65 @@
     if (nav) { lbShow(lbCur + (nav.classList.contains('lb-next') ? 1 : -1), nav.classList.contains('lb-next') ? 1 : -1); return; }
     if (e.target !== lbImg) lbClose(); else lbShow(lbCur + 1, 1);
   });
-  // swipe left / right on phones: the photo follows the finger, then the next one slides in
-  let tx = 0, ty = 0, tdx = 0, tracking = false, horiz = null;
+  // swipe left / right on phones: the photo follows the finger, then the next one slides in.
+  // Swipe down (Dec 1, Khánh: like iOS Photos): the photo follows the finger and shrinks a little while the dark
+  // background and the controls fade; let go far / fast enough and it carries on down and the lightbox closes,
+  // otherwise it springs back.
+  let tx = 0, ty = 0, tdx = 0, tdy = 0, tt = 0, tracking = false, horiz = null;
+  const lbChrome = () => lb.querySelectorAll('.lb-nav, .lb-strip, .lb-cap, .lb-close');
+  const pullStyle = (dx, dy) => {
+    const vh = window.innerHeight, d = dy > 0 ? dy : dy * 0.35;               // pulling up only gives a little
+    const p = Math.min(1, Math.abs(d) / (vh * 0.45));
+    lbImg.style.transition = 'none';
+    lbImg.style.transform = `translate(${dx * 0.7}px, ${d}px) scale(${1 - 0.22 * p})`;
+    lb.style.transition = 'none';
+    lb.style.backgroundColor = `rgba(0,0,0,${(0.94 * (1 - p)).toFixed(3)})`;
+    lbChrome().forEach((el) => { el.style.transition = 'none'; el.style.opacity = String(1 - Math.min(1, p * 2.5)); });
+  };
+  const pullReset = (animate) => {
+    const t = animate ? 'transform .38s cubic-bezier(.22,.61,.36,1)' : 'none';
+    lbImg.style.transition = t; lbImg.style.transform = '';
+    lb.style.transition = animate ? 'background-color .38s ease, opacity .26s ease' : '';
+    lb.style.backgroundColor = '';
+    lbChrome().forEach((el) => { el.style.transition = animate ? 'opacity .3s ease' : ''; el.style.opacity = ''; });
+    if (animate) setTimeout(() => { if (!tracking) { lbImg.style.transition = ''; lb.style.transition = ''; lbChrome().forEach((el) => { el.style.transition = ''; }); } }, 420);
+  };
   lb?.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1 || lbItems.length < 2 || e.target.closest('.lb-strip')) { tracking = false; return; }   // the strip scrolls by itself
-    tracking = true; horiz = null; tdx = 0; tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+    if (e.touches.length !== 1 || e.target.closest('.lb-strip') || lbImg.classList.contains('is-sliding')) { tracking = false; return; }   // the strip scrolls by itself
+    tracking = true; horiz = null; tdx = 0; tdy = 0; tt = e.timeStamp; tx = e.touches[0].clientX; ty = e.touches[0].clientY;
   }, { passive: true });
   lb?.addEventListener('touchmove', (e) => {
     if (!tracking) return;
     const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
     if (horiz === null && Math.hypot(dx, dy) > 8) horiz = Math.abs(dx) > Math.abs(dy);
-    if (!horiz) return;
-    e.preventDefault(); tdx = dx;
-    if (!reduce) { lbImg.style.transition = 'none'; lbImg.style.transform = `translateX(${dx}px)`; }
+    if (horiz === null) return;
+    e.preventDefault();
+    if (horiz) {
+      if (lbItems.length < 2) return;
+      tdx = dx;
+      if (!reduce) { lbImg.style.transition = 'none'; lbImg.style.transform = `translateX(${dx}px)`; }
+    } else { tdx = dx; tdy = dy; pullStyle(dx, dy); }
   }, { passive: false });
-  lb?.addEventListener('touchend', () => {
+  lb?.addEventListener('touchend', (e) => {
     if (!tracking) return; tracking = false;
-    if (!horiz) return;
+    if (horiz === null) return;
     lbSwiped = true; setTimeout(() => { lbSwiped = false; }, 400);
+    if (!horiz) {
+      const v = tdy / Math.max(1, e.timeStamp - tt);                         // px per ms
+      if (tdy > 110 || (tdy > 30 && v > 0.45)) {
+        // carry on down and fade out, then close
+        const vh = window.innerHeight;
+        lbImg.style.transition = 'transform .26s cubic-bezier(.3,.6,.4,1), opacity .26s ease';
+        lbImg.style.transform = `translate(${tdx * 0.7}px, ${tdy + vh * 0.35}px) scale(.72)`;
+        lbImg.style.opacity = '0';
+        lb.style.transition = 'background-color .26s ease, opacity .26s ease';
+        lb.style.backgroundColor = 'rgba(0,0,0,0)';
+        lbClose();
+        setTimeout(() => { lbImg.style.opacity = ''; pullReset(false); }, 300);
+      } else pullReset(true);                                                // not far enough: spring back
+      return;
+    }
+    if (lbItems.length < 2) return;
     lbImg.style.transition = '';
     if (Math.abs(tdx) > 50) { const d = tdx < 0 ? 1 : -1; lbShow(lbCur + d, d, tdx); }   // carries on from where the finger left it
     else lbImg.style.transform = '';                        // not far enough: spring back
