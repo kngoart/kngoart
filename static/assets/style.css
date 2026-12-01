@@ -620,3 +620,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
   .about-side { grid-template-rows: none; }
   .about-side .about-still { height: auto; aspect-ratio: 3 / 2; }
 }
+/* "From set" intro (Dec 1, Khánh): one line on wide screens (it was capped at 520px and wrapped for no reason);
+   it only wraps when the screen is genuinely too narrow */
+.about-bts-head p { max-width: none; flex: 0 1 auto; text-align: right; }
+@media (max-width: 760px) { .about-bts-head p { text-align: left; } }
