@@ -734,8 +734,11 @@
     const fix = () => { const a = rowEnd(activeCard); if (drawer && drawer.previousElementSibling !== a) a.after(drawer); placeNotch(); };
     fix();
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    jump(cardScrollTarget(activeCard));
-    window.addEventListener('load', () => { if (!drawer) return; fix(); jump(cardScrollTarget(activeCard)); });
+    // arriving from outside (a shared link, a search result): start at the project itself (the drawer, just
+    // under the header), not at its thumbnail. Opening a project from within the site still glides the thumbnail up.
+    const drawerTarget = () => Math.max(0, drawer.getBoundingClientRect().top + window.scrollY - HEADER);
+    jump(drawerTarget());
+    window.addEventListener('load', () => { if (!drawer) return; fix(); jump(drawerTarget()); });
   }
 
   // prefetch on hover / touch so the drawer opens instantly
