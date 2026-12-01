@@ -1,0 +1,33 @@
+{
+  "title": "SKODA FEATURE KV",
+  "slug": "skoda-feature-kv",
+  "order": 17,
+  "featured": false,
+  "in_category": true,
+  "role": "Cinematographer",
+  "category": "Commercial",
+  "location": "Vietnam",
+  "year": "",
+  "video": "https://vimeo.com/1251583982?fl=tl&fe=ec&share=copy",
+  "video_title": "",
+  "more_videos": [
+    {
+      "url": "https://vimeo.com/1251583983?fl=tl&fe=ec&share=copy",
+      "title": "",
+      "cover": ""
+    },
+    {
+      "url": "https://vimeo.com/1251583980?fl=tl&fe=ec&share=copy",
+      "title": "",
+      "cover": ""
+    }
+  ],
+  "thumbnail": "/images/projects/SKODA MasterKV/STILLS/SKODA_FKV_STILLS_1.8.3.jpg",
+  "stills": [],
+  "summary": "",
+  "summary_vi": "",
+  "bts_notes": "",
+  "bts_notes_vi": "",
+  "bts_images": [],
+  "credits": ""
+}
