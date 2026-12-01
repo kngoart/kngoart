@@ -20,41 +20,20 @@
   ],
   "contact_line_en": "Here's to mesmerising images!",
   "contact_line_vi": "Cùng tạo nên những khung hình đáng nhớ!",
-  "working": [
+  "gear_en": "Proud owner of the ARRI AMIRA, the OG BMPCC, the Canon 310XL, & the Canon IXUS 60.",
+  "gear_vi": "Thiết bị riêng: ARRI AMIRA, BMPCC đời đầu, Canon 310XL và Canon IXUS 60.",
+  "clients": [
     {
-      "title_en": "Experience",
-      "title_vi": "Kinh nghiệm",
-      "text_en": "Trained in Helsinki and worked in the Finnish film industry on short films, a TV series and a feature film. Shooting across Vietnam since late 2024. I work in English and Vietnamese.",
-      "text_vi": "Được đào tạo tại Helsinki và làm việc trong ngành điện ảnh Phần Lan với phim ngắn, phim truyền hình và phim điện ảnh. Quay các dự án khắp Việt Nam từ cuối năm 2024. Làm việc bằng tiếng Anh và tiếng Việt."
-    },
-    {
-      "title_en": "What I shoot",
-      "title_vi": "Thể loại",
-      "text_en": "Commercials and TVCs, music videos, narrative films and documentary.",
-      "text_vi": "Quay phim quảng cáo TVC, MV ca nhạc, phim truyện và phim tài liệu."
-    },
-    {
-      "title_en": "Camera",
-      "title_vi": "Máy quay",
-      "text_en": "Proud owner of the **ARRI AMIRA**, the OG BMPCC, the Canon 310XL & the Canon IXUS 60. I’ve also shot on the ALEXA Mini LF and the Sony FX3, among others.",
-      "text_vi": "Thiết bị riêng: **ARRI AMIRA**, BMPCC đời đầu, Canon 310XL và Canon IXUS 60. Tôi cũng từng quay bằng ALEXA Mini LF, Sony FX3 và một số máy khác."
-    }
-  ],
-  "credits": [
-    {
-      "label_en": "Samsung",
-      "label_vi": "Samsung",
+      "name": "Samsung",
       "slug": "voice-of-galaxy"
     },
     {
-      "label_en": "Skoda",
-      "label_vi": "Skoda",
+      "name": "Skoda",
       "slug": "skoda-feature-kv"
     },
     {
-      "label_en": "Parvet (feature film, co-cinematographer)",
-      "label_vi": "Parvet (phim điện ảnh, đồng đạo diễn hình ảnh)",
-      "slug": "parvet"
+      "name": "Kooperchitect",
+      "slug": "kooper-in-saigon"
     }
   ],
   "contact_note_en": "For bookings, send your shoot dates, locations, format and any references.",

@@ -179,14 +179,14 @@ const T = {
     work: 'Work', about: 'About', featured: 'Featured', commercial: 'Commercial', 'music-video': 'Musical',
     film: 'Films', stills: 'Stills', bts: 'Behind the scenes',
     credits: 'Credits', prev_photo: 'Previous photo', next_photo: 'Next photo', next: 'Next project', back: 'All work', play: 'Play film', video_n: 'Video', videos: 'Videos', contact: 'Contact',
-    selected: 'Selected work', from_set: 'From set', show_all: (n) => `Show all ${n} photos`, show_less: 'Show fewer', working: 'Working with me', clients: 'Selected clients and credits', email: 'Email',
+    selected: 'Selected work', from_set: 'From set', show_all: (n) => `Show all ${n} photos`, show_less: 'Show fewer', clients: 'Clients I’ve worked with', email: 'Email',
     nofilm: 'Film available on request.', skip: 'Skip to content', lang_label: 'Tiếng Việt', notfound: 'Page not found.', copy: 'Copy link', copied: 'Link copied', close: 'Close', open_page: 'Open page',
   },
   vi: {
     work: 'Dự án', about: 'Giới thiệu', featured: 'Nổi bật', commercial: 'Quảng cáo', 'music-video': 'MV ca nhạc',
     film: 'Phim', stills: 'Khung hình', bts: 'Hậu trường',
     credits: 'Ê-kíp', prev_photo: 'Ảnh trước', next_photo: 'Ảnh sau', next: 'Dự án tiếp theo', back: 'Tất cả dự án', play: 'Xem phim', video_n: 'Video', videos: 'Các video', contact: 'Liên hệ',
-    selected: 'Dự án tiêu biểu', from_set: 'Trên phim trường', show_all: (n) => `Xem tất cả ${n} ảnh`, show_less: 'Thu gọn', working: 'Hợp tác cùng tôi', clients: 'Khách hàng và dự án tiêu biểu', email: 'Email',
+    selected: 'Dự án tiêu biểu', from_set: 'Trên phim trường', show_all: (n) => `Xem tất cả ${n} ảnh`, show_less: 'Thu gọn', clients: 'Khách hàng đã hợp tác', email: 'Email',
     nofilm: 'Phim có thể gửi khi được yêu cầu.', skip: 'Đến nội dung', lang_label: 'English', notfound: 'Không tìm thấy trang.', copy: 'Sao chép link', copied: 'Đã sao chép', close: 'Đóng', open_page: 'Mở trang riêng',
   },
 };
@@ -429,22 +429,22 @@ function aboutPage(lang) {
   const bts = album.map(({ u, title }, i) => { const d = dims(u); const r = d ? (d.w / d.h).toFixed(4) : '1.5';
     return `<button class="still${i >= ALBUM_PREVIEW ? ' is-extra' : ''}" style="--r: ${r}"${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: `(min-width: 1024px) ${Math.round(Math.min(60, r * 18))}vw, (min-width: 761px) ${Math.round(Math.min(80, r * 26))}vw, ${Math.round(Math.min(100, r * 40))}vw`, alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`; }).join('\n');
   const side = (A.side_images || []).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 38vw, 100vw', alt: 'Khánh Ngô on set', eager: true, w: 1500 })}</figure>`).join('\n');
-  // "Working with me" columns and the clients line (a credit links to its project only while that project is visible)
-  const working = (A.working || []).map((s) => `<div><h3>${esc(L(s, 'title', lang))}</h3><div class="prose">${paras(L(s, 'text', lang))}</div></div>`).join('\n');
-  const credits = (A.credits || []).map((c) => { const label = esc(L(c, 'label', lang)); return projects.some((p) => p.slug === c.slug) ? `<a href="${pre(lang)}/work/${c.slug}/">${label}</a>` : `<span>${label}</span>`; }).join(' <i aria-hidden="true">·</i> ');
+  // clients line (a name links to its project only while that project is visible)
+  const clients = (A.clients || []).map((c) => (projects.some((p) => p.slug === c.slug) ? `<a href="${pre(lang)}/work/${c.slug}/">${esc(c.name)}</a>` : `<span>${esc(c.name)}</span>`)).join(' <i aria-hidden="true">·</i> ');
   const body = `<section class="about">
   <div class="about-bg" aria-hidden="true">${img(A.portrait, { sizes: '100vw', alt: '', eager: true, w: 2500 })}</div>
   <div class="about-inner">
     <div class="about-text">
       <h1>${rich(L(A, 'headline', lang))}</h1>
       <div class="prose">${paras(L(A, 'body', lang))}</div>
+      <p class="gear"><em>${esc(L(A, 'gear', lang))}</em></p>
     </div>
     <div class="about-side">${side}</div>
   </div>
 </section>
-${working || credits ? `<section class="working">
-  ${working ? `<h2 class="label">${t.working}</h2><div class="working-cols">${working}</div>` : ''}
-  ${credits ? `<div class="clients"><h2 class="label">${t.clients}</h2><p>${credits}</p></div>` : ''}
+${clients ? `<section class="clients">
+  <h2 class="label">${t.clients}</h2>
+  <p>${clients}</p>
 </section>` : ''}
 ${album.length ? `<section class="about-bts">
   <div class="about-bts-head"><h2 class="label">${t.from_set}</h2><p>${esc(L(A, 'bts_intro', lang))}</p></div>

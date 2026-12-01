@@ -104,22 +104,14 @@ collections:
           - { name: headline_vi, label: "Headline (VI)", widget: string }
           - { name: body_en, label: "About text (EN)", widget: text, hint: "Wrap words in **double asterisks** to make them bold." }
           - { name: body_vi, label: "About text (VI)", widget: text }
-          - name: working
-            label: "Working with me (columns)"
+          - { name: gear_en, label: "Own kit (EN)", widget: string }
+          - { name: gear_vi, label: "Own kit (VI)", widget: string }
+          - name: clients
+            label: "Clients I’ve worked with"
             widget: list
-            summary: "{{fields.title_en}}"
+            summary: "{{fields.name}}"
             fields:
-              - { name: title_en, label: "Heading (EN)", widget: string }
-              - { name: title_vi, label: "Heading (VI)", widget: string }
-              - { name: text_en, label: "Text (EN)", widget: text }
-              - { name: text_vi, label: "Text (VI)", widget: text }
-          - name: credits
-            label: "Selected clients and credits"
-            widget: list
-            summary: "{{fields.label_en}}"
-            fields:
-              - { name: label_en, label: "Name (EN)", widget: string }
-              - { name: label_vi, label: "Name (VI)", widget: string }
+              - { name: name, label: "Client name", widget: string }
               - { name: slug, label: "Project URL slug (optional, makes it a link)", widget: string, required: false }
           - { name: bts_intro_en, label: "From set – intro (EN)", widget: string }
           - { name: bts_intro_vi, label: "From set – intro (VI)", widget: string }
