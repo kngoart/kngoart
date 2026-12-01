@@ -94,20 +94,43 @@
 
   // ---------- delegated clicks: play video, copy link, open stills ----------
   document.addEventListener('click', async (e) => {
-    // several videos: switch which one the player shows (a playing one stops and goes back to its cover)
+    // several videos: switch which one the player shows, sliding like a carousel: a later video comes in from the
+    // right and pushes the current one out to the left; an earlier one the other way. A playing video stops and
+    // goes back to its cover first.
     const ri = e.target.closest('.reel-item');
     if (ri) {
-      const reel = ri.closest('.reel'), i = +ri.dataset.i;
-      const players = [...reel.querySelectorAll('.reel-stage > .player')];
-      if (!players[i].hidden) return;
-      players.forEach((pl, k) => {
-        if (k !== i && pl._orig) { pl.innerHTML = pl._orig; pl.className = 'player'; pl._orig = null; }
-        pl.hidden = k !== i;
-      });
-      players[i].classList.remove('reel-in'); players[i].offsetWidth; if (!reduce) players[i].classList.add('reel-in');
+      const reel = ri.closest('.reel'), i = +ri.dataset.i, stage = reel.querySelector('.reel-stage');
+      const players = [...stage.querySelectorAll(':scope > .player')];
+      stage._done?.();                                           // a slide still running: jump it to its end
+      const cur = players.findIndex((pl) => !pl.hidden);
+      if (cur === i) return;
+      const from = players[cur], to = players[i], dir = i > cur ? 1 : -1;
+      players.forEach((pl, k) => { if (k !== i && pl._orig) { pl.innerHTML = pl._orig; pl.className = 'player'; pl._orig = null; } });
       reel.querySelectorAll('.reel-item').forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', k === i); });
       const c = reel.querySelector('.reel-count b'); if (c) c.textContent = i + 1;
       ri.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+      if (reduce || !from) { players.forEach((pl, k) => { pl.hidden = k !== i; }); return; }
+      // the outgoing one is lifted out of the flow (same place and size) so both can be on screen while they move
+      const sr = stage.getBoundingClientRect(), fr = from.getBoundingClientRect();
+      const h0 = sr.height;
+      const keepStyle = from.getAttribute('style') || '';          // its own aspect-ratio / --ar stay
+      Object.assign(from.style, { position: 'absolute', top: '0px', left: `${fr.left - sr.left}px`, width: `${fr.width}px`, height: `${fr.height}px`, margin: '0' });
+      to.hidden = false;
+      const h1 = to.getBoundingClientRect().height;               // the films can have different shapes: the stage eases between heights
+      const dist = sr.width, ease = 'cubic-bezier(.65, 0, .35, 1)', dur = 600;
+      stage.classList.add('is-sliding');
+      const anims = [
+        to.animate([{ transform: `translateX(${dir * dist}px)` }, { transform: 'none' }], { duration: dur, easing: ease }),
+        from.animate([{ transform: 'none' }, { transform: `translateX(${-dir * dist}px)` }], { duration: dur, easing: ease, fill: 'forwards' }),
+        ...(Math.abs(h1 - h0) > 1 ? [stage.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: dur, easing: ease })] : []),
+      ];
+      const done = () => {
+        if (stage._done !== done) return; stage._done = null;
+        anims.forEach((a) => a.cancel());
+        from.hidden = true; from.setAttribute('style', keepStyle); stage.classList.remove('is-sliding');
+      };
+      stage._done = done;
+      anims[0].finished.then(done, () => {});
       return;
     }
     const play = e.target.closest('.play');
