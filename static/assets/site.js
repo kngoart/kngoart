@@ -503,7 +503,10 @@
 
   const fetchProject = (url) => {
     if (!cache.has(url)) {
-      cache.set(url, fetch(url).then((r) => r.text()).then((html) => {
+      // the small drawer.txt next to each project page (see build.mjs); the full page if that's missing
+      const part = url.replace(/\/?$/, '/') + 'drawer.txt';
+      const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
+      cache.set(url, get(part).catch(() => get(url)).then((html) => {
         const doc = new DOMParser().parseFromString(html, 'text/html');
         return { node: doc.querySelector('.project'), title: doc.title, langHref: doc.querySelector('.site-header .lang')?.getAttribute('href') };
       }).catch((err) => { cache.delete(url); throw err; }));
@@ -791,6 +794,18 @@
   const prefetch = (e) => { const c = e.target.closest?.('.card'); if (c) fetchProject(c.getAttribute('href')).catch(() => {}); };
   grid.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') prefetch(e); });   // touch is covered by touchstart
   grid.addEventListener('touchstart', prefetch, { passive: true });
+  // phones have no hover and touchstart comes only ~100ms before the tap opens the drawer, so after the page has
+  // loaded, fetch the (small) drawer of every card that comes near the screen
+  if (matchMedia('(hover: none), (pointer: coarse)').matches && 'IntersectionObserver' in window) {
+    const near = () => {
+      const io = new IntersectionObserver((es) => es.forEach((en) => {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target); fetchProject(en.target.getAttribute('href')).catch(() => {});
+      }), { rootMargin: '100% 0px' });
+      grid.querySelectorAll('.card').forEach((c) => io.observe(c));
+    };
+    if (document.readyState === 'complete') near(); else window.addEventListener('load', near, { once: true });
+  }
 
   window.addEventListener('popstate', () => run(async () => {
     const card = [...grid.querySelectorAll('.card')].find((c) => c.getAttribute('href') === location.pathname);

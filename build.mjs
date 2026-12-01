@@ -355,6 +355,9 @@ function homePage(lang) {
   });
 }
 
+// Opening a project from the grid only needs its <article>: each project also gets a small drawer.txt
+// (title + language link + article, a few KB) so phones don't download and parse the whole 200 KB page.
+let lastPart = '';
 function projectPage(p, idx, lang) {
   const t = T[lang];
   const next = projects[(idx + 1) % projects.length];
@@ -420,6 +423,7 @@ function projectPage(p, idx, lang) {
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: T[lang].work, item: SITE + pre(lang) + '/' },
     { '@type': 'ListItem', position: 2, name: p.title, item: `${SITE}${pre(lang)}/work/${p.slug}/` }] };
+  lastPart = body;
   return layout({
     lang, pathEn: `/work/${p.slug}/`, pathVi: `/vi/work/${p.slug}/`,
     title: `${p.title} – ${p.category} | ${S.name_ascii}, ${lang === 'vi' ? 'Đạo diễn hình ảnh' : 'Cinematographer'}`,
@@ -529,7 +533,12 @@ for (const lang of ['en', 'vi']) {
   const p = pre(lang);
   write(`${p}/index.html`, homePage(lang)); urls.push(`${p}/`);
   write(`${p}/about/index.html`, aboutPage(lang)); urls.push(`${p}/about/`);
-  projects.forEach((pr, i) => { write(`${p}/work/${pr.slug}/index.html`, projectPage(pr, i, lang)); urls.push(`${p}/work/${pr.slug}/`); });
+  projects.forEach((pr, i) => {
+    const html = projectPage(pr, i, lang);
+    write(`${p}/work/${pr.slug}/index.html`, html); urls.push(`${p}/work/${pr.slug}/`);
+    const title = html.match(/<title>[^<]*<\/title>/)[0], langA = html.match(/<a class="lang"[^>]*>/)?.[0] || '';
+    write(`${p}/work/${pr.slug}/drawer.txt`, `${title}\n<header class="site-header">${langA}</a></header>\n${lastPart}\n`);
+  });
 }
 write('404.html', layout({ lang: 'en', pathEn: '/404', pathVi: '/vi/', title: 'Not found | ' + S.name_ascii, description: 'Page not found',
   body: `<section class="notfound"><h1>404</h1><p>${T.en.notfound} <a href="/">${T.en.work} →</a></p></section>` }));

@@ -26,3 +26,8 @@ https://:version-:project.:account.workers.dev/*
 # /admin polls this to see which save is live: never cache it
 /version.json
   Cache-Control: no-store
+# small project fragments the grid loads into the drawer: not pages of their own
+/work/*/drawer.txt
+  X-Robots-Tag: noindex
+/vi/work/*/drawer.txt
+  X-Robots-Tag: noindex
