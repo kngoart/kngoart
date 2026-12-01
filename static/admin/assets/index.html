@@ -256,16 +256,17 @@
   }
 
   // One commit for a whole change. build(head) returns { entries, message }; retried if someone (or the image-sizes Action) saved meanwhile.
-  async function commit(build) {
+  async function commit(build, check) {
     for (let attempt = 0; ; attempt++) {
       const head = (await gh(`git/ref/heads/${encodeURIComponent(BRANCH)}`)).object.sha;
       const baseTree = (await gh(`git/commits/${head}`)).tree.sha;
       const { entries, message } = await build(head, baseTree);
       if (!entries.length) return;
       const tree = await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: baseTree, tree: entries }) });
+      if (check && !(await check(tree.sha))) throw Object.assign(new Error('tree check failed'), { fallback: true });
       const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [head] }) });
       try { await gh(`git/refs/heads/${encodeURIComponent(BRANCH)}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); }
-      catch (e) { if (e.status === 422 && attempt < 4) continue; throw e; }
+      catch (e) { if (e.status === 422 && attempt < 8) { await sleep(400 + Math.random() * 800); continue; } throw e; }   // someone saved meanwhile: redo on top
       await loadTree(tree.sha);
       return;
     }
@@ -478,9 +479,89 @@
     });
   };
 
+  // ---------- fast folder move / rename ----------
+  // A folder is moved as ONE tree entry (git keeps folders as trees), instead of re-listing the whole repository and
+  // writing two entries per photo. Its WebP copies in img-sizes/ move along (and the manifest is re-keyed), so the
+  // image-sizes Action has nothing to rebuild and the site keeps its small copies. Each attempt is a handful of small
+  // requests, so it also wins the race when /admin is saving other things (e.g. a photo upload) at the same time.
+  const SIZES = 'img-sizes';
+  const sizesPath = (p) => SIZES + p.slice(ROOT.length);         // images/x/y → img-sizes/x/y
+  async function subtreeSha(treeSha, path) {                      // sha of the folder at `path` inside a tree, or null
+    let sha = treeSha;
+    for (const part of path.split('/')) {
+      const t = await gh(`git/trees/${sha}`);
+      const e = t.tree.find((x) => x.path === part && x.type === 'tree');
+      if (!e) return null;
+      sha = e.sha;
+    }
+    return sha;
+  }
+  async function listContent(head) {                              // content/*.json|md|yml paths at head (2 levels)
+    const out = [];
+    const walk = async (dir, depth) => {
+      let items; try { items = await gh(`contents/${enc(dir)}?ref=${head}`); } catch (e) { if (e.status === 404) return; throw e; }
+      for (const it of items) {
+        if (it.type === 'dir' && depth < 2) await walk(it.path, depth + 1);
+        else if (it.type === 'file' && /\.(json|md|ya?ml)$/.test(it.path)) out.push(it.path);
+      }
+    };
+    await walk('content', 0);
+    return out;
+  }
+  async function moveFoldersFast(pairs, message) {               // pairs: [[oldDir, newDir], …]
+    let changedPages = 0;
+    const before = [...files];                                    // to keep showing the photos until the site has rebuilt
+    await commit(async (head, baseTree) => {
+      const entries = [];
+      for (const [o, n] of pairs) {
+        const sha = await subtreeSha(baseTree, o);
+        if (!sha) throw Object.assign(new Error('folder not found'), { fallback: true });
+        entries.push({ path: n, mode: '040000', type: 'tree', sha }, { path: o, mode: '040000', type: 'tree', sha: null });
+        const ssha = await subtreeSha(baseTree, sizesPath(o));
+        if (ssha) entries.push({ path: sizesPath(n), mode: '040000', type: 'tree', sha: ssha }, { path: sizesPath(o), mode: '040000', type: 'tree', sha: null });
+      }
+      // re-key the size-copies manifest (it is keyed by the path inside images/)
+      try {
+        const manText = await readFile(`${SIZES}/manifest.json`, head);
+        const man = JSON.parse(manText), out = {};
+        let moved = 0;
+        for (const [k, v] of Object.entries(man)) {
+          let nk = k;
+          for (const [o, n] of pairs) { const ok = o.slice(ROOT.length + 1) + '/'; if (k.startsWith(ok)) { nk = n.slice(ROOT.length + 1) + '/' + k.slice(ok.length); moved++; break; } }
+          out[nk] = v;
+        }
+        if (moved) entries.push({ path: `${SIZES}/manifest.json`, mode: '100644', type: 'blob', content: JSON.stringify(out, null, 0).replace(/,"/g, ',\n"') + '\n' });
+      } catch (e) { if (e.status !== 404) throw e; }
+      // update image paths in content files (every path under the old folder → new folder)
+      const reEsc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const res = pairs.map(([o, n]) => [new RegExp(reEsc(pub(o)) + '/', 'g'), pub(n) + '/']);
+      changedPages = 0;
+      await Promise.all((await listContent(head)).map(async (p) => {
+        const text = await readFile(p, head);
+        let out = text;
+        for (const [re, n] of res) out = out.replace(re, n);
+        if (out !== text) { entries.push({ path: p, mode: '100644', type: 'blob', content: out }); changedPages++; }
+      }));
+      return { entries, message: message + (changedPages ? `\n\nUpdated image paths in ${changedPages} content file${changedPages === 1 ? '' : 's'}.` : '') };
+    }, async (treeSha) => {
+      // make sure GitHub really dropped the old folder (and didn't keep both) before the commit is made
+      for (const [o, n] of pairs) if (await subtreeSha(treeSha, o) || !(await subtreeSha(treeSha, n))) return false;
+      return true;
+    });
+    for (const [o, n] of pairs) for (const f of before.filter((x) => x.startsWith(o + '/'))) preview.set(n + f.slice(o.length), preview.get(f) || url(f));
+    return changedPages;
+  }
+
   // Move files/folders into dest (or rename via explicit map). Rewrites every reference in content/*.json.
   // Returns how many content files changed.
   async function moveItems(items, dest, renames, message) {
+    // folders only, into places that don't exist yet → the fast way (one tree entry per folder)
+    const known = folders();
+    const pairs = items.map((it) => [it, renames?.[it] || `${dest}/${base(it)}`]);
+    if (items.every((it) => !files.has(it)) && pairs.every(([o, n]) => o !== n && !known.includes(n) && !n.startsWith(o + '/'))) {
+      try { return await moveFoldersFast(pairs, message); }
+      catch (e) { if (!e.fallback && e.status !== 422) throw e; }   // anything unusual (or GitHub refusing the folder move): do it file by file below
+    }
     let changedPages = 0;
     await commit(async (head) => {
       const full = await gh(`git/trees/${head}?recursive=1`);
