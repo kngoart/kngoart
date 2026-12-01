@@ -1,5 +1,5 @@
 {
-  "title": "Se The Nao",
+  "title": "Sẽ Thế Nào",
   "slug": "se-the-nao",
   "order": 12,
   "featured": false,
@@ -11,6 +11,8 @@
   "videos": [
     {
       "url": "https://www.youtube.com/watch?v=Ux1fFaNtAbc",
+      "title": "",
+      "cover": "",
       "date": "2024-11-14T06:00:06-08:00"
     }
   ],
@@ -43,5 +45,5 @@
     "/images/projects/Se The Nao/BTS/SeTheNao_BTS_07.jpg",
     "/images/projects/Se The Nao/BTS/SeTheNao_BTS_08.jpg"
   ],
-  "credits": "artist: Tuyen\ncast: Loube, Luu Cao Phat\ndirector: Hoang Khoi Nguyen\nproducer: Minh Anh Do\nline producer: Sori\ncamera assistant: Le Quoc Anh\nlighting: Thanh Balon\nequipment: TienBC, Nghia Phung, Jacob Nguyen\neditor: Ho Sy Minh\ncolorist: Nguyen Trong Thuy Khanh"
+  "credits": "artist: Tuyên\ncast: Loube, Lưu Cao Phát\ndirector: Hoàng Khôi Nguyễn\nproducer: Minh Anh Đỗ\nline producer: Sơri\ncamera assistant: Lê Quốc Anh\nlighting: Thành Balon\nequipment: TiếnBC, Nghĩa Phùng, Jacob Nguyễn\neditor: Hồ Sỹ Minh\ncolorist: Nguyễn Trọng Thùy Khanh"
 }
