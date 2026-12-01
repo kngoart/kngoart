@@ -1,5 +1,5 @@
 {
-  "title": "XIN CAM ON, TOI SE KIEN!",
+  "title": "XIN CẢM ƠN, TÔI SẼ KIỆN!",
   "slug": "xin-cam-on-toi-se-kien",
   "order": 9,
   "featured": true,
@@ -7,6 +7,7 @@
   "role": "Cinematographer",
   "category": "Short Fiction",
   "location": "Vietnam",
+  "year": "",
   "videos": [],
   "thumbnail": "/images/projects/Xin Cam On Toi Se Kien/Stills/XinCamOnToiSeKien_Stills_03.jpg",
   "stills": [
@@ -32,7 +33,10 @@
     "/images/projects/Xin Cam On Toi Se Kien/Stills/XinCamOnToiSeKien_Stills_20.jpg",
     "/images/projects/Xin Cam On Toi Se Kien/Stills/XinCamOnToiSeKien_Stills_21.jpg"
   ],
+  "summary": "",
+  "summary_vi": "",
   "bts_notes": "This short was shot on the ARRI AMIRA & the NiSi Athena’s. There was no gimbal shots, the camera was either on stick or handheld - which was made insanely easier due to the superb ergonomics of the AMIRA (even when compared to Mini’s and MiniLF’s) despite being quite a chunky mass of a camera).\n\nFor exteriors, we relied heavily on natural light and used silks, solids, and bounces to create shape. Our lighting kit consists of 2x 1200D’s, 2x 600X’s, a couple of Amaran F22c’s, some Amaran tubes, and a kit of 20x20, 12x12, and 8x8 solids, silks, and bounces. Where need be, we’d add in extra punches with our film lights. For interiors, we used our limited light banks to our fullest, which still turned out to be adequate for the EI1280 that I was rating the AMIRA at for the grain and even more organic highlight roll-off. Very minimal for a production of this scope!",
+  "bts_notes_vi": "Phim ngắn này được quay bằng ARRI AMIRA và bộ ống NiSi Athena. Không có cảnh gimbal nào, máy chỉ đặt trên chân hoặc cầm tay, và điều đó dễ dàng hơn hẳn nhờ công thái học tuyệt vời của AMIRA (kể cả khi so với Mini và Mini LF), dù nó là một chiếc máy khá to nặng.\n\nVới ngoại cảnh, bọn mình dựa nhiều vào ánh sáng tự nhiên và dùng lụa, phông chắn sáng và tấm hắt để tạo khối. Bộ đèn gồm 2 đèn 1200d, 2 đèn 600x, vài đèn Amaran F22c, một số đèn tuýp Amaran, cùng bộ solid, silk và bounce các cỡ 20x20, 12x12 và 8x8. Chỗ nào cần, bọn mình thêm điểm nhấn bằng đèn phim. Với nội cảnh, bọn mình tận dụng tối đa số đèn ít ỏi, mà hóa ra vẫn đủ cho mức EI1280 mình đặt trên AMIRA để lấy grain và độ chuyển vùng sáng còn mềm tự nhiên hơn. Rất tối giản cho một dự án quy mô như vậy!",
   "bts_images": [
     "/images/projects/Xin Cam On Toi Se Kien/BTS/XinCamOnToiSeKien_BTS_01.jpg",
     "/images/projects/Xin Cam On Toi Se Kien/BTS/XinCamOnToiSeKien_BTS_02.jpg",
@@ -44,7 +48,5 @@
     "/images/projects/Xin Cam On Toi Se Kien/BTS/XinCamOnToiSeKien_BTS_08.jpg",
     "/images/projects/Xin Cam On Toi Se Kien/BTS/XinCamOnToiSeKien_BTS_09.jpg"
   ],
-  "credits": "production company: SaLa Production\ndirector: Nguyen Quyet Thang\nDP assistant: Hoang Trong\nfocus puller: Son Le\n1st AC: Hoang Le\ngaffer: Duong Nguyen\nrental house: Long Lens\nmua: Nhi Ngo\ncostume: Xuyen Cam\ncolorist: Phuc Khang",
-  "summary_vi": "",
-  "bts_notes_vi": "Phim ngắn này được quay bằng ARRI AMIRA và bộ ống NiSi Athena. Không có cảnh gimbal nào, máy chỉ đặt trên chân hoặc cầm tay, và điều đó dễ dàng hơn hẳn nhờ công thái học tuyệt vời của AMIRA (kể cả khi so với Mini và Mini LF), dù nó là một chiếc máy khá to nặng.\n\nVới ngoại cảnh, bọn mình dựa nhiều vào ánh sáng tự nhiên và dùng lụa, phông chắn sáng và tấm hắt để tạo khối. Bộ đèn gồm 2 đèn 1200d, 2 đèn 600x, vài đèn Amaran F22c, một số đèn tuýp Amaran, cùng bộ solid, silk và bounce các cỡ 20x20, 12x12 và 8x8. Chỗ nào cần, bọn mình thêm điểm nhấn bằng đèn phim. Với nội cảnh, bọn mình tận dụng tối đa số đèn ít ỏi, mà hóa ra vẫn đủ cho mức EI1280 mình đặt trên AMIRA để lấy grain và độ chuyển vùng sáng còn mềm tự nhiên hơn. Rất tối giản cho một dự án quy mô như vậy!"
+  "credits": "production company: SaLa Production\ndirector: Nguyễn Quyết Thắng\nDP assistant: Hoàng Trọng\nfocus puller: Sơn Lê\n1st AC: Hoàng Lê\ngaffer: Dương Nguyễn\nrental house: Long Lens\nmua: Nhi Ngô\ncostume: Xuyến Cẩm\ncolorist: Phúc Khang"
 }
