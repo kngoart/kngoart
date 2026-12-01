@@ -7,11 +7,16 @@ on:
     paths: ['images/**', 'tools/make-sizes.mjs', '.github/workflows/image-sizes.yml']
   workflow_dispatch:
 permissions: { contents: write }
-concurrency: { group: image-sizes, cancel-in-progress: false }
+# Debounced: each new push cancels the waiting run, so during a bulk /admin upload (one commit per photo) the Action
+# only runs once the uploads have gone quiet. Committing in the middle of an upload made the editor's next save fail.
+concurrency: { group: image-sizes, cancel-in-progress: true }
 jobs:
   sizes:
     runs-on: ubuntu-latest
     steps:
+      - name: Wait for uploads to finish
+        if: github.event_name == 'push'
+        run: sleep 90
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }

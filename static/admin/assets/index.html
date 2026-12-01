@@ -206,6 +206,7 @@
   const ROOT = 'images';                    // the editor's media folder (see config.yml)
   let REPO = 'kngoart/kngoart', BRANCH = 'main', token = '';
   let files = new Set();                    // every file path under images/ (including .gitkeep)
+  let shaOf = new Map();                    // path → git blob sha (to skip re-uploads of identical files)
   let cwd = ROOT, selecting = false, selected = new Set();
   const preview = new Map();                // path → src to show before the site has rebuilt (uploads, moves)
   const IMG = /\.(jpe?g|png|gif|webp|avif|svg)$/i;
@@ -219,23 +220,42 @@
   const checkSVG = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // ---------- GitHub ----------
+  // GitHub request. Rate limits (403/429 with a limit message) and server hiccups are waited out and retried,
+  // so big uploads don't fail halfway; a real 401/403 (sign-in) still fails straight away.
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function gh(path, opts = {}) {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
-      cache: 'no-store', ...opts,
-      headers: { Authorization: `Bearer ${token}`, Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
-    });
-    if (!res.ok) { const e = new Error(`GitHub said ${res.status}`); e.status = res.status; throw e; }
-    return opts.raw ? res.text() : res.json();
+    for (let attempt = 0; ; attempt++) {
+      let res;
+      try {
+        res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+          cache: 'no-store', ...opts,
+          headers: { Authorization: `Bearer ${token}`, Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+        });
+      } catch (err) { if (attempt < 5) { await sleep(2000 * (attempt + 1)); continue; } throw err; }
+      if (res.ok) return opts.raw ? res.text() : res.json();
+      let limited = res.status === 429 || res.status >= 500;
+      if (res.status === 403) {
+        const txt = await res.clone().text().catch(() => '');
+        limited = res.headers.get('retry-after') != null || res.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(txt);
+      }
+      if (limited && attempt < 6) {
+        const ra = Number(res.headers.get('retry-after')), reset = Number(res.headers.get('x-ratelimit-reset'));
+        const wait = ra ? ra * 1000 : res.headers.get('x-ratelimit-remaining') === '0' && reset ? Math.max(1000, reset * 1000 - Date.now()) : 5000 * (attempt + 1);
+        await sleep(Math.min(wait, 90000)); continue;
+      }
+      const e = new Error(`GitHub said ${res.status}`); e.status = res.status; throw e;
+    }
   }
   const readFile = (path, ref) => gh(`contents/${enc(path)}?ref=${encodeURIComponent(ref)}`, { raw: true });
 
   async function loadTree(ref) {
     const t = await gh(`git/trees/${ref}?recursive=1`);
-    files = new Set(t.tree.filter((e) => e.type === 'blob' && e.path.startsWith(ROOT + '/')).map((e) => e.path));
+    const own = t.tree.filter((e) => e.type === 'blob' && e.path.startsWith(ROOT + '/'));
+    files = new Set(own.map((e) => e.path)); shaOf = new Map(own.map((e) => [e.path, e.sha]));
     return t;
   }
 
-  // One commit for a whole change. build(head) returns { entries, message }; retried once if someone saved meanwhile.
+  // One commit for a whole change. build(head) returns { entries, message }; retried if someone (or the image-sizes Action) saved meanwhile.
   async function commit(build) {
     for (let attempt = 0; ; attempt++) {
       const head = (await gh(`git/ref/heads/${encodeURIComponent(BRANCH)}`)).object.sha;
@@ -245,7 +265,7 @@
       const tree = await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: baseTree, tree: entries }) });
       const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message, tree: tree.sha, parents: [head] }) });
       try { await gh(`git/refs/heads/${encodeURIComponent(BRANCH)}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); }
-      catch (e) { if (e.status === 422 && attempt === 0) continue; throw e; }
+      catch (e) { if (e.status === 422 && attempt < 4) continue; throw e; }
       await loadTree(tree.sha);
       return;
     }
@@ -515,20 +535,34 @@
   // ---------- upload ----------
   $('uploadBtn').onclick = () => $('fileInput').click();
   $('fileInput').onchange = async (e) => {
-    const list = [...e.target.files]; e.target.value = '';
-    if (!list.length) return;
+    const all = [...e.target.files]; e.target.value = '';
+    if (!all.length) return;
     const dir = cwd;
-    await run(`Uploading ${list.length} file${list.length === 1 ? '' : 's'}…`, async () => {
-      const blobs = await Promise.all(list.map(async (f) => {
-        const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
-        const { sha } = await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' }) });
-        return { f, sha };
+    const nameFor = (f) => { const dot = f.name.lastIndexOf('.'); return { stem: clean(dot > 0 ? f.name.slice(0, dot) : f.name) || 'file', ext: dot > 0 ? f.name.slice(dot).toLowerCase() : '' }; };
+    await run(`Uploading ${all.length} file${all.length === 1 ? '' : 's'}…`, async (say) => {
+      // Files already here with the same name and identical content are skipped, so a failed batch can simply be uploaded again.
+      const list = [], same = [];
+      for (const f of all) {
+        const { stem, ext } = nameFor(f), p = `${dir}/${stem}${ext}`;
+        if (shaOf.has(p) && shaOf.get(p) === await gitSha(f)) same.push(f); else list.push(f);
+      }
+      if (!list.length) { toast(`All ${all.length} already uploaded.`); return; }
+      // A few at a time (GitHub rejects big bursts), with a running count.
+      const blobs = new Array(list.length); let next = 0, done = 0;
+      say(`Uploading 0 of ${list.length}…`);
+      await Promise.all(Array.from({ length: Math.min(3, list.length) }, async () => {
+        while (next < list.length) {
+          const i = next++, f = list[i];
+          const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+          const { sha } = await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' }) });
+          blobs[i] = { f, sha }; say(`Uploading ${++done} of ${list.length}…`);
+        }
       }));
+      say(`Saving ${list.length} file${list.length === 1 ? '' : 's'}…`);
       await commit(async () => {
         const taken = new Set(files);
         const entries = blobs.map(({ f, sha }) => {
-          const dot = f.name.lastIndexOf('.');
-          const stem = clean(dot > 0 ? f.name.slice(0, dot) : f.name) || 'file', ext = dot > 0 ? f.name.slice(dot).toLowerCase() : '';
+          const { stem, ext } = nameFor(f);
           let p = `${dir}/${stem}${ext}`;
           for (let i = 2; taken.has(p); i++) p = `${dir}/${stem}-${i}${ext}`;
           taken.add(p); preview.set(p, URL.createObjectURL(f));
@@ -536,9 +570,15 @@
         });
         return { entries, message: `Assets: upload ${entries.length} file${entries.length === 1 ? '' : 's'} to ${dir}` };
       });
-      render(); toast(`Uploaded to “${label(dir)}”.`);
+      render(); toast(`Uploaded ${list.length} to “${label(dir)}”.${same.length ? ` ${same.length} were already there.` : ''}`);
     });
   };
+  // Git's id for a file's content, worked out locally, to spot files that are already uploaded.
+  async function gitSha(f) {
+    const buf = new Uint8Array(await f.arrayBuffer()), head = new TextEncoder().encode(`blob ${buf.length}\0`);
+    const all = new Uint8Array(head.length + buf.length); all.set(head); all.set(buf, head.length);
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
 
   // ---------- viewer ----------
   function view(p) {
@@ -558,9 +598,9 @@
 
   // ---------- helpers ----------
   async function run(msg, fn) {
-    const b = document.createElement('div'); b.className = 'busy'; b.innerHTML = `<div><div class="spinner"></div>${esc(msg)}</div>`;
+    const b = document.createElement('div'); b.className = 'busy'; b.innerHTML = `<div><div class="spinner"></div><span>${esc(msg)}</span></div>`;
     document.body.append(b);
-    try { await fn(); }
+    try { await fn((m) => { b.querySelector('span').textContent = m; }); }
     catch (e) { toast(e.status === 401 || e.status === 403 ? 'Not saved: sign in to the admin again.' : `Not saved (${e.message}). Try again.`, true); return false; }
     finally { b.remove(); }
   }
