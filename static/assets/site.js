@@ -214,6 +214,11 @@
       if (ss) { lbImg.sizes = '100vw'; lbImg.srcset = ss; } else lbImg.removeAttribute('srcset');
       lbImg.src = src; lbImg.alt = lbItems[lbCur].querySelector('img')?.alt || '';
       // album photos show their project and position; project pages stay caption-free
+      if (lbStrip) {
+        lbStrip.querySelectorAll('.lb-thumb').forEach((b, k) => { b.classList.toggle('is-on', k === lbCur); if (k === lbCur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+        const on = lbStrip.querySelector('.lb-thumb.is-on');
+        if (on) lbStrip.scrollTo({ left: on.offsetLeft - (lbStrip.clientWidth - on.offsetWidth) / 2, behavior: lb.classList.contains('is-on') && !reduce ? 'smooth' : 'auto' });
+      }
       if (lbCap) { const c = lbItems[lbCur].dataset.cap; const inAlbum = lbItems[lbCur].closest('[data-album]'); lbCap.textContent = inAlbum ? `${c ? c + '  ·  ' : ''}${lbCur + 1} / ${lbItems.length}` : ''; }
       requestAnimationFrame(() => lbImg.classList.remove('is-loading'));
       // fetch the photos either side, so the next arrow / swipe shows at once
@@ -221,8 +226,15 @@
     };
     pre.src = src;
   };
+  // a set = the grid the photo sits in (Stills, Behind the scenes, or the About album): browsing stays inside it
+  const lbStrip = lb?.querySelector('.lb-strip');
+  const thumbOf = (it) => (it.dataset.srcset || '').split(',')[0].trim().split(' ')[0] || it.querySelector('img')?.currentSrc || it.dataset.full;
   function openLightbox(still) {
-    lbItems = [...still.closest('[data-album], .project').querySelectorAll('.still')];
+    lbItems = [...still.parentElement.querySelectorAll(':scope > .still')];
+    // thumbnail strip along the bottom: the whole set, the current photo lit; tap one to jump to it
+    if (lbStrip) {
+      lbStrip.innerHTML = lbItems.length > 1 ? lbItems.map((it, k) => `<button class="lb-thumb" data-k="${k}" aria-label="${k + 1} / ${lbItems.length}"><img src="${thumbOf(it).replace(/"/g, '&quot;')}" alt="" loading="lazy" decoding="async"></button>`).join('') : '';
+    }
     lbShow(lbItems.indexOf(still));
     lb.hidden = false; document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('is-on')));
@@ -234,6 +246,9 @@
   let lbSwiped = false;
   lb?.addEventListener('click', (e) => {
     if (lbSwiped) { lbSwiped = false; return; }             // the tap that ended a swipe
+    const th = e.target.closest('.lb-thumb');
+    if (th) { const k = +th.dataset.k; if (k !== lbCur) lbShow(k, k > lbCur ? 1 : -1); return; }
+    if (e.target.closest('.lb-strip')) return;                 // a tap between thumbnails doesn't close
     const nav = e.target.closest('.lb-nav');
     if (nav) { lbShow(lbCur + (nav.classList.contains('lb-next') ? 1 : -1), nav.classList.contains('lb-next') ? 1 : -1); return; }
     if (e.target !== lbImg) lbClose(); else lbShow(lbCur + 1, 1);
@@ -241,7 +256,7 @@
   // swipe left / right on phones: the photo follows the finger, then the next one slides in
   let tx = 0, ty = 0, tdx = 0, tracking = false, horiz = null;
   lb?.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1 || lbItems.length < 2) { tracking = false; return; }
+    if (e.touches.length !== 1 || lbItems.length < 2 || e.target.closest('.lb-strip')) { tracking = false; return; }   // the strip scrolls by itself
     tracking = true; horiz = null; tdx = 0; tx = e.touches[0].clientX; ty = e.touches[0].clientY;
   }, { passive: true });
   lb?.addEventListener('touchmove', (e) => {

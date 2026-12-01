@@ -507,7 +507,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 @media (max-width: 1023px) { .album-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 760px) { .album-grid { grid-template-columns: repeat(2, 1fr); gap: 4px; } .album-cap { display: none; } }
 @media (max-width: 760px) { .album .album-grid { gap: 0; --row: 120px; } }
-.lb-cap { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: pre; pointer-events: none; }
+.lb-cap { position: absolute; left: 0; right: 0; bottom: calc(var(--strip-h, 0px) + 22px); margin: 0; text-align: center; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: pre; pointer-events: none; }
 .lb-cap:empty { display: none; }
 /* lightbox arrows (prev / next) */
 .lb-nav { position: absolute; top: 50%; z-index: 2; width: 52px; height: 52px; margin-top: -26px; display: flex; align-items: center; justify-content: center;
@@ -550,3 +550,17 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
   .marquee-group { flex-wrap: wrap; justify-content: flex-start; padding: 0 var(--pad); width: 100%; }
   .marquee-group[aria-hidden], .marquee-group li.is-repeat, .marquee-group li:nth-last-child(1 of :not(.is-repeat))::after { display: none; }
 }
+
+/* lightbox thumbnail strip (Dec 1, 2026): the photo's own set along the bottom, current one lit; scrolls sideways */
+.lightbox { --strip-h: 64px; padding-bottom: calc(var(--strip-h) + 4vw + 34px); }
+.lightbox.is-single { --strip-h: 0px; }
+.lightbox.is-single .lb-strip { display: none; }
+.lb-strip { position: absolute; left: 0; right: 0; bottom: 14px; height: var(--strip-h); display: flex; gap: 6px; padding: 0 max(16px, 50vw - 600px); overflow-x: auto; scrollbar-width: none; cursor: default; }
+.lb-strip::-webkit-scrollbar { display: none; }
+.lb-thumb { flex: none; height: 100%; padding: 0; border: 0; opacity: .4; transition: opacity .25s; outline: 1px solid transparent; outline-offset: -1px; }
+.lb-thumb img { height: 100%; width: auto; display: block; max-width: 160px; object-fit: cover; }
+.lb-thumb.is-on { opacity: 1; outline-color: rgba(232,229,222,.85); }
+@media (hover: hover) and (pointer: fine) { .lb-thumb:hover { opacity: .8; } .lb-thumb.is-on:hover { opacity: 1; } }
+@media (max-width: 760px) { .lightbox { --strip-h: 48px; } .lb-strip { gap: 4px; } }
+.lb-strip > :first-child { margin-left: auto; }   /* centred when the set fits, scrolls from the first one when it doesn't */
+.lb-strip > :last-child { margin-right: auto; }

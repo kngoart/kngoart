@@ -249,7 +249,7 @@ ${body}
   </div>
   <div class="muted">© ${YEAR} ${esc(S.name)}</div>
 </footer>
-<div class="lightbox" hidden><button class="lb-close" aria-label="${t.close}">×</button><button class="lb-nav lb-prev" aria-label="${t.prev_photo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><img alt=""><button class="lb-nav lb-next" aria-label="${t.next_photo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button><p class="lb-cap" aria-live="polite"></p></div>
+<div class="lightbox" hidden><button class="lb-close" aria-label="${t.close}">×</button><button class="lb-nav lb-prev" aria-label="${t.prev_photo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><img alt=""><button class="lb-nav lb-next" aria-label="${t.next_photo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button><p class="lb-cap" aria-live="polite"></p><div class="lb-strip" role="group" aria-label="${t.stills}"></div></div>
 <script>window.KN = ${JSON.stringify({ copy: t.copy, copied: t.copied, close: t.close, lang, home: pre(lang) + '/', homeTitle: L(S, 'seo_title', lang), homeLang: lang === 'vi' ? '/' : '/vi/' })};</script>
 <script src="/assets/site.js?v=${V.js}" defer></script>
 </body>
