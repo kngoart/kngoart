@@ -58,14 +58,50 @@
     setInterval(() => { slides[i].classList.remove('is-on'); i = (i + 1) % slides.length; slides[i].classList.add('is-on'); }, 6000);
   }
 
+  // ---------- film player: warm up early, start without a black gap ----------
+  // Vimeo/YouTube need several new connections (player page, its scripts, the video CDN) before anything plays.
+  // Open them as soon as a project or its cover is touched / pointed at, and fetch the player page itself
+  // once the pointer is on the cover, so the click only has to start playback.
+  const HOSTS = {
+    vimeo: ['https://player.vimeo.com', 'https://f.vimeocdn.com', 'https://i.vimeocdn.com', 'https://vod-adaptive-ak.vimeocdn.com', 'https://fresnel.vimeocdn.com'],
+    youtube: ['https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://i.ytimg.com', 'https://www.google.com', 'https://jnn-pa.googleapis.com'],
+  };
+  const warmed = new Set();
+  const addLink = (rel, href, cross) => {
+    const k = rel + href + (cross ? '#c' : ''); if (warmed.has(k)) return; warmed.add(k);
+    const l = document.createElement('link'); l.rel = rel; l.href = href; if (cross) l.crossOrigin = 'anonymous';
+    document.head.appendChild(l);
+  };
+  const warmVideo = (embed, withPage) => {
+    if (!embed) return;
+    const prov = embed.includes('vimeo') ? 'vimeo' : 'youtube';
+    HOSTS[prov].forEach((h) => { addLink('preconnect', h); addLink('preconnect', h, true); });
+    if (withPage) addLink('prefetch', embed);
+  };
+  const warmFrom = (e, withPage) => { const pl = e.target.closest?.('.player[data-embed]'); if (pl) warmVideo(pl.dataset.embed, withPage); };
+  document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') warmFrom(e, true); });
+  document.addEventListener('touchstart', (e) => warmFrom(e, true), { passive: true });
+  document.addEventListener('focusin', (e) => warmFrom(e, true));
+  // a project page or an opened drawer with a film: open the connections straight away
+  const warmVisible = () => document.querySelectorAll('.player[data-embed]').forEach((pl) => warmVideo(pl.dataset.embed, false));
+  warmVisible();
+  new MutationObserver(warmVisible).observe(document.body, { childList: true, subtree: true });
+
   // ---------- delegated clicks: play video, copy link, open stills ----------
   document.addEventListener('click', async (e) => {
     const play = e.target.closest('.play');
     if (play) {
       const p = play.closest('.player');
+      if (p.classList.contains('is-loading')) return;
+      // keep the cover on screen (with a pulsing ring) until the player has loaded, then fade the player in
       const f = document.createElement('iframe');
       f.src = p.dataset.embed; f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = document.title;
-      p.innerHTML = ''; p.appendChild(f);
+      p.classList.add('is-loading');
+      const show = () => { if (!f.isConnected || p.classList.contains('is-playing')) return; p.classList.add('is-playing');
+        setTimeout(() => { [...p.children].forEach((c) => { if (c !== f) c.remove(); }); p.classList.remove('is-loading'); }, reduce ? 0 : 400); };
+      f.addEventListener('load', show, { once: true });
+      setTimeout(show, 4000);   // never leave the cover up if the load event goes missing
+      p.appendChild(f);
       return;
     }
     const copy = e.target.closest('.copy-link');
