@@ -79,7 +79,7 @@
   // drift(): shared by the homepage montage (three rows, each on its own, alternating) and the About "From set"
   // album (one sheet of three rows moving together as one, Khánh). Each `.m-row` holds a `.m-track` with its
   // content twice over, so the position simply wraps at half its width.
-  const drift = (montageEl, { near = '0px 50% 0px 50%', onClick }) => {
+  const drift = (montageEl, { near = '0px 50% 0px 50%', onClick, speeds, oneWay = false }) => {
     const SPEED = 28;                                          // px per second
     // fetch each still just before it comes into view (from up to half a screen away)
     const wakeTile = (im) => { if (!im.dataset.src) return; if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); im.removeAttribute('data-srcset'); };
@@ -95,7 +95,7 @@
     if (document.readyState === 'complete') setTimeout(widen, 400); else addEventListener('load', () => setTimeout(widen, 400), { once: true });
 
     const rows = [...montageEl.querySelectorAll('.m-row')].map((row, k) => ({
-      row, track: row.querySelector('.m-track'), dir: row.classList.contains('is-rev') ? 1 : -1,
+      row, track: row.querySelector('.m-track'), dir: !oneWay && row.classList.contains('is-rev') ? 1 : -1, speed: speeds ? speeds[k % speeds.length] : SPEED,
       x: -(k * 1037 + 311), v: 0, f: 1, hover: false, drag: null, half: 0, pend: 0, wAxis: null, wLast: 0,
     }));
     const measure = () => rows.forEach((r) => { r.half = r.track.scrollWidth / 2; });
@@ -108,7 +108,7 @@
       if (visible) rows.forEach((r) => {
         if (!r.drag) {
           r.f += ((reduce ? 0 : r.hover ? 0.6 : 1) - r.f) * Math.min(1, dt * 3);   // under the pointer: eases to 60%, never stops (Khánh)
-          r.x += (r.dir * SPEED * r.f + r.v) * dt;
+          r.x += (r.dir * r.speed * r.f + r.v) * dt;
           // sideways trackpad scrolling is eased in over a few frames rather than jumped, so it glides
           if (r.pend) { const step = r.pend * Math.min(1, dt * 12); r.x += step; r.pend -= step; if (Math.abs(r.pend) < 0.1) r.pend = 0; }
           r.v *= Math.exp(-dt * 2.6);                                           // momentum after a fling fades
@@ -143,7 +143,7 @@
       });
       const end = (e) => {
         const d = r.drag; if (!d || d.id !== e.pointerId) return;
-        if (d.moved) { r.v = Math.max(-2500, Math.min(2500, d.vel)) - r.dir * SPEED * r.f; suppressClick = true; setTimeout(() => { suppressClick = false; }, 0); }
+        if (d.moved) { r.v = Math.max(-2500, Math.min(2500, d.vel)) - r.dir * r.speed * r.f; suppressClick = true; setTimeout(() => { suppressClick = false; }, 0); }
         r.drag = null; r.row.classList.remove('is-dragging');
       };
       r.row.addEventListener('pointerup', end); r.row.addEventListener('pointercancel', end);
@@ -166,7 +166,8 @@
   };
   const montageEl = document.querySelector('.montage');
   // a click on a still opens its project: in the drawer below when its card is showing, otherwise its page
-  if (montageEl) drift(montageEl, { onClick: (e) => {
+  // every row right → left (Dec 1, Khánh), each at its own speed
+  if (montageEl) drift(montageEl, { oneWay: true, speeds: [26, 34, 21], onClick: (e) => {
     const a = e.target.closest('.m-tile'); if (!a) return;
     const card = document.querySelector(`.grid .card[data-slug="${a.dataset.slug}"]:not([hidden])`);
     if (card) { e.preventDefault(); card.click(); }
