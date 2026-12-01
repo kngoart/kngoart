@@ -204,8 +204,8 @@ ${ld}
 <header class="site-header${body.includes('class="hero"') ? ' has-hero' : ''}">
   <a class="wordmark" href="${pre(lang)}/">${LOGO}<span class="wm-name">${splitName(S.name)}</span></a>
   <nav aria-label="Main">
-    <a href="${pre(lang)}/#work">${t.work}</a>
-    <a href="${pre(lang)}/about/">${t.about}</a>
+    <a href="${pre(lang)}/#work"${/\bhome\b/.test(bodyClass) ? ' aria-current="page"' : ''}>${t.work}</a>
+    <a href="${pre(lang)}/about/"${bodyClass.includes('page-about') ? ' aria-current="page"' : ''}>${t.about}</a>
     <a class="lang" href="${other}" hreflang="${lang === 'vi' ? 'en' : 'vi'}" lang="${lang === 'vi' ? 'en' : 'vi'}">${lang === 'vi' ? 'EN' : 'VI'}</a>
   </nav>
 </header>
