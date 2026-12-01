@@ -2,9 +2,17 @@
   "name": "Khánh Ngô",
   "name_ascii": "Khanh Ngo",
   "role_en": "Cinematographer / Director of Photography",
-  "role_vi": "Đạo diễn hình ảnh / Quay phim",
+  "role_vi": "Đạo diễn hình ảnh / DOP",
   "base_en": "Based in Ho Chi Minh City, Vietnam · Available worldwide",
   "base_vi": "Hồ Chí Minh, Việt Nam · Nhận dự án trong và ngoài nước",
+  "hero_reel": "",
+  "hero_stills": [
+    "/images/projects/Noi Nho Em Nghe/Stills/NoiNhoEmNghe_Stills_01.jpg",
+    "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_02.jpg",
+    "/images/projects/Om Anh Khi Em Muon Khoc/Stills/OmAnhKhiEmMuonKhoc_Stills_02.jpg",
+    "/images/projects/Vuon Nhan/Stills/VuonNhan_Stills_01.jpg",
+    "/images/projects/Ne Lahtee/Stills/NeLahtee_Stills_15.jpg"
+  ],
   "email": "kngoart@gmail.com",
   "phone": "+84 977 481 621",
   "phone_apps": "Phone, Zalo, Viber, WhatsApp, iMessage",
@@ -16,13 +24,5 @@
   "seo_title_en": "Khanh Ngo – Cinematographer / DOP in Ho Chi Minh City (Saigon), Vietnam",
   "seo_description_en": "Khanh Ngo is a cinematographer and director of photography based in Ho Chi Minh City (Saigon), Vietnam, shooting commercials, music videos and narrative films for local and international productions.",
   "seo_title_vi": "Khánh Ngô – Đạo diễn hình ảnh (DOP) tại TP. Hồ Chí Minh",
-  "seo_description_vi": "Khánh Ngô là đạo diễn hình ảnh (DOP) tại TP. Hồ Chí Minh, thực hiện TVC, MV ca nhạc và phim truyện cho các dự án trong nước và quốc tế.",
-  "hero_reel": "",
-  "hero_stills": [
-    "/images/projects/Noi Nho Em Nghe/Stills/NoiNhoEmNghe_Stills_01.jpg",
-    "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_02.jpg",
-    "/images/projects/Om Anh Khi Em Muon Khoc/Stills/OmAnhKhiEmMuonKhoc_Stills_02.jpg",
-    "/images/projects/Vuon Nhan/Stills/VuonNhan_Stills_01.jpg",
-    "/images/projects/Ne Lahtee/Stills/NeLahtee_Stills_15.jpg"
-  ]
+  "seo_description_vi": "Khánh Ngô là đạo diễn hình ảnh (DOP) tại TP. Hồ Chí Minh, thực hiện TVC, MV ca nhạc và phim truyện cho các dự án trong nước và quốc tế."
 }
