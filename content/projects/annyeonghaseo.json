@@ -8,7 +8,11 @@
   "category": "Dance Performance",
   "location": "Vietnam",
   "year": "",
-  "video": "https://vimeo.com/1181490224",
+  "videos": [
+    {
+      "url": "https://vimeo.com/1181490224"
+    }
+  ],
   "thumbnail": "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_14.jpg",
   "stills": [
     "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_02.jpg",

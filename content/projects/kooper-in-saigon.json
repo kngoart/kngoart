@@ -8,7 +8,11 @@
   "category": "Commercial",
   "location": "Vietnam",
   "year": "",
-  "video": "https://vimeo.com/1090373711",
+  "videos": [
+    {
+      "url": "https://vimeo.com/1090373711"
+    }
+  ],
   "thumbnail": "/images/projects/Kooper In Saigon/Stills/KooperInSaigon_Stills_04.jpg",
   "stills": [
     "/images/projects/Kooper In Saigon/Stills/KooperInSaigon_Stills_04.jpg",

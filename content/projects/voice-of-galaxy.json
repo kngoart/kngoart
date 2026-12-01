@@ -8,7 +8,11 @@
   "category": "Commercial",
   "location": "Vietnam",
   "year": "",
-  "video": "https://vimeo.com/1129915111",
+  "videos": [
+    {
+      "url": "https://vimeo.com/1129915111"
+    }
+  ],
   "thumbnail": "/images/projects/Voice Of Galaxy/Stills/VoiceOfGalaxy_Stills_03.jpg",
   "stills": [
     "/images/projects/Voice Of Galaxy/Stills/VoiceOfGalaxy_Stills_03.jpg",

@@ -8,7 +8,11 @@
   "category": "Commercial",
   "location": "Vietnam",
   "year": "",
-  "video": "https://vimeo.com/1070833780",
+  "videos": [
+    {
+      "url": "https://vimeo.com/1070833780"
+    }
+  ],
   "thumbnail": "/images/projects/Lang/Stills/Lang_Stills_01.jpg",
   "stills": [
     "/images/projects/Lang/Stills/Lang_Stills_03.jpg",

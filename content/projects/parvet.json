@@ -8,7 +8,11 @@
   "category": "Feature Fiction",
   "location": "Finland",
   "year": "",
-  "video": "https://www.youtube.com/watch?v=tXJQpKuvngM",
+  "videos": [
+    {
+      "url": "https://www.youtube.com/watch?v=tXJQpKuvngM"
+    }
+  ],
   "thumbnail": "/images/projects/Parvet/Stills/Parvet_Stills_17.jpg",
   "stills": [
     "/images/projects/Parvet/Stills/Parvet_Stills_01.jpg",

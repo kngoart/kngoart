@@ -308,10 +308,11 @@ function projectPage(p, idx, lang) {
   const t = T[lang];
   const next = projects[(idx + 1) % projects.length];
   const poster = p.stills?.[0] || p.thumbnail;
-  // Videos: the main one (`video`, cover = first still) plus any extra deliverables (`more_videos`, each with its
-  // own cover and label). One video → the single player as before. Several → one player per video (only the chosen
-  // one shown) and a row of thumbnails under it to switch between them.
-  const vids = [{ url: p.video, title: p.video_title, cover: poster }, ...(p.more_videos || [])]
+  // Videos: one list in /admin (`videos`: link, optional label, optional cover). The site decides the layout:
+  // one video → the single player; several → one player per video (only the chosen one shown) and a row of
+  // thumbnails under it to switch. Empty cover = the still at the same position (1st video → first still).
+  // (Older entries with a single `video` field still work.)
+  const vids = (p.videos?.length ? p.videos : [{ url: p.video }])
     .map((x) => ({ ...videoInfo(x?.url || ''), title: x?.title, cover: x?.cover }))
     .filter((x) => x.embed)
     .map((x, i) => ({ ...x, cover: x.cover || (i === 0 ? poster : p.stills?.[i] || poster), title: x.title || (i === 0 ? p.category : `${t.video_n} ${i + 1}`) }));

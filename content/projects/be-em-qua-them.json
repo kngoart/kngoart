@@ -8,7 +8,11 @@
   "category": "Music Video",
   "location": "Taiwan, Vietnam",
   "year": "",
-  "video": "https://youtu.be/tzCUaUrEY54?list=RDtzCUaUrEY54",
+  "videos": [
+    {
+      "url": "https://youtu.be/tzCUaUrEY54?list=RDtzCUaUrEY54"
+    }
+  ],
   "thumbnail": "/images/projects/Be Em Qua Them/Stills/BeEmQuaThem_Stills_12.jpg",
   "stills": [
     "/images/projects/Be Em Qua Them/Stills/BeEmQuaThem_Stills_11.jpg",

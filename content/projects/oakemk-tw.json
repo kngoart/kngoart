@@ -8,7 +8,11 @@
   "category": "Music Video",
   "location": "Vietnam, Taiwan",
   "year": "",
-  "video": "https://vimeo.com/1212038639",
+  "videos": [
+    {
+      "url": "https://vimeo.com/1212038639"
+    }
+  ],
   "thumbnail": "/images/projects/Om Anh Khi Em Muon Khoc TW/Stills/OmAnhKhiEmMuonKhocTW_Stills_02.jpg",
   "stills": [
     "/images/projects/Om Anh Khi Em Muon Khoc TW/Stills/OmAnhKhiEmMuonKhocTW_Stills_03.jpg",

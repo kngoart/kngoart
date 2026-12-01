@@ -8,7 +8,11 @@
   "category": "Music Video",
   "location": "Vietnam",
   "year": "",
-  "video": "https://vimeo.com/1216119510",
+  "videos": [
+    {
+      "url": "https://vimeo.com/1216119510"
+    }
+  ],
   "thumbnail": "/images/projects/Noi Nho Em Nghe/Stills/NoiNhoEmNghe_Stills_01.jpg",
   "stills": [
     "/images/projects/Noi Nho Em Nghe/Stills/NoiNhoEmNghe_Stills_02.jpg",

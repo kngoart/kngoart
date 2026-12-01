@@ -7,7 +7,11 @@
   "role": "Cinematographer, Colorist",
   "category": "Documentary",
   "location": "Vietnam",
-  "video": "https://vimeo.com/1200634276",
+  "videos": [
+    {
+      "url": "https://vimeo.com/1200634276"
+    }
+  ],
   "thumbnail": "/images/projects/Vuon Nhan/Stills/VuonNhan_Stills_01.jpg",
   "stills": [
     "/images/projects/Vuon Nhan/Stills/VuonNhan_Stills_01.jpg",

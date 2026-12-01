@@ -55,18 +55,18 @@ collections:
         options: [Commercial, Music Video, Short Fiction, Feature Fiction, Documentary, Teaser, Dance Performance, "Short Fiction, Experimental", Series]
       - { name: location, label: "Location (e.g. Vietnam)", widget: string }
       - { name: year, label: Year, widget: string, required: false }
-      - { name: video, label: "Video link (Vimeo or YouTube URL)", widget: string, required: false, hint: "Paste the normal page link, e.g. https://vimeo.com/123456789. Private Vimeo links with a hash work too. Its cover is the first still." }
-      - { name: video_title, label: "Video label (only shown when there are several videos)", widget: string, required: false, hint: "e.g. Full film, Music video, TVC 30s. Empty = the project's category." }
-      - name: more_videos
-        label: "More videos (other deliverables)"
-        hint: "Add one per extra deliverable (teaser, cut-down, BTS film…). With more than one video, the project page shows a row of thumbnails under the player to switch between them. Leave empty for a single video."
+      - name: videos
+        label: "Videos"
+        label_singular: "Video"
+        hint: "Paste a Vimeo or YouTube link. Add more with the button for extra deliverables (teaser, cut-down…); with more than one, the project page lets visitors switch between them."
         widget: list
         required: false
-        summary: "{{fields.title}} — {{fields.url}}"
+        collapsed: false
+        summary: "{{fields.title}} {{fields.url}}"
         fields:
-          - { name: url, label: "Video link (Vimeo or YouTube URL)", widget: string }
-          - { name: title, label: "Label", widget: string, required: false, hint: "e.g. Teaser, 15s cut-down, Director's cut. Empty = Video 2, Video 3…" }
-          - { name: cover, label: "Thumbnail / cover", widget: image, required: false, hint: "The frame shown before it plays and in the row of thumbnails. Empty = the next still in order." }
+          - { name: url, label: "Link", widget: string, hint: "e.g. https://vimeo.com/123456789 (private links with a hash work too)" }
+          - { name: title, label: "Label (optional)", widget: string, required: false, hint: "Only shown when there are several videos, e.g. Full film, Teaser, 15s." }
+          - { name: cover, label: "Cover (optional)", widget: image, required: false, hint: "Empty = a still from the project (1st video: the first still, 2nd: the second…)." }
       - { name: thumbnail, label: "Cover still (16:9)", hint: "Shown on the homepage grid. Pick one of the project's stills (it also appears in the stills collage).", widget: image }
       - name: stills
         label: "Stills (first one is the video poster)"

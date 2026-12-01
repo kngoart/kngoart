@@ -8,18 +8,15 @@
   "category": "Commercial",
   "location": "Vietnam",
   "year": "",
-  "video": "https://vimeo.com/1251583982?fl=tl&fe=ec&share=copy",
-  "video_title": "",
-  "more_videos": [
+  "videos": [
     {
-      "url": "https://vimeo.com/1251583983?fl=tl&fe=ec&share=copy",
-      "title": "",
-      "cover": ""
+      "url": "https://vimeo.com/1251583982?fl=tl&fe=ec&share=copy"
     },
     {
-      "url": "https://vimeo.com/1251583980?fl=tl&fe=ec&share=copy",
-      "title": "",
-      "cover": ""
+      "url": "https://vimeo.com/1251583983?fl=tl&fe=ec&share=copy"
+    },
+    {
+      "url": "https://vimeo.com/1251583980?fl=tl&fe=ec&share=copy"
     }
   ],
   "thumbnail": "/images/projects/SKODA MasterKV/STILLS/SKODA_FKV_STILLS_1.8.3.jpg",

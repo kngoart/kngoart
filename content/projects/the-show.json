@@ -8,7 +8,11 @@
   "category": "Teaser",
   "location": "Vietnam",
   "year": "",
-  "video": "https://vimeo.com/1063239841",
+  "videos": [
+    {
+      "url": "https://vimeo.com/1063239841"
+    }
+  ],
   "thumbnail": "/images/projects/The Show/Stills/TheShow_Stills_07.jpg",
   "stills": [
     "/images/projects/The Show/Stills/TheShow_Stills_01.jpg",
