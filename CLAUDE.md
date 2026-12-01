@@ -13,7 +13,7 @@ Every session (project chat or Code) reads it from the repo, so update it here i
 ## Where things live
 - Code: GitHub **kngoart/kngoart** (private), branch `main`.
 - Live preview: https://kngoart.kngoart.workers.dev (Cloudflare Workers, auto-deploys after each push, noindexed).
-- kngoart.com is still on Squarespace. The domain has NOT been switched yet.
+- **Domain (Dec 1, 2026):** kngoart.com is registered at Squarespace (renews Jul 15, 2027; Khánh pays ~€20/yr, Cloudflare Registrar would be ~€10, transfer later). The zone was added to Cloudflare (Free plan) and Squarespace's nameservers were switched to `hans.ns.cloudflare.com` / `hazel.ns.cloudflare.com` on Dec 1. Until the Worker custom domain is attached, the imported Squarespace A/CNAME records keep the old site up. No email on the domain (no MX); keep the `google-site-verification` TXT record (Search Console). DNSSEC is off.
 - Admin editor: /admin (Sveltia CMS, GitHub token sign-in). Media folder = `images/` (public `/images`).
 - Images: copied off Squarespace by the "Copy images off Squarespace" GitHub Action, then renamed and filed per project (below).
 - **Image naming (Khánh's rule):** project stills and BTS photos are named `ProjectName_Type_NN` in the order they appear in the project, e.g. `SeTheNao_Stills_01.jpg`, `SeTheNao_BTS_01.jpg`. ProjectName = the slug in CamelCase (`3-plus-1` → `3Plus1`, `oakemk-tw` → `OmAnhKhiEmMuonKhocTW`); extension lowercase, `.jpeg` → `.jpg`. Each project's photos live in **`images/projects/<Project Name>/Stills/`** and **`.../BTS/`**; the folder name is the slug in title case with spaces (`se-the-nao` → `Se The Nao`, `3-plus-1` → `3 Plus 1`, `oakemk-tw` → `Om Anh Khi Em Muon Khoc TW`). Thumbnails, hero and About images are files from those folders too (extra ones are numbered after the project's own, e.g. `Annyeonghaseo_Stills_14.jpg`). `images/sq/` is gone; the migration tool recreates it only for images still on Squarespace. New uploads through /admin aren't renamed or filed automatically.
@@ -68,11 +68,10 @@ Sveltia can't do these, so they're iOS-styled standalone pages under `static/adm
 - **Editor's Assets column:** the Projects collection has its own `media_folder`/`public_folder` = `/images/projects`, so Assets shows a "Projects" entry that opens on the per-project folders (and images uploaded while editing a project land there). Sveltia's own column can't show nested folders; the tree lives in /admin/assets/. If project image previews in the editor ever break, this setting is the first suspect.
 
 ## Still open
-- **ThuThach_THUMBNAIL_2.3.1.jpg** (About, top-right still) still loads from Squarespace: re-run the "Copy images off Squarespace" action before cancelling Squarespace.
 - Reel: 20–40s cut, no burned-in text (Vimeo paid plan or .mp4) → `hero_reel` in settings.
 - Missing video links: 3+1, Xin Cam On Toi Se Kien, Ne Lähtee, Rebels, The Story Of.
 - Vietnamese About text (drafted by Claude) needs Khánh's review; project titles with diacritics?
 - Hero slideshow: lead with darker stills that crop well on phones.
 - Colour grading as a second service?
 - The GitHub repo is currently **public** (anyone can read it; no secrets are in it). Khánh can switch it to private in GitHub → Settings if he wants.
-- Launch: point kngoart.com to Cloudflare, submit sitemap in Search Console, then cancel Squarespace.
+- Launch (nameservers switched Dec 1): once Cloudflare shows kngoart.com Active, add `kngoart.com` + `www.kngoart.com` as custom domains on the kngoart Worker (replaces the Squarespace A/CNAME records), then turn off the workers.dev route (duplicate-content risk), redirect any old Squarespace page URLs, submit the sitemap in Search Console, and only then cancel the Squarespace *website* plan (not the domain). Nothing on the new site loads from Squarespace any more (the last About image was moved to `images/sq/` on Dec 1).
