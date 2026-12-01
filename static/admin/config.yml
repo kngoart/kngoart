@@ -107,7 +107,7 @@ collections:
           - { name: gear_en, label: "Own kit (EN)", widget: string }
           - { name: gear_vi, label: "Own kit (VI)", widget: string }
           - name: clients
-            label: "Clients I’ve worked with"
+            label: "Clients & collaborators"
             hint: "The scrolling line on the About page, in this order. The slug is the last part of the project’s address (/work/slug/)."
             widget: list
             summary: "{{fields.name}}"
