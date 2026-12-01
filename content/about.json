@@ -12,7 +12,7 @@
   "gear_vi": "Thiết bị riêng: ARRI AMIRA, BMPCC đời đầu, Canon 310XL và Canon IXUS 60.",
   "clients": [
     {
-      "name": "Skoda",
+      "name": "Škoda",
       "slug": "skoda-feature-kv"
     },
     {
@@ -60,8 +60,8 @@
       "slug": "lang"
     }
   ],
-  "bts_intro_en": "A few moments from set. Every project page has a full behind-the-scenes breakdown — cameras, lenses and lighting.",
-  "bts_intro_vi": "Một vài khoảnh khắc trên phim trường. Mỗi dự án đều có phần hậu trường chi tiết — máy quay, ống kính và ánh sáng.",
+  "bts_intro_en": "A few moments from set. Every project page has a full behind-the-scenes breakdown.",
+  "bts_intro_vi": "Một vài khoảnh khắc trên phim trường. Mỗi dự án đều có phần hậu trường chi tiết.",
   "bts_images": [
     "/images/projects/Annyeonghaseo/BTS/Annyeonghaseo_BTS_07.jpg",
     "/images/projects/3 Plus 1/BTS/3Plus1_BTS_05.jpg",
