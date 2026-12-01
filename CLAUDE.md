@@ -45,7 +45,7 @@ Every session (project chat or Code) reads it from the repo, so update it here i
 ## Design decisions (agreed with Khánh)
 - Dark, image-first. References: Charlie Sarroff, Lachlan Milne, Rina Yang, James Laxton.
 - Type: Inter 200–700, mixing bold / regular / light (name: **KHÁNH** bold + NGÔ light).
-- Homepage: 86%-height hero (still slideshow until a reel exists), grid below, filters (filter changes crossfade straight between layouts).
+- Homepage: 86%-height hero, grid below, filters (filter changes crossfade straight between layouts). **Hero = montage (Dec 1, 2026, Khánh, replacing the 5-still slideshow):** three rows of stills from every visible project, drifting sideways forever (middle row the other way), 3px gaps, each still at its own shape (`--r`). Projects are interleaved round-robin so neighbours differ; each gives its first N stills (Site settings `hero_per_project`, default 6; ~90 stills). Each row holds its stills twice for a seamless loop (CSS `m-drift` to −50%); site.js sets every row's duration from its width so all drift at 28px/s, offsets the rows' start, and pauses them when the hero is off screen; reduced motion = still. First 4 per row load straight away, the rest lazily. `hero_stills` is now only the link-preview image; `hero_reel` (if set) still replaces the montage.
 - Projects open in an **iOS-6-folder drawer** under the clicked row (notch points at the thumbnail). The URL changes to /work/<slug>/.
   Opening that URL directly renders the homepage with the drawer already open (dedicated HTML per project for sharing and SEO).
 - Selected project: thin frame; other thumbnails dim to ~28% and greyed, their text faded.
@@ -93,7 +93,6 @@ All 501 photos compared by file content and by picture (16×16 difference hash).
 - Missing video links: 3+1, Xin Cam On Toi Se Kien, Ne Lähtee, Rebels, The Story Of (not found publicly on Dec 1; ask Khánh).
 - Vietnamese About text, and the new About sections EN + VI (drafted by Claude), need Khánh's review; project titles with diacritics?
 - Vietnamese project notes (`bts_notes_vi`, all 16 projects with notes) and the Skoda / Bế Em Qua Thềm descriptions (`summary`, `summary_vi`) were translated/drafted by Claude on Dec 1: need Khánh's review. When an English note changes, update the Vietnamese one too. Skoda and Bế Em have no behind-the-scenes note yet (cameras, lenses, lighting: only from Khánh).
-- Hero slideshow: lead with darker stills that crop well on phones.
 - Colour grading as a second service?
 - The GitHub repo is currently **public** (anyone can read it; no secrets are in it). Khánh can switch it to private in GitHub → Settings if he wants.
 - Launch: **done Dec 1, 2026** (domain attached, www → root redirect). All 16 old Squarespace URLs (`/work/<slug>`, from its sitemap) exist on the new site; `/home` and `/work` redirect (`_redirects`). Khánh submitted `https://kngoart.com/sitemap.xml` in Google Search Console and requested a crawl of the homepage on Dec 1 (PageSpeed mobile that day: 96 performance, 100 SEO). Still to do: request indexing of /about/ and /vi/about/, check indexing after a few days, then cancel the Squarespace *website* plan (not the domain); later transfer the domain to Cloudflare Registrar (~€10/yr vs ~€20).

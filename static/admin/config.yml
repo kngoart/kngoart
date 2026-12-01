@@ -140,9 +140,10 @@ collections:
           - { name: role_vi, label: "Title (VI)", widget: string }
           - { name: base_en, label: "Location line (EN)", widget: string }
           - { name: base_vi, label: "Location line (VI)", widget: string }
-          - { name: hero_reel, label: "Homepage reel (Vimeo link or .mp4 URL)", widget: string, required: false, hint: "Leave empty to show the still slideshow below." }
+          - { name: hero_reel, label: "Homepage reel (Vimeo link or .mp4 URL)", widget: string, required: false, hint: "Leave empty to show the montage of project stills." }
+          - { name: hero_per_project, label: "Stills per project in the homepage montage", widget: number, value_type: int, min: 1, max: 40, default: 6, required: false, hint: "The homepage top shows rows of stills from every project, drifting sideways. Each project gives its first N stills (in Arrange photos order). Hidden projects are left out." }
           - name: hero_stills
-            label: "Homepage slideshow stills (used when no reel)"
+            label: "Link-preview image (the first one is used when the homepage is shared)"
             widget: list
             field: { name: image, label: Still, widget: image }
           - { name: email, label: Email, widget: string }

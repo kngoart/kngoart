@@ -274,6 +274,23 @@ const personLD = {
 };
 
 // ---------- pages ----------
+// Homepage montage (Dec 1, 2026, Khánh): instead of a slideshow, three rows of stills from every project drift
+// sideways without end (rows alternate direction). Projects are interleaved so neighbours come from different films;
+// each project gives its first N stills (Site settings → "Stills per project in the montage", default 6).
+const MONTAGE_ROWS = 3;
+function montage() {
+  const per = Math.max(1, Number(S.hero_per_project) || 6);
+  const lists = projects.map((p) => (p.stills || []).filter((u) => u && fs.existsSync(path.join(ROOT, u.replace(/^\//, '')))).slice(0, per));
+  const items = [];
+  for (let k = 0; lists.some((l) => l[k]); k++) lists.forEach((l) => { if (l[k]) items.push(l[k]); });
+  if (!items.length) return '';
+  const rows = Array.from({ length: MONTAGE_ROWS }, () => []);
+  items.forEach((u, i) => rows[i % MONTAGE_ROWS].push(u));
+  const tile = (u, eager) => { const d = dims(u); const r = d ? d.w / d.h : 16 / 9;
+    return `<span class="m-tile" style="--r: ${r.toFixed(4)}">${img(u, { alt: '', sizes: `calc(29vh * ${r.toFixed(3)})`, eager: eager ? 'now' : false, w: 960 })}</span>`; };
+  // each row holds its stills twice, so the loop has no seam; only the first copy is eager / read out
+  return `<div class="montage" aria-hidden="true">${rows.map((row, ri) => `<div class="m-row${ri % 2 ? ' is-rev' : ''}"><div class="m-track">${row.map((u, i) => tile(u, i < 4)).join('')}${row.map((u) => tile(u, false)).join('')}</div></div>`).join('')}</div>`;
+}
 function hero(lang, asHome = true) {
   const t = T[lang];
   const reel = videoInfo(S.hero_reel || '');
@@ -284,7 +301,7 @@ function hero(lang, asHome = true) {
     media = `<iframe class="hero-video" src="https://player.vimeo.com/video/${reel.id}?background=1&dnt=1" title="Showreel" allow="autoplay; fullscreen" tabindex="-1"></iframe>`;
   } else {
     // only the first slide loads with the page; the others wait (data-src) until it has loaded, see site.js
-    media = (S.hero_stills || []).map((u, i) => `<div class="hero-slide${i === 0 ? ' is-on' : ''}">${i === 0 ? img(u, { eager: true, alt: '' }) : img(u, { alt: '' }).replace(' src=', ' data-src=').replace(' srcset=', ' data-srcset=')}</div>`).join('\n');
+    media = montage();
   }
   return `<section class="hero" aria-label="Showreel">
   <div class="hero-media">${media}</div>

@@ -51,16 +51,15 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
 
-  // ---------- hero slideshow (until a reel is set) ----------
-  const slides = [...document.querySelectorAll('.hero-slide')];
-  // slides 2+ are fetched only once the page (and the first slide) has loaded, so they don't compete with it
-  const wake = () => document.querySelectorAll('.hero-slide img[data-src]').forEach((im) => {
-    if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); im.removeAttribute('data-srcset');
-  });
-  if (document.readyState === 'complete') setTimeout(wake, 300); else addEventListener('load', () => setTimeout(wake, 300), { once: true });
-  if (slides.length > 1 && !reduce) {
-    let i = 0;
-    setInterval(() => { slides[i].classList.remove('is-on'); i = (i + 1) % slides.length; slides[i].classList.add('is-on'); }, 6000);
+  // ---------- homepage montage: steady drift speed, paused when out of sight ----------
+  const montageEl = document.querySelector('.montage');
+  if (montageEl) {
+    const SPEED = 28;                                          // px per second, the same on every row and screen
+    const tune = () => montageEl.querySelectorAll('.m-track').forEach((t) => { const half = t.scrollWidth / 2; if (half) t.style.setProperty('--dur', `${(half / SPEED).toFixed(1)}s`); });
+    tune(); addEventListener('load', tune, { once: true }); addEventListener('resize', () => { clearTimeout(tune.t); tune.t = setTimeout(tune, 200); });
+    new IntersectionObserver(([e]) => montageEl.classList.toggle('is-paused', !e.isIntersecting)).observe(montageEl);
+    // start each row at a different point, so the three rows don't line up
+    montageEl.querySelectorAll('.m-track').forEach((t, k) => { t.style.animationDelay = `${-(k * 37 + 11)}s`; });
   }
 
   // ---------- film player: warm up early, start without a black gap ----------
