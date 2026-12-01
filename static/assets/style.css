@@ -609,13 +609,11 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .album .still.is-more .album-cap { display: none; }
 @media (hover: hover) and (pointer: fine) { .album .still.is-more:hover img { filter: blur(6px) brightness(.55); transform: scale(1.1); } }
 
-/* Phones / touch screens (Dec 1, 2026: scrolling felt laggy): no live background blur under the header (it had to
-   be redrawn every frame over the moving montage) – a slightly stronger tint instead – and no eased header
-   transitions (they only smooth mouse-wheel steps; touch scrolling is smooth already). */
+/* Phones / touch screens: the frosted blur stays (Khánh), but without eased transitions (they only smooth
+   mouse-wheel steps; touch scrolling is smooth already) and with the blur strength changed in small steps
+   (site.js rounds --wm to 0.05 on touch screens), so it isn't re-rendered at a new strength on every frame. */
 @media (hover: none), (pointer: coarse) {
-  .site-header, .site-header.is-solid { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: none !important; }
-  .site-header.has-hero { background: rgba(12,12,11, calc(.9 * var(--wm, 0))); }
-  .site-header.is-solid { background: rgba(12,12,11,.94); }
+  .site-header { transition: none !important; }
 }
 /* "See less" under the opened album: quiet text button, same type as the "See more" label */
 .album-less { display: block; margin: 26px auto 0; padding: 8px 14px; font-size: 12px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: rgba(232,229,222,.7); transition: color .25s; }

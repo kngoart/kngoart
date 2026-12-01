@@ -38,6 +38,7 @@
   // scroll itself: reading layout inside a scroll frame, right after the montage has moved, forced a full layout
   // every frame, which phones felt as lag. Scrolling only reads scrollY and writes when something changes.
   let wmRaf = 0, geo = { end: 20, start: 10 }, lastP = -1, lastSolid = null;
+  const coarse = matchMedia('(hover: none), (pointer: coarse)').matches;
   const measureHero = () => {
     const y = window.scrollY, e = hero ? hero.offsetHeight - 80 : 20;
     geo = { end: e, start: Math.min(e - 1, heroName ? heroName.getBoundingClientRect().top + y - header.offsetHeight : e * 0.5) };
@@ -47,7 +48,8 @@
     if (solid !== lastSolid) { header.classList.toggle('is-solid', solid); lastSolid = solid; }
     if (hero && !wmRaf) wmRaf = requestAnimationFrame(() => {
       wmRaf = 0;
-      const p = Math.min(1, Math.max(0, (window.scrollY - geo.start) / (geo.end - geo.start)));
+      let p = Math.min(1, Math.max(0, (window.scrollY - geo.start) / (geo.end - geo.start)));
+      if (coarse) p = Math.round(p * 20) / 20;               // touch screens: blur / tint change in 5% steps
       if (Math.abs(p - lastP) < 0.004 && !(p === 0 || p === 1) ) return;
       if (p === lastP) return;
       lastP = p;
