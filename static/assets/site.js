@@ -89,7 +89,7 @@
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (visible) rows.forEach((r) => {
         if (!r.drag) {
-          r.f += ((reduce ? 0 : 1) - r.f) * Math.min(1, dt * 4);                // keeps drifting, even under the pointer (Khánh)
+          r.f += ((reduce ? 0 : r.hover ? 0.4 : 1) - r.f) * Math.min(1, dt * 3);   // under the pointer: eases to 40%, never stops (Khánh)
           r.x += (r.dir * SPEED * r.f + r.v) * dt;
           // sideways trackpad scrolling is eased in over a few frames rather than jumped, so it glides
           if (r.pend) { const step = r.pend * Math.min(1, dt * 12); r.x += step; r.pend -= step; if (Math.abs(r.pend) < 0.1) r.pend = 0; }
