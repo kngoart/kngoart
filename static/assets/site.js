@@ -51,11 +51,17 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
 
-  // ---------- About album: "Show all" only when there's more than 3 rows' worth on this screen ----------
+  // ---------- About album: 3 rows, the last tile blurred with "+N / See more" (Khánh, replaces the Show all button) ----------
   const albumMore = () => document.querySelectorAll('.album').forEach((al) => {
-    const grid = al.querySelector('.album-grid'), btn = al.querySelector('.album-more'); if (!grid || !btn) return;
-    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 4;
-    btn.hidden = grid.children.length <= cols * 3;
+    const grid = al.querySelector('.album-grid'); if (!grid) return;
+    const tiles = [...grid.children];
+    tiles.forEach((t) => { t.classList.remove('is-more'); delete t.dataset.more; });
+    if (al.classList.contains('is-open')) return;
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 4, shown = cols * 3;
+    if (tiles.length <= shown) { al.classList.add('is-open'); return; }       // everything fits: nothing to expand
+    const last = tiles[shown - 1];
+    last.classList.add('is-more'); last.dataset.more = `+${tiles.length - shown + 1}`;
+    last.dataset.moreLabel = document.documentElement.lang === 'vi' ? 'Xem thêm' : 'See more';
   });
   albumMore(); addEventListener('resize', () => { clearTimeout(albumMore.t); albumMore.t = setTimeout(albumMore, 150); });
 
@@ -257,16 +263,9 @@
       setTimeout(() => { copy.textContent = KN.copy; copy.classList.remove('is-done'); }, 2000);
       return;
     }
-    const more = e.target.closest('.album-more');
-    if (more) {
-      const album = more.closest('.album');
-      const open = album.classList.toggle('is-open');
-      more.setAttribute('aria-expanded', open);
-      more.textContent = open ? more.dataset.less : more.dataset.more;
-      // folding back up: keep the button in view instead of leaving the reader far below the album
-      if (!open && more.getBoundingClientRect().top < 0) more.scrollIntoView({ block: 'center' });
-      return;
-    }
+    // the blurred last tile opens the rest of the album instead of the lightbox
+    const moreTile = e.target.closest('.still.is-more');
+    if (moreTile) { const al = moreTile.closest('.album'); al.classList.add('is-open'); albumMore(); return; }
     const still = e.target.closest('.still');
     if (still) openLightbox(still);
   });

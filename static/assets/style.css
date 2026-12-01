@@ -601,3 +601,11 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
   .album:not(.is-open) .album-grid .still:nth-child(n + 7) { display: none; }
   .album.is-open .album-grid .still:nth-child(n + 7) { animation: album-in .5s ease both; }
 }
+/* About album: the last tile of the 3 rows is dimmed and blurred, with "+N / See more" on it; a tap opens the rest */
+.album .still.is-more { cursor: pointer; }
+.album .still.is-more img { filter: blur(6px) brightness(.4); transform: scale(1.08); }
+.album .still.is-more::before, .album .still.is-more::after { position: absolute; left: 0; right: 0; text-align: center; color: #fff; pointer-events: none; z-index: 1; }
+.album .still.is-more::before { content: attr(data-more); top: 50%; transform: translateY(-62%); font-size: clamp(24px, 2.6vw, 38px); font-weight: 300; letter-spacing: .02em; }
+.album .still.is-more::after { content: attr(data-more-label); top: 50%; transform: translateY(85%); font-size: 11px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: rgba(255,255,255,.85); }
+.album .still.is-more .album-cap { display: none; }
+@media (hover: hover) and (pointer: fine) { .album .still.is-more:hover img { filter: blur(6px) brightness(.55); transform: scale(1.1); } }

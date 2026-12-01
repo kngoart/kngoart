@@ -496,7 +496,6 @@ ${album.length ? `<section class="about-bts">
   <div class="about-bts-head"><h2 class="label">${t.from_set}</h2><p>${esc(L(A, 'bts_intro', lang))}</p></div>
   <div class="album" data-album>
     <div class="album-grid">${bts}</div>
-    ${album.length > 6 ? `<button class="album-more" aria-expanded="false" data-more="${esc(t.show_all(album.length))}" data-less="${esc(t.show_less)}">${esc(t.show_all(album.length))}</button>` : ''}
   </div>
 </section>` : ''}
 <section class="contact" id="contact">
