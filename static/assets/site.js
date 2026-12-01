@@ -190,8 +190,8 @@
   document.addEventListener('keydown', (e) => {
     if (lb && !lb.hidden) {
       if (e.key === 'Escape') lbClose();
-      if (e.key === 'ArrowRight') lbShow(lbCur + 1);
-      if (e.key === 'ArrowLeft') lbShow(lbCur - 1);
+      if (e.key === 'ArrowRight') lbShow(lbCur + 1, 1);
+      if (e.key === 'ArrowLeft') lbShow(lbCur - 1, -1);
     } else if (e.key === 'Escape' && drawer) run(() => closeDrawer(true));
   });
 
