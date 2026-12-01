@@ -469,7 +469,8 @@
       let n = nextNumber(f); const width = Math.max(2, String(n + files.length - 1).length);
       const jobs = files.map((file) => {
         let ext = (file.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase(); if (ext === '.jpeg') ext = '.jpg';
-        return { file, path: `${dir}/${pre}_${TYPE[f]}_${String(n++).padStart(width, '0')}${ext}` };
+        let path; do { path = `${dir}/${pre}_${TYPE[f]}_${String(n++).padStart(width, '0')}${ext}`; } while (repoFiles.has(path) || pending.has(path));   // never overwrite a file
+        return { file, path };
       });
       let next = 0, done = 0;
       await Promise.all(Array.from({ length: Math.min(3, jobs.length) }, async () => {
