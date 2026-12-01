@@ -681,3 +681,47 @@
     placeNotch();
   });
 })();
+
+// ---------- About: clients line. With a mouse, one name is always lit: the one at the pointer ----------
+(() => {
+  const line = document.querySelector('.marquee');
+  if (!line) return;
+  const names = [...line.querySelectorAll('li > :first-child')];
+  let x = 0, y = 0, on = null, raf = 0;
+  // checked every frame because the names move under a resting pointer; the nearest name wins, so each one's area
+  // reaches the middle of the gap on both sides and there is never a spot with nothing selected
+  const pick = () => {
+    let best = null, least = Infinity;
+    for (const el of names) {
+      const r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      const d = Math.max(r.left - x, 0, x - r.right) + 1e4 * Math.max(r.top - y, 0, y - r.bottom); // row first (wrapped list)
+      if (d < least) { least = d; best = el; }
+    }
+    if (best !== on) {
+      on?.classList.remove('is-on'); best?.classList.add('is-on'); on = best;
+      line.style.cursor = on?.tagName === 'A' ? 'pointer' : '';
+    }
+    raf = requestAnimationFrame(pick);
+  };
+  const stop = () => {
+    cancelAnimationFrame(raf); raf = 0;
+    on?.classList.remove('is-on'); on = null;
+    line.classList.remove('is-pointing'); line.style.cursor = '';
+  };
+  const track = (e) => {
+    if (e.pointerType !== 'mouse') return stop();
+    x = e.clientX; y = e.clientY;
+    line.classList.add('is-pointing');
+    if (!raf) pick();
+  };
+  line.addEventListener('pointerenter', track);
+  line.addEventListener('pointermove', track);
+  line.addEventListener('pointerdown', track);
+  line.addEventListener('pointerleave', stop);
+  // a click between two names opens the lit one
+  line.addEventListener('click', (e) => {
+    if (e.target.closest('a') || on?.tagName !== 'A') return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(on.href, '_blank', 'noopener'); else on.click();
+  });
+})();
