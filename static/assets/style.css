@@ -258,9 +258,12 @@ i { font-style: normal; }
   linear-gradient(to top, rgba(12,12,11,.55) 0%, rgba(12,12,11,0) 5%); }
 /* legibility comes mostly from a close shadow on the letters themselves, not from darkening the photos */
 .hero-text { text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 0 14px rgba(0,0,0,.55), 0 0 32px rgba(0,0,0,.35); }
+/* phones (Dec 1, Khánh: the name read less well than on a laptop, where the stills sit dimmed): a slightly deeper,
+   wider shade behind the text, and the stills a touch dimmer overall */
 @media (max-width: 760px) { .hero::after { background:
-  radial-gradient(ellipse 80% 26% at 10% 92%, rgba(12,12,11,.5) 0%, rgba(12,12,11,.22) 55%, rgba(12,12,11,0) 100%),
-  linear-gradient(to top, rgba(12,12,11,.55) 0%, rgba(12,12,11,0) 5%); } }
+  radial-gradient(ellipse 100% 34% at 10% 92%, rgba(12,12,11,.68) 0%, rgba(12,12,11,.34) 55%, rgba(12,12,11,0) 100%),
+  linear-gradient(to top, rgba(12,12,11,.6) 0%, rgba(12,12,11,0) 6%); } }
+@media (hover: none), (pointer: coarse) { .m-tile img { filter: brightness(.82); } }
 .hero-text .hero-title .name { text-transform: uppercase; letter-spacing: 0.01em; margin-top: 0; color: var(--fg); }
 
 /* hero title can be an <h1> (home) or <p> (project links) */
