@@ -569,13 +569,13 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .lightbox .lb-ghost { position: fixed; margin: 0; max-width: none; max-height: none; object-fit: contain; transform: none; transition: none; pointer-events: none; z-index: 1; }
 
 /* homepage montage (Dec 1, 2026): rows of stills drifting sideways forever; odd rows the other way */
-.montage { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 3px; --mrow: calc((86svh - 6px) / 3); }
+.montage { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 0; --mrow: calc(86svh / 3); }
 .m-row { flex: 1; overflow: hidden; }
-.m-track { display: flex; gap: 3px; height: 100%; width: max-content; animation: m-drift var(--dur, 400s) linear infinite; will-change: transform; }
+.m-track { display: flex; gap: 0; height: 100%; width: max-content; animation: m-drift var(--dur, 400s) linear infinite; will-change: transform; }
 .m-row.is-rev .m-track { animation-direction: reverse; }
 .m-tile { flex: none; height: 100%; aspect-ratio: var(--r); background: #111; overflow: hidden; }
 .m-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @keyframes m-drift { to { transform: translateX(-50%); } }
 .montage.is-paused .m-track { animation-play-state: paused; }
-@media (max-width: 760px) { .montage { --mrow: calc((86svh - 6px) / 3); } }
 @media (prefers-reduced-motion: reduce) { .m-track { animation: none; } }
+.m-tile img:not([src]) { visibility: hidden; }   /* not fetched yet: no empty-image outline, just the dark tile */
