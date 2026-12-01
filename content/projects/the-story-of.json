@@ -2,11 +2,12 @@
   "title": "The Story Of",
   "slug": "the-story-of",
   "order": 16,
-  "featured": true,
+  "featured": false,
   "in_category": true,
   "role": "Cinematographer",
   "category": "Short Fiction, Experimental",
   "location": "Finland",
+  "year": "",
   "video": "",
   "thumbnail": "/images/projects/The Story Of/Stills/TheStoryOf_Stills_01.jpg",
   "stills": [
@@ -23,7 +24,10 @@
     "/images/projects/The Story Of/Stills/TheStoryOf_Stills_11.jpg",
     "/images/projects/The Story Of/Stills/TheStoryOf_Stills_12.jpg"
   ],
+  "summary": "",
+  "summary_vi": "",
   "bts_notes": "In this project, we used the Panasonic EVA-1 as the main camera, paired with the Samyang CineDS lens pack. In addition, we also shot a portion of the film on the Krasnogorsk-3 with Kodak Vision3 50D 16mm film. As for lighting, it was very minimal and we mostly used natural light and shape them with negs and bounces. There was, however, on the “dark space” scene, we shot it in a closed set and had theatre lights as the main sources and filled the room with smoke. We also had a bluescreen shot where we bounced 2 1K tungsten as key, albeit it would be better if we had more powerful lamps.",
+  "bts_notes_vi": "",
   "bts_images": [
     "/images/projects/The Story Of/BTS/TheStoryOf_BTS_01.jpg",
     "/images/projects/The Story Of/BTS/TheStoryOf_BTS_02.jpg",
@@ -32,7 +36,5 @@
     "/images/projects/The Story Of/BTS/TheStoryOf_BTS_05.jpg",
     "/images/projects/The Story Of/BTS/TheStoryOf_BTS_06.jpg"
   ],
-  "credits": "produced by: Mariia Solodiankina, Academy of Moving People and Images\nstarring: Eeva Putro, Mitra Matouf, Riikka Erica, Sara Salmani, Sarah Puukka, Janina Taurinen\ndirector: Mariia Solodiankina\nline producer: Sam Boateng\nassistant director: Zahrah Ehsan\ncamera assistant: Kardo Shiwan\nsound recordist: Shamsil Balkis\ngaffer: Teresa Siltanen\ncolorist: Hannu Käki\npre-mix: Toni Teivaala\nfinal-mix: Ville Kuukka",
-  "summary_vi": "",
-  "bts_notes_vi": ""
+  "credits": "produced by: Mariia Solodiankina, Academy of Moving People and Images\nstarring: Eeva Putro, Mitra Matouf, Riikka Erica, Sara Salmani, Sarah Puukka, Janina Taurinen\ndirector: Mariia Solodiankina\nline producer: Sam Boateng\nassistant director: Zahrah Ehsan\ncamera assistant: Kardo Shiwan\nsound recordist: Shamsil Balkis\ngaffer: Teresa Siltanen\ncolorist: Hannu Käki\npre-mix: Toni Teivaala\nfinal-mix: Ville Kuukka"
 }
