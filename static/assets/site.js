@@ -53,6 +53,11 @@
 
   // ---------- hero slideshow (until a reel is set) ----------
   const slides = [...document.querySelectorAll('.hero-slide')];
+  // slides 2+ are fetched only once the page (and the first slide) has loaded, so they don't compete with it
+  const wake = () => document.querySelectorAll('.hero-slide img[data-src]').forEach((im) => {
+    if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); im.removeAttribute('data-srcset');
+  });
+  if (document.readyState === 'complete') setTimeout(wake, 300); else addEventListener('load', () => setTimeout(wake, 300), { once: true });
   if (slides.length > 1 && !reduce) {
     let i = 0;
     setInterval(() => { slides[i].classList.remove('is-on'); i = (i + 1) % slides.length; slides[i].classList.add('is-on'); }, 6000);
@@ -180,6 +185,8 @@
       // album photos show their project and position; project pages stay caption-free
       if (lbCap) { const c = lbItems[lbCur].dataset.cap; const inAlbum = lbItems[lbCur].closest('[data-album]'); lbCap.textContent = inAlbum ? `${c ? c + '  ·  ' : ''}${lbCur + 1} / ${lbItems.length}` : ''; }
       requestAnimationFrame(() => lbImg.classList.remove('is-loading'));
+      // fetch the photos either side, so the next arrow / swipe shows at once
+      [lbCur + 1, lbCur - 1].forEach((k) => { const it = lbItems[(k + lbItems.length) % lbItems.length]; if (it && it !== lbItems[lbCur]) new Image().src = it.dataset.full; });
     };
     pre.src = src;
   };

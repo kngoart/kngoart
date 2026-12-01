@@ -1,7 +1,8 @@
 // Makes smaller WebP copies of every photo in images/ so each screen downloads only the size it needs.
 // Run by the "Make image sizes" GitHub Action (needs `npm i sharp`); build.mjs uses whatever copies exist.
-//   images/projects/Lang/Stills/Lang_Stills_01.jpg → img-sizes/projects/Lang/Stills/Lang_Stills_01-640.webp, -1280.webp, -1920.webp
-// Copies are only made below the original's width, are rebuilt when the original changes,
+//   images/projects/Lang/Stills/Lang_Stills_01.jpg → img-sizes/projects/Lang/Stills/Lang_Stills_01-640.webp, -1280, -1920, -2560
+// The site never sends an original (they can be 10 MB+): each step is made at min(step, original width), and the
+// steps stop once one reaches the original's width, so the biggest copy is the full-size WebP. Copies are rebuilt when the original changes,
 // and are deleted when their original is gone (moved, renamed or deleted in /admin).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +12,7 @@ import sharp from 'sharp';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SRC = path.join(ROOT, 'images');
 const OUT = path.join(ROOT, 'img-sizes');
-const WIDTHS = [640, 1280, 1920];
+const WIDTHS = [640, 1280, 1920, 2560];
 const QUALITY = 80;
 
 const walk = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
@@ -25,7 +26,11 @@ const variant = (rel, w) => path.join(OUT, rel.replace(/\.[^.]+$/, '') + `-${w}.
 const MAN = path.join(OUT, 'manifest.json');
 const old = fs.existsSync(MAN) ? JSON.parse(fs.readFileSync(MAN, 'utf8')) : {};
 const man = {};
-const keep = new Set([MAN]);
+// dims.json: each photo's displayed size (after its camera rotation), for width/height and srcset in build.mjs
+const DIMS = path.join(OUT, 'dims.json');
+const oldDims = fs.existsSync(DIMS) ? JSON.parse(fs.readFileSync(DIMS, 'utf8')) : {};
+const dims = {};
+const keep = new Set([MAN, DIMS]);
 let made = 0;
 
 for (const file of walk(SRC).filter((f) => /\.(jpe?g|png|webp)$/i.test(f))) {
@@ -34,21 +39,24 @@ for (const file of walk(SRC).filter((f) => /\.(jpe?g|png|webp)$/i.test(f))) {
   const hash = crypto.createHash('md5').update(fs.readFileSync(file)).digest('hex');
   const same = old[key] === hash;
   man[key] = hash;
-  let width;
-  for (const w of WIDTHS) {
-    const out = variant(rel, w);
-    if (same && fs.existsSync(out)) { keep.add(out); continue; }
-    width ??= (await sharp(file).metadata()).width;
-    if (w >= width) continue; // the original is already this small: the site uses it directly
-    fs.mkdirSync(path.dirname(out), { recursive: true });
-    await sharp(file).rotate().resize({ width: w }).webp({ quality: QUALITY }).toFile(out);
+  let d = same && oldDims[key];
+  if (!d) { const m = await sharp(file).metadata(); d = (m.orientation || 1) >= 5 ? [m.height, m.width] : [m.width, m.height]; }
+  dims[key] = d;
+  const width = d[0];
+  for (let i = 0; i < WIDTHS.length; i++) {
+    if (i && WIDTHS[i - 1] >= width) break;            // the previous copy is already full size
+    const w = WIDTHS[i], out = variant(rel, w);
     keep.add(out);
+    if (same && fs.existsSync(out)) continue;
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    await sharp(file).rotate().resize({ width: Math.min(w, width) }).webp({ quality: QUALITY }).toFile(out);
     made++;
   }
 }
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(MAN, JSON.stringify(man, null, 0).replace(/,"/g, ',\n"') + '\n');
+fs.writeFileSync(DIMS, JSON.stringify(dims, null, 0).replace(/,"/g, ',\n"') + '\n');
 let removed = 0;
 for (const f of walk(OUT)) if (!keep.has(f)) { fs.rmSync(f); removed++; }
 // tidy empty folders left behind

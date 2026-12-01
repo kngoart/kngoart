@@ -56,6 +56,8 @@ const dimCache = new Map();
 function dims(u) {
   if (!u || /^https?:/.test(u)) return null;
   if (dimCache.has(u)) return dimCache.get(u);
+  const known = DIMS[imgKey(u)];                       // measured by the image-sizes Action (camera rotation applied)
+  if (known) { const r = { w: known[0], h: known[1] }; dimCache.set(u, r); return r; }
   let r = null;
   try {
     const b = fs.readFileSync(path.join(ROOT, u.replace(/^\//, '')));
@@ -91,15 +93,30 @@ const href = (u) => (/^https?:/.test(u) ? u : encodeURI(u));
 const SIZES_DIR = path.join(ROOT, 'img-sizes');
 const SIZES = fs.existsSync(path.join(SIZES_DIR, 'manifest.json')) ? JSON.parse(fs.readFileSync(path.join(SIZES_DIR, 'manifest.json'), 'utf8')) : {};
 const imgKey = (u) => (u && !/^https?:/.test(u) ? u.replace(/^\/?images\//, '') : null);
+const DIMS = fs.existsSync(path.join(SIZES_DIR, 'dims.json')) ? JSON.parse(fs.readFileSync(path.join(SIZES_DIR, 'dims.json'), 'utf8')) : {};
 const vq = (u) => { const h = SIZES[imgKey(u)]; return h ? `?v=${h.slice(0, 8)}` : ''; };
-function srcsetFor(u) {
+// WebP copies for a photo: [[url, width], …] smallest first. Each step is min(step, original width) and the steps
+// stop at the original's width, so once the Action has run the last copy IS the full-size photo and the original
+// (often 5–12 MB) is never sent. Until then (fresh upload) the original stays in as the biggest choice.
+const STEPS = [640, 1280, 1920, 2560];
+function copiesFor(u) {
   const k = imgKey(u); const d = dims(u);
-  if (!k || !SIZES[k] || !d) return '';
-  const base = k.replace(/\.[^.]+$/, '');
-  const list = [640, 1280, 1920].filter((w) => w < d.w && fs.existsSync(path.join(SIZES_DIR, `${base}-${w}.webp`)))
-    .map((w) => `${encodeURI(`/img-sizes/${base}-${w}.webp`)}${vq(u)} ${w}w`);
-  return list.length ? [...list, `${href(u)}${vq(u)} ${d.w}w`].join(', ') : '';
+  if (!k || !SIZES[k] || !d) return { list: [], full: false };
+  const b = k.replace(/\.[^.]+$/, ''), list = [];
+  for (const w of STEPS) {
+    if (list.length && list[list.length - 1][1] >= d.w) break;
+    if (!fs.existsSync(path.join(SIZES_DIR, `${b}-${w}.webp`))) continue;
+    list.push([`${encodeURI(`/img-sizes/${b}-${w}.webp`)}${vq(u)}`, Math.min(w, d.w)]);
+  }
+  return { list, full: list.length > 0 && list[list.length - 1][1] >= Math.min(d.w, STEPS[STEPS.length - 1]) };
 }
+function srcsetFor(u) {
+  const { list, full } = copiesFor(u); const d = dims(u);
+  if (!list.length) return '';
+  return [...list.map(([x, w]) => `${x} ${w}w`), ...(full ? [] : [`${href(u)}${vq(u)} ${d.w}w`])].join(', ');
+}
+// what goes in src (browsers without srcset, and the first guess): the ~1280 copy, never the original
+const srcFor = (u) => { const { list } = copiesFor(u); return list.length ? (list.find(([, w]) => w >= 1280) || list[list.length - 1])[0] : href(u) + vq(u); };
 function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 } = {}) {
   if (!u) return '';
   const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
@@ -110,12 +127,13 @@ function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 }
   }
   const d = dims(u);
   const ss = srcsetFor(u);
-  return `<img class="${cls}" src="${esc(href(u) + vq(u))}"${ss ? ` srcset="${esc(ss)}"` : ''}${d ? ` width="${d.w}" height="${d.h}"` : ''} sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
+  return `<img class="${cls}" src="${esc(srcFor(u))}"${ss ? ` srcset="${esc(ss)}"` : ''}${d ? ` width="${d.w}" height="${d.h}"` : ''} sizes="${sizes}" alt="${esc(alt)}" ${load} decoding="async">`;
 }
 // smallest copy (the drawer background is shown blurred at 20%, so a small file is plenty)
 const smallUrl = (u) => { const k = imgKey(u); const f = k && k.replace(/\.[^.]+$/, '') + '-640.webp'; return f && SIZES[k] && fs.existsSync(path.join(SIZES_DIR, f)) ? encodeURI('/img-sizes/' + f) + vq(u) : fullUrl(u, 1000); };
 // full-size link for the lightbox: local images stay relative so they load from whatever address the site is on
-const fullUrl = (u, w = 2500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : href(u) + vq(u));
+// (lightbox) the biggest WebP copy (full size up to 2560px) instead of the original, which can be 10 MB+
+const fullUrl = (u, w = 2500) => { if (isSqs(u)) return `${u.split('?')[0]}?format=${w}w`; const { list, full } = copiesFor(u); return full ? list[list.length - 1][0] : href(u) + vq(u); };
 const imgUrl = (u, w = 1500) => (isSqs(u) ? `${u.split('?')[0]}?format=${w}w` : (u.startsWith('http') ? u : SITE + href(u)));
 
 function videoInfo(url = '') {
@@ -254,7 +272,8 @@ function hero(lang, asHome = true) {
   } else if (reel && reel.provider === 'vimeo') {
     media = `<iframe class="hero-video" src="https://player.vimeo.com/video/${reel.id}?background=1&dnt=1" title="Showreel" allow="autoplay; fullscreen" tabindex="-1"></iframe>`;
   } else {
-    media = (S.hero_stills || []).map((u, i) => `<div class="hero-slide${i === 0 ? ' is-on' : ''}">${img(u, { eager: i === 0, alt: '' })}</div>`).join('\n');
+    // only the first slide loads with the page; the others wait (data-src) until it has loaded, see site.js
+    media = (S.hero_stills || []).map((u, i) => `<div class="hero-slide${i === 0 ? ' is-on' : ''}">${i === 0 ? img(u, { eager: true, alt: '' }) : img(u, { alt: '' }).replace(' src=', ' data-src=').replace(' srcset=', ' data-srcset=')}</div>`).join('\n');
   }
   return `<section class="hero" aria-label="Showreel">
   <div class="hero-media">${media}</div>
