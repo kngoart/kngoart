@@ -120,6 +120,9 @@
     };
     requestAnimationFrame(frame);
 
+    // sideways enough to belong to the row: anything flatter than ~50° from horizontal (a slanted swipe counts as
+    // browsing the row; only a clearly vertical one scrolls the page)
+    const sideways = (dx, dy) => Math.abs(dx) * 1.2 >= Math.abs(dy);
     let suppressClick = false;
     rows.forEach((r) => {
       r.row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') r.hover = true; });
@@ -134,7 +137,7 @@
         const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
         if (d.pending) {
           if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-          if (Math.abs(dy) > Math.abs(dx)) { r.drag = null; return; }        // a vertical swipe: let the page scroll
+          if (!sideways(dx, dy)) { r.drag = null; return; }                 // a vertical swipe: let the page scroll
           d.pending = false; d.moved = true; r.row.classList.add('is-dragging');
           try { r.row.setPointerCapture(e.pointerId); } catch {}
         }
@@ -147,6 +150,17 @@
         r.drag = null; r.row.classList.remove('is-dragging');
       };
       r.row.addEventListener('pointerup', end); r.row.addEventListener('pointercancel', end);
+      // Touch (Dec 1, Khánh: a slanted swipe on the About gallery moved the row AND scrolled the page): the
+      // gesture's direction is judged once, at its start, with the same rule as the drag above; a sideways one
+      // blocks the page scroll for its whole length (non-passive touchmove, cancelled before scrolling starts).
+      let tAxis = null, tsx = 0, tsy = 0;
+      r.row.addEventListener('touchstart', (e) => { tAxis = null; tsx = e.touches[0].clientX; tsy = e.touches[0].clientY; }, { passive: true });
+      r.row.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - tsx, dy = e.touches[0].clientY - tsy;
+        if (tAxis === null) { if (Math.hypot(dx, dy) < 6) return; tAxis = sideways(dx, dy) ? 'x' : 'y'; }
+        if (tAxis === 'x' && e.cancelable) e.preventDefault();
+      }, { passive: false });
       // Sideways trackpad / shift+wheel scrolling moves the row. Each scroll gesture is judged once, at its start:
       // clearly sideways → the row takes it (eased, see the frame loop); otherwise the whole gesture belongs to the
       // page, so scrolling the page never stalls when the pointer passes over a still.
