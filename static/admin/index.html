@@ -19,24 +19,33 @@
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>
     Organize in folders
   </a>
+  <!-- "Arrange photos" button, shown while editing a project: bulk add / upload, drag to reorder stills and BTS photos -->
+  <a id="kn-photos" href="/admin/photos/" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
+    Arrange photos
+  </a>
   <style>
-    #kn-reorder, #kn-folders {
+    #kn-reorder, #kn-folders, #kn-photos {
       position: fixed; z-index: 2147483000; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom));
       display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;
       font: 600 14px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; text-decoration: none;
       color: #fff; background: #007aff; box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
     }
-    #kn-reorder[hidden], #kn-folders[hidden] { display: none; }
-    #kn-reorder svg, #kn-folders svg { width: 16px; height: 16px; }
-    @media (max-width: 767px) { #kn-reorder, #kn-folders { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+    #kn-reorder[hidden], #kn-folders[hidden], #kn-photos[hidden] { display: none; }
+    #kn-reorder svg, #kn-folders svg, #kn-photos svg { width: 16px; height: 16px; }
+    @media (max-width: 767px) { #kn-reorder, #kn-folders, #kn-photos { bottom: calc(84px + env(safe-area-inset-bottom)); } }
   </style>
   <script>
     (() => {
       const b = document.getElementById('kn-reorder');
       const f = document.getElementById('kn-folders');
+      const p = document.getElementById('kn-photos');
       const sync = () => {
         b.hidden = !/^#\/collections\/projects\/?(\?.*)?$/.test(location.hash);
         f.hidden = !/^#\/assets(\/|\?|$)/.test(location.hash);
+        const m = location.hash.match(/^#\/collections\/projects\/entries\/([^/?#]+)/);
+        p.hidden = !m;
+        if (m) p.href = `/admin/photos/?p=${m[1]}`;
       };
       addEventListener('hashchange', sync); sync();
     })();

@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Arrange photos · kngoart.com</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f2f2f7; --cell: #fff; --text: #000; --sub: #6c6c70; --sep: rgba(60, 60, 67, .2); --fill: rgba(118, 118, 128, .12);
+    --blue: #007aff; --red: #ff3b30; --gold: #ff9f0a; --bar: rgba(242, 242, 247, .82); --dim: rgba(0, 0, 0, .32);
+    --shadow: 0 10px 30px rgba(0, 0, 0, .16), 0 2px 6px rgba(0, 0, 0, .08);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000; --cell: #1c1c1e; --text: #fff; --sub: #98989f; --sep: rgba(84, 84, 88, .55); --fill: rgba(118, 118, 128, .24);
+      --blue: #0a84ff; --red: #ff453a; --gold: #ffb340; --bar: rgba(18, 18, 18, .8); --dim: rgba(0, 0, 0, .55);
+      --shadow: 0 10px 30px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .12);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; min-height: 100vh;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  a { color: var(--blue); text-decoration: none; }
+  [hidden] { display: none !important; }
+
+  /* top bar */
+  .bar {
+    position: sticky; top: 0; z-index: 20; height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+    background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: .5px solid var(--sep);
+  }
+  .bar h1 { margin: 0; font-size: 17px; font-weight: 600; max-width: 50vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar .back { justify-self: start; display: inline-flex; align-items: center; gap: 2px; }
+  .bar .back svg { width: 12px; height: 20px; }
+  .bar .save { justify-self: end; color: var(--blue); font-weight: 600; transition: opacity .2s; }
+  .bar .save:disabled { opacity: .35; cursor: default; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 12px 16px calc(96px + env(safe-area-inset-bottom)); }
+
+  /* Stills | Behind the scenes */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--fill); border-radius: 9px; padding: 2px; max-width: 420px; margin: 4px auto 14px; }
+  .seg button { padding: 7px 10px; border-radius: 7px; font-size: 14px; font-weight: 500; transition: background .2s; }
+  .seg button[aria-selected="true"] { background: var(--cell); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); font-weight: 600; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+  .tool { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 10px; background: var(--fill); color: var(--blue); font-size: 15px; font-weight: 500; }
+  .tool.primary { background: var(--blue); color: #fff; }
+  .tool svg { width: 17px; height: 17px; }
+  .tools .spacer { flex: 1; }
+  .hint { margin: 0 2px 12px; font-size: 13px; color: var(--sub); }
+
+  /* photo grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  @media (max-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 6px; } }
+  .tile {
+    position: relative; border-radius: 8px; overflow: hidden; background: var(--fill); aspect-ratio: 16 / 9;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; cursor: grab; touch-action: manipulation;
+  }
+  .grid.bts .tile { aspect-ratio: 1; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .tile .n { position: absolute; left: 5px; top: 5px; min-width: 20px; padding: 2px 6px; border-radius: 6px; font-size: 12px; font-weight: 600; text-align: center;
+    color: #fff; background: rgba(0, 0, 0, .55); font-variant-numeric: tabular-nums; }
+  .tile .badge { position: absolute; left: 5px; bottom: 5px; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, .55); }
+  .tile .badge.cover { background: var(--gold); color: #000; }
+  .tile .new { position: absolute; right: 5px; bottom: 5px; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 600; color: #fff; background: var(--blue); }
+  .tile.placeholder { opacity: .25; }
+  .tile .check { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: rgba(0, 0, 0, .25); display: none; }
+  .selecting .tile .check { display: block; }
+  .tile.sel .check { background: var(--blue) no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.3l2.6 2.6L10 3.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .tile.sel img { opacity: .7; }
+  .ghost { position: fixed; z-index: 50; pointer-events: none; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); scale: 1.06; opacity: .95; transition: scale .15s; }
+  .ghost img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .empty { text-align: center; color: var(--sub); padding: 48px 24px; font-size: 15px; border: 1.5px dashed var(--sep); border-radius: 12px; }
+
+  /* bottom bar while selecting */
+  .selbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: .5px solid var(--sep);
+  }
+  .selbar .n { font-size: 14px; color: var(--sub); }
+  .selbar .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .selbar button { color: var(--blue); font-size: 15px; padding: 6px 8px; }
+  .selbar button.danger { color: var(--red); }
+  .selbar button:disabled { opacity: .35; }
+
+  /* sheets */
+  .scrim { position: fixed; inset: 0; z-index: 40; background: var(--dim); opacity: 0; transition: opacity .25s; }
+  .scrim.on { opacity: 1; }
+  .sheet {
+    position: fixed; z-index: 41; left: 50%; bottom: 0; width: min(100%, 980px); max-height: 88vh; translate: -50% 100%;
+    display: flex; flex-direction: column; background: var(--bg); border-radius: 14px 14px 0 0; box-shadow: var(--shadow);
+    transition: translate .3s cubic-bezier(.2, .8, .2, 1);
+  }
+  .sheet.on { translate: -50% 0; }
+  .sheet header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 14px 16px 10px; }
+  .sheet header h2 { margin: 0; font-size: 17px; font-weight: 600; text-align: center; }
+  .sheet header .l { justify-self: start; color: var(--blue); }
+  .sheet header .r { justify-self: end; color: var(--blue); font-weight: 600; }
+  .sheet header .r:disabled { opacity: .35; }
+  .sheet .body { overflow: auto; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
+  .sheet .sub { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 0 2px 10px; font-size: 13px; color: var(--sub); }
+  .sheet .sub button { color: var(--blue); font-size: 14px; }
+  .pick .tile { cursor: pointer; }
+  .pick .tile .check { display: block; }
+
+  /* action menu for one photo */
+  .menu { position: fixed; z-index: 41; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); width: min(calc(100% - 24px), 420px); translate: -50% 120%;
+    transition: translate .28s cubic-bezier(.2, .8, .2, 1); display: grid; gap: 8px; }
+  .menu.on { translate: -50% 0; }
+  .menu .grp { background: var(--cell); border-radius: 14px; overflow: hidden; }
+  .menu .grp img { width: 100%; max-height: 38vh; object-fit: contain; display: block; background: #000; }
+  .menu .grp .cap { padding: 8px 14px; font-size: 12px; color: var(--sub); text-align: center; word-break: break-all; }
+  .menu button { display: block; width: 100%; padding: 15px; font-size: 17px; color: var(--blue); border-top: .5px solid var(--sep); }
+  .menu .grp button:first-of-type { border-top: 0; }
+  .menu .grp .cap + button { border-top: .5px solid var(--sep); }
+  .menu button.danger { color: var(--red); }
+  .menu button.cancel { font-weight: 600; background: var(--cell); border-radius: 14px; border: 0; }
+
+  .state { text-align: center; color: var(--sub); padding: 64px 24px; font-size: 15px; }
+  .state p { margin: 0 0 16px; }
+  .state .btn { display: inline-block; background: var(--blue); color: #fff; font-weight: 600; padding: 10px 18px; border-radius: 10px; }
+  .spinner { width: 22px; height: 22px; margin: 0 auto 12px; border: 2.5px solid var(--sep); border-top-color: var(--sub); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { rotate: 1turn; } }
+  .busy { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--dim); }
+  .busy > div { background: var(--cell); color: var(--text); padding: 18px 22px; border-radius: 14px; box-shadow: var(--shadow); font-size: 15px; text-align: center; min-width: 200px; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); translate: -50% 24px; opacity: 0; z-index: 70;
+    max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 14px; font-size: 15px; background: var(--cell); color: var(--text); box-shadow: var(--shadow);
+    transition: opacity .25s, translate .25s cubic-bezier(.2, .8, .2, 1); pointer-events: none;
+  }
+  .toast.on { opacity: 1; translate: -50% 0; }
+  .toast.err { color: var(--red); }
+  @media (prefers-reduced-motion: reduce) { .sheet, .menu, .scrim, .toast, .ghost { transition-duration: 0s !important; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="back" id="back" href="/admin/#/collections/projects">
+    <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Project
+  </a>
+  <h1 id="title">Photos</h1>
+  <button class="save" id="save" disabled>Save</button>
+</header>
+
+<main>
+  <div class="state" id="state"><div class="spinner"></div>Loading…</div>
+  <div id="view" hidden>
+    <div class="seg" role="tablist">
+      <button role="tab" data-f="stills" aria-selected="true">Stills <span id="cStills"></span></button>
+      <button role="tab" data-f="bts" aria-selected="false">Behind the scenes <span id="cBts"></span></button>
+    </div>
+    <div class="tools">
+      <button class="tool primary" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add photos</button>
+      <button class="tool" id="uploadBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>Upload new</button>
+      <span class="spacer"></span>
+      <button class="tool" id="sortBtn">Sort by name</button>
+      <button class="tool" id="selectBtn">Select</button>
+    </div>
+    <p class="hint" id="hint"></p>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<div class="selbar" id="selbar" hidden>
+  <span class="n" id="selN">0 selected</span>
+  <span class="acts">
+    <button id="selAll">Select all</button>
+    <button id="selFirst">Move to start</button>
+    <button id="selLast">Move to end</button>
+    <button id="selRemove" class="danger">Remove</button>
+    <button id="selDone"><b>Done</b></button>
+  </span>
+</div>
+
+<input type="file" id="fileInput" multiple accept="image/*" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const slug = new URLSearchParams(location.search).get('p') || '';
+  const FILE = `content/projects/${slug}.json`;
+  const FIELD = { stills: 'stills', bts: 'bts_images' };
+  const TYPE = { stills: 'Stills', bts: 'BTS' };
+  const IMG = /\.(jpe?g|png|webp|avif|gif)$/i;
+  let REPO = 'kngoart/kngoart', BRANCH = 'main', token = '';
+  let project = null;                       // the project JSON as loaded
+  let lists = { stills: [], bts: [] };      // current order (paths like /images/projects/X/Stills/a.jpg)
+  let saved = { stills: [], bts: [], thumbnail: '' };
+  let cover = '';                           // thumbnail
+  let tab = 'stills';
+  let repoFiles = new Map();                // repo path (images/...) → blob sha, for this project's folders
+  const pending = new Map();                // repo path → { sha, url } uploaded this session, committed on Save
+  let selecting = false; const selected = new Set();
+
+  // ---------- GitHub ----------
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function gh(path, opts = {}) {
+    for (let attempt = 0; ; attempt++) {
+      let res;
+      try {
+        res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+          cache: 'no-store', ...opts,
+          headers: { Authorization: `Bearer ${token}`, Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+        });
+      } catch (err) { if (attempt < 5) { await sleep(2000 * (attempt + 1)); continue; } throw err; }
+      if (res.ok) return opts.raw ? res.text() : res.json();
+      let limited = res.status === 429 || res.status >= 500;
+      if (res.status === 403) {
+        const txt = await res.clone().text().catch(() => '');
+        limited = res.headers.get('retry-after') != null || res.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(txt);
+      }
+      if (limited && attempt < 6) {
+        const ra = Number(res.headers.get('retry-after')), reset = Number(res.headers.get('x-ratelimit-reset'));
+        await sleep(Math.min(ra ? ra * 1000 : res.headers.get('x-ratelimit-remaining') === '0' && reset ? Math.max(1000, reset * 1000 - Date.now()) : 5000 * (attempt + 1), 90000));
+        continue;
+      }
+      const e = new Error(`GitHub said ${res.status}`); e.status = res.status; throw e;
+    }
+  }
+  const encPath = (p) => p.split('/').map(encodeURIComponent).join('/');
+  const readFile = (path, ref) => gh(`contents/${encPath(path)}?ref=${encodeURIComponent(ref)}`, { raw: true });
+
+  // ---------- paths ----------
+  const repoPath = (u) => u.replace(/^\//, '');                 // /images/a.jpg → images/a.jpg
+  const pubPath = (p) => '/' + p;                               // images/a.jpg → /images/a.jpg
+  const base = (p) => p.slice(p.lastIndexOf('/') + 1);
+  const dirOf = (p) => p.slice(0, p.lastIndexOf('/'));
+  const natural = (a, b) => base(a).localeCompare(base(b), undefined, { numeric: true, sensitivity: 'base' });
+  const titleCase = (s) => s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  const camel = (s) => s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+  // The project's folder: taken from photos it already uses, else from the naming rule (slug in title case)
+  function projectDir() {
+    const all = [cover, ...lists.stills, ...lists.bts, ...saved.stills, ...saved.bts].filter(Boolean);
+    for (const u of all) { const m = u.match(/^\/images\/projects\/([^/]+)\//); if (m) return `images/projects/${m[1]}`; }
+    return `images/projects/${titleCase(slug)}`;
+  }
+  const folderFor = (f) => `${projectDir()}/${TYPE[f]}`;
+  // Name prefix (e.g. "SeTheNao"): from files already in the project's folders, else the slug in CamelCase
+  function prefix() {
+    for (const p of [...repoFiles.keys(), ...pending.keys()]) { const m = base(p).match(/^(.+)_(Stills|BTS)_\d+\./); if (m && p.startsWith(projectDir() + '/')) return m[1]; }
+    return camel(slug);
+  }
+  function nextNumber(f) {
+    let max = 0; const dir = folderFor(f) + '/';
+    for (const p of [...repoFiles.keys(), ...pending.keys()]) {
+      if (!p.startsWith(dir)) continue;
+      const m = base(p).match(/_(?:Stills|BTS)_(\d+)\./); if (m) max = Math.max(max, Number(m[1]));
+    }
+    return max + 1;
+  }
+
+  // thumbnails: small WebP copy if the site has one, else the original, else straight from GitHub (fresh uploads)
+  const sizesUrl = (u) => encodeURI(u.replace(/^\/images\//, '/img-sizes/').replace(/\.[^.]+$/, '') + '-640.webp');
+  function thumbSrc(u) { const p = pending.get(repoPath(u)); return p ? p.url : sizesUrl(u); }
+  window.__thumbFail = async (img) => {
+    const u = img.dataset.u, step = img.dataset.step || '0';
+    if (step === '0') { img.dataset.step = '1'; img.src = encodeURI(u); return; }
+    if (step === '1') {
+      img.dataset.step = '2';
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${encPath(repoPath(u))}?ref=${encodeURIComponent(BRANCH)}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.raw+json' } });
+        if (res.ok) img.src = URL.createObjectURL(await res.blob());
+      } catch {}
+    }
+  };
+  const imgTag = (u) => `<img src="${esc(thumbSrc(u))}" data-u="${esc(u)}" alt="" loading="lazy" decoding="async" draggable="false" onerror="__thumbFail(this)">`;
+
+  // ---------- render ----------
+  const grid = $('grid');
+  function render() {
+    const list = lists[tab];
+    grid.className = 'grid' + (tab === 'bts' ? ' bts' : '') + (selecting ? ' selecting' : '');
+    grid.innerHTML = list.length ? list.map((u, i) => `<div class="tile${selected.has(u) ? ' sel' : ''}" data-u="${esc(u)}">
+        ${imgTag(u)}<span class="n">${i + 1}</span>
+        ${tab === 'stills' && u === cover ? '<span class="badge cover">★ Cover</span>' : tab === 'stills' && i === 0 ? '<span class="badge">Video poster</span>' : ''}
+        ${pending.has(repoPath(u)) ? '<span class="new">New</span>' : ''}<span class="check"></span></div>`).join('')
+      : `<div class="empty">No ${tab === 'stills' ? 'stills' : 'behind-the-scenes photos'} yet.<br>Tap <b>Add photos</b> to pick from the project’s folder, or <b>Upload new</b>.</div>`;
+    grid.style.display = list.length ? '' : 'block';
+    $('cStills').textContent = lists.stills.length ? `(${lists.stills.length})` : '';
+    $('cBts').textContent = lists.bts.length ? `(${lists.bts.length})` : '';
+    $('hint').innerHTML = tab === 'stills'
+      ? 'Drag to reorder (on a phone: press and hold, then drag). Tap a photo for more. The first still is the video’s poster; ★ Cover is the one on the homepage grid.'
+      : 'Drag to reorder (on a phone: press and hold, then drag). Tap a photo for more. These also appear in the “From set” album on the About page.';
+    $('sortBtn').hidden = list.length < 2;
+    updateSel(); updateSave();
+  }
+  const dirty = () => lists.stills.join('\n') !== saved.stills.join('\n') || lists.bts.join('\n') !== saved.bts.join('\n') || cover !== saved.thumbnail;
+  function updateSave() { $('save').disabled = !dirty(); }
+  function updateSel() {
+    $('selbar').hidden = !selecting; $('selectBtn').textContent = selecting ? 'Done' : 'Select';
+    const n = selected.size; $('selN').textContent = `${n} selected`;
+    ['selFirst', 'selLast', 'selRemove'].forEach((id) => { $(id).disabled = !n; });
+    $('selAll').textContent = n && n === lists[tab].length ? 'Deselect all' : 'Select all';
+  }
+
+  document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => {
+    tab = b.dataset.f; selected.clear(); selecting = false;
+    document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    render();
+  });
+  $('selectBtn').onclick = () => { selecting = !selecting; selected.clear(); render(); };
+  $('selDone').onclick = () => { selecting = false; selected.clear(); render(); };
+  $('selAll').onclick = () => { if (selected.size === lists[tab].length) selected.clear(); else lists[tab].forEach((u) => selected.add(u)); render(); };
+  $('selRemove').onclick = () => { remove([...selected]); selected.clear(); render(); };
+  $('selFirst').onclick = () => { const l = lists[tab]; lists[tab] = [...l.filter((u) => selected.has(u)), ...l.filter((u) => !selected.has(u))]; render(); };
+  $('selLast').onclick = () => { const l = lists[tab]; lists[tab] = [...l.filter((u) => !selected.has(u)), ...l.filter((u) => selected.has(u))]; render(); };
+  $('sortBtn').onclick = () => { lists[tab] = [...lists[tab]].sort(natural); render(); toast('Sorted by file name.'); };
+
+  function remove(us) {
+    const set = new Set(us);
+    lists[tab] = lists[tab].filter((u) => !set.has(u));
+    if (tab === 'stills' && set.has(cover)) { cover = lists.stills[0] || ''; toast(cover ? 'Cover is now the first still.' : 'No cover still left.'); }
+  }
+
+  // ---------- drag to reorder (FLIP animation) ----------
+  let press = null, drag = null;
+  grid.addEventListener('pointerdown', (e) => {
+    const tile = e.target.closest('.tile'); if (!tile || e.button > 0) return;
+    press = { tile, id: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse', t: 0, moved: false };
+    if (press.touch && !selecting) press.t = setTimeout(() => { if (press && !press.moved) startDrag(press.tile, press.x, press.y); }, 320);
+  });
+  addEventListener('pointermove', (e) => {
+    if (drag) { e.preventDefault(); moveDrag(e.clientX, e.clientY); return; }
+    if (!press || e.pointerId !== press.id) return;
+    const d = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+    if (press.touch) { if (d > 8) { press.moved = true; clearTimeout(press.t); } }
+    else if (d > 5 && !selecting) startDrag(press.tile, e.clientX, e.clientY);
+  }, { passive: false });
+  addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });
+  addEventListener('pointerup', (e) => {
+    if (drag) { endDrag(); press = null; return; }
+    if (press && !press.moved && e.target.closest('.tile') === press.tile) tap(press.tile.dataset.u);
+    if (press) clearTimeout(press.t); press = null;
+  });
+  addEventListener('pointercancel', () => { if (drag) endDrag(); if (press) clearTimeout(press.t); press = null; });
+  grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.tile')) e.preventDefault(); });
+
+  function startDrag(tile, x, y) {
+    if (press) clearTimeout(press.t);
+    const r = tile.getBoundingClientRect();
+    const ghost = document.createElement('div'); ghost.className = 'ghost';
+    ghost.style.cssText = `width:${r.width}px;height:${r.height}px;left:${r.left}px;top:${r.top}px`;
+    ghost.innerHTML = `<img src="${esc(tile.querySelector('img').currentSrc || tile.querySelector('img').src)}" alt="">`;
+    document.body.append(ghost);
+    tile.classList.add('placeholder');
+    drag = { tile, ghost, dx: x - r.left, dy: y - r.top, x, y, raf: 0 };
+    navigator.vibrate?.(8);
+    scrollLoop();
+  }
+  function moveDrag(x, y) {
+    drag.x = x; drag.y = y;
+    drag.ghost.style.left = `${x - drag.dx}px`; drag.ghost.style.top = `${y - drag.dy}px`;
+    const over = document.elementFromPoint(x, y)?.closest('.tile');
+    if (!over || over === drag.tile || over.parentNode !== grid) return;
+    const tiles = [...grid.children], from = tiles.indexOf(drag.tile), to = tiles.indexOf(over);
+    const first = new Map(tiles.map((t) => [t, t.getBoundingClientRect()]));
+    grid.insertBefore(drag.tile, from < to ? over.nextSibling : over);
+    for (const t of tiles) {                                  // FLIP: slide the others into their new places
+      const a = first.get(t), b = t.getBoundingClientRect();
+      if (t === drag.tile || (a.left === b.left && a.top === b.top)) continue;
+      t.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+  }
+  function scrollLoop() {
+    if (!drag) return;
+    const edge = 80, h = innerHeight;
+    const v = drag.y < edge ? -(edge - drag.y) / 4 : drag.y > h - edge ? (drag.y - (h - edge)) / 4 : 0;
+    if (v) { scrollBy(0, v); moveDrag(drag.x, drag.y); }
+    drag.raf = requestAnimationFrame(scrollLoop);
+  }
+  function endDrag() {
+    cancelAnimationFrame(drag.raf);
+    const { tile, ghost } = drag; drag = null;
+    const r = tile.getBoundingClientRect();
+    ghost.animate([{ left: ghost.style.left, top: ghost.style.top }, { left: `${r.left}px`, top: `${r.top}px` }], { duration: 160, easing: 'ease-out' })
+      .finished.finally(() => { ghost.remove(); tile.classList.remove('placeholder'); });
+    lists[tab] = [...grid.children].map((t) => t.dataset.u);
+    if (press) clearTimeout(press.t);
+    render();
+  }
+
+  // ---------- tap: select, or the photo's menu ----------
+  function tap(u) {
+    if (selecting) { selected.has(u) ? selected.delete(u) : selected.add(u); render(); return; }
+    const i = lists[tab].indexOf(u), n = lists[tab].length;
+    menu(u, [
+      tab === 'stills' && u !== cover && ['★ Use as cover (homepage grid)', () => { cover = u; }],
+      i > 0 && ['Move to start', () => { lists[tab].splice(i, 1); lists[tab].unshift(u); }],
+      i < n - 1 && ['Move to end', () => { lists[tab].splice(i, 1); lists[tab].push(u); }],
+      ['Remove from project', () => remove([u]), 'danger'],
+    ].filter(Boolean));
+  }
+  function menu(u, actions) {
+    const scrim = document.createElement('div'); scrim.className = 'scrim';
+    const m = document.createElement('div'); m.className = 'menu';
+    m.innerHTML = `<div class="grp">${imgTag(u)}<div class="cap">${esc(base(u))}${pending.has(repoPath(u)) ? ' · new, not saved yet' : ''}</div>${actions.map(([t, , c], k) => `<button data-k="${k}" class="${c || ''}">${esc(t)}</button>`).join('')}</div><button class="cancel">Cancel</button>`;
+    const img = m.querySelector('img'); img.loading = 'eager'; img.src = encodeURI(u); img.dataset.step = '1';
+    if (pending.has(repoPath(u))) img.src = pending.get(repoPath(u)).url;
+    document.body.append(scrim, m);
+    requestAnimationFrame(() => { scrim.classList.add('on'); m.classList.add('on'); });
+    const close = () => { scrim.classList.remove('on'); m.classList.remove('on'); setTimeout(() => { scrim.remove(); m.remove(); }, 300); };
+    scrim.onclick = close;
+    m.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.k != null) { actions[b.dataset.k][1](); render(); }
+      close();
+    };
+  }
+
+  // ---------- add from the project's folder ----------
+  $('addBtn').onclick = () => {
+    const dir = folderFor(tab) + '/';
+    const inList = new Set(lists[tab].map(repoPath));
+    const avail = [...new Set([...repoFiles.keys(), ...pending.keys()])].filter((p) => p.startsWith(dir) && IMG.test(p) && !inList.has(p) && !p.slice(dir.length).includes('/')).sort((a, b) => natural(a, b));
+    const pick = new Set();
+    const scrim = document.createElement('div'); scrim.className = 'scrim';
+    const s = document.createElement('div'); s.className = 'sheet';
+    s.innerHTML = `<header><button class="l" data-a="cancel">Cancel</button><h2>Add ${tab === 'stills' ? 'stills' : 'BTS photos'}</h2><button class="r" data-a="add" disabled>Add</button></header>
+      <div class="body">
+        <div class="sub"><span>From <b>${esc(dir.replace(/^images\/projects\//, '').replace(/\/$/, ''))}</b> · ${avail.length} not in the project yet</span>${avail.length ? '<button data-a="all">Select all</button>' : ''}</div>
+        ${avail.length ? `<div class="grid pick${tab === 'bts' ? ' bts' : ''}">${avail.map((p) => `<div class="tile" data-p="${esc(p)}">${imgTag(pubPath(p))}<span class="check"></span></div>`).join('')}</div>`
+          : `<div class="empty">Every photo in this folder is already in the project.<br>Use <b>Upload new</b> to add more.</div>`}
+      </div>`;
+    document.body.append(scrim, s);
+    requestAnimationFrame(() => { scrim.classList.add('on'); s.classList.add('on'); });
+    const close = () => { scrim.classList.remove('on'); s.classList.remove('on'); setTimeout(() => { scrim.remove(); s.remove(); }, 300); };
+    const sync = () => {
+      s.querySelectorAll('.tile').forEach((t) => t.classList.toggle('sel', pick.has(t.dataset.p)));
+      const add = s.querySelector('[data-a="add"]'); add.disabled = !pick.size; add.textContent = pick.size ? `Add ${pick.size}` : 'Add';
+      const all = s.querySelector('[data-a="all"]'); if (all) all.textContent = pick.size === avail.length ? 'Deselect all' : 'Select all';
+    };
+    scrim.onclick = close;
+    s.onclick = (e) => {
+      const t = e.target.closest('.tile'), a = e.target.closest('[data-a]')?.dataset.a;
+      if (t) { pick.has(t.dataset.p) ? pick.delete(t.dataset.p) : pick.add(t.dataset.p); sync(); return; }
+      if (a === 'cancel') close();
+      if (a === 'all') { if (pick.size === avail.length) pick.clear(); else avail.forEach((p) => pick.add(p)); sync(); }
+      if (a === 'add') {
+        const add = avail.filter((p) => pick.has(p)).map(pubPath);        // keep file-name order
+        lists[tab] = [...lists[tab], ...add];
+        if (tab === 'stills' && !cover && lists.stills.length) cover = lists.stills[0];
+        close(); render(); toast(`Added ${add.length}. Drag to reorder, then Save.`);
+      }
+    };
+  };
+
+  // ---------- upload new photos (named by the naming rule, added to the end) ----------
+  $('uploadBtn').onclick = () => $('fileInput').click();
+  $('fileInput').onchange = async (e) => {
+    const files = [...e.target.files].filter((f) => /^image\//.test(f.type) || IMG.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    e.target.value = '';
+    if (!files.length) return;
+    const f = tab, dir = folderFor(f), pre = prefix();
+    await run(`Uploading 0 of ${files.length}…`, async (say) => {
+      let n = nextNumber(f); const width = Math.max(2, String(n + files.length - 1).length);
+      const jobs = files.map((file) => {
+        let ext = (file.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase(); if (ext === '.jpeg') ext = '.jpg';
+        return { file, path: `${dir}/${pre}_${TYPE[f]}_${String(n++).padStart(width, '0')}${ext}` };
+      });
+      let next = 0, done = 0;
+      await Promise.all(Array.from({ length: Math.min(3, jobs.length) }, async () => {
+        while (next < jobs.length) {
+          const j = jobs[next++];
+          const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(j.file); });
+          const { sha } = await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' }) });
+          pending.set(j.path, { sha, url: URL.createObjectURL(j.file) });
+          say(`Uploading ${++done} of ${jobs.length}…`);
+        }
+      }));
+      lists[f] = [...lists[f], ...jobs.map((j) => pubPath(j.path))];
+      if (f === 'stills' && !cover) cover = lists.stills[0];
+      render(); toast(`Uploaded ${jobs.length} as ${base(jobs[0].path)}${jobs.length > 1 ? ' …' : ''}. Tap Save to keep them.`);
+    });
+  };
+
+  // ---------- save: one commit (project file + new photos) ----------
+  $('save').onclick = () => run('Saving…', async () => {
+    const usedNew = [...pending.entries()].filter(([p]) => lists.stills.includes(pubPath(p)) || lists.bts.includes(pubPath(p)));
+    for (let attempt = 0; ; attempt++) {
+      const head = (await gh(`git/ref/heads/${encodeURIComponent(BRANCH)}`)).object.sha;
+      const baseTree = (await gh(`git/commits/${head}`)).tree.sha;
+      // re-read the project so edits made in the editor meanwhile (other fields) are kept
+      const obj = JSON.parse(await readFile(FILE, head));
+      obj.stills = lists.stills; obj.bts_images = lists.bts; obj.thumbnail = cover;
+      const entries = [{ path: FILE, mode: '100644', type: 'blob', content: JSON.stringify(obj, null, 2) + '\n' },
+        ...usedNew.map(([p, { sha }]) => ({ path: p, mode: '100644', type: 'blob', sha }))];
+      const tree = await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: baseTree, tree: entries }) });
+      const parts = [`${lists.stills.length} stills`, `${lists.bts.length} BTS`, usedNew.length && `${usedNew.length} new`].filter(Boolean).join(', ');
+      const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message: `Photos: ${obj.title || slug} (${parts})`, tree: tree.sha, parents: [head] }) });
+      try { await gh(`git/refs/heads/${encodeURIComponent(BRANCH)}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) }); break; }
+      catch (e) { if (e.status === 422 && attempt < 4) continue; throw e; }
+    }
+    usedNew.forEach(([p, v]) => { repoFiles.set(p, v.sha); });
+    saved = { stills: [...lists.stills], bts: [...lists.bts], thumbnail: cover };
+    render(); toast('Saved. Live on the site in about a minute.');
+  });
+
+  addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- helpers ----------
+  async function run(msg, fn) {
+    const b = document.createElement('div'); b.className = 'busy'; b.innerHTML = `<div><div class="spinner"></div><span>${esc(msg)}</span></div>`;
+    document.body.append(b);
+    try { await fn((m) => { b.querySelector('span').textContent = m; }); }
+    catch (e) { toast(e.status === 401 || e.status === 403 ? 'Not saved: sign in to the admin again.' : `Not saved (${e.message}). Try again.`, true); }
+    finally { b.remove(); }
+  }
+  let toastT;
+  function toast(msg, err = false) {
+    const t = $('toast'); t.textContent = msg; t.classList.toggle('err', err); t.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), err ? 5000 : 3200);
+  }
+  function showState(html) { $('state').innerHTML = html; $('state').hidden = false; $('view').hidden = true; }
+
+  // ---------- start ----------
+  async function init() {
+    try {
+      const cfg = await (await fetch('/admin/config.yml', { cache: 'no-store' })).text();
+      REPO = (cfg.match(/^\s*repo:\s*["']?([\w.-]+\/[\w.-]+)/m) || [])[1] || REPO;
+      BRANCH = (cfg.match(/^\s*branch:\s*["']?([\w./-]+)/m) || [])[1] || BRANCH;
+    } catch {}
+    try { token = JSON.parse(localStorage.getItem('sveltia-cms.user') || '{}').token || ''; } catch {}
+    if (!slug) return showState('<p>Open this from a project in the admin.</p><a class="btn" href="/admin/#/collections/projects">Open projects</a>');
+    $('back').href = `/admin/#/collections/projects/entries/${encodeURIComponent(slug)}`;
+    if (!token) return showState('<p>Sign in to the admin first, then come back here.</p><a class="btn" href="/admin/">Open admin</a>');
+    try {
+      const head = (await gh(`git/ref/heads/${encodeURIComponent(BRANCH)}`)).object.sha;
+      project = JSON.parse(await readFile(FILE, head));
+      lists = { stills: [...(project.stills || [])], bts: [...(project.bts_images || [])] };
+      cover = project.thumbnail || '';
+      saved = { stills: [...lists.stills], bts: [...lists.bts], thumbnail: cover };
+      const tree = await gh(`git/trees/${head}?recursive=1`);
+      const dir = projectDir() + '/';
+      repoFiles = new Map(tree.tree.filter((e) => e.type === 'blob' && e.path.startsWith(dir)).map((e) => [e.path, e.sha]));
+      $('title').textContent = project.title || slug; document.title = `${project.title || slug} · photos`;
+      $('state').hidden = true; $('view').hidden = false;
+      render();
+    } catch (e) {
+      showState(e.status === 404 ? '<p>Couldn’t find this project. Save it in the editor first.</p>'
+        : e.status === 401 || e.status === 403 ? '<p>Your admin sign-in has expired. Sign in again, then come back.</p><a class="btn" href="/admin/">Open admin</a>'
+        : `<p>Couldn’t load the project (${esc(e.message)}).</p><button class="btn" onclick="location.reload()">Try again</button>`);
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>

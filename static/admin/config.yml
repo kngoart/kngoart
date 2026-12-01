@@ -59,6 +59,7 @@ collections:
       - { name: thumbnail, label: "Cover still (16:9)", hint: "Shown on the homepage grid. Pick one of the project's stills (it also appears in the stills collage).", widget: image }
       - name: stills
         label: "Stills (first one is the video poster)"
+        hint: "Easier: the blue “Arrange photos” button (bottom right) adds many at once, uploads new ones (named automatically) and lets you drag them into order. Save here first if you changed other fields."
         widget: list
         required: false
         field: { name: image, label: Still, widget: image }
@@ -68,6 +69,7 @@ collections:
       - { name: bts_notes_vi, label: "Behind the scenes – notes (VI, optional)", widget: text, required: false }
       - name: bts_images
         label: "Behind the scenes – photos"
+        hint: "Easier: use the blue “Arrange photos” button (bottom right), Behind the scenes tab."
         widget: list
         required: false
         field: { name: image, label: Photo, widget: image }
