@@ -512,7 +512,7 @@ function aboutPage(lang) {
     }
     slots.splice(0, slots.length, ...best);
   }
-  const tile = (i, clone) => { const { u, title } = album[i]; return `<button class="still${clone ? ' is-clone' : ''}"${clone ? ` data-i="${i}" tabindex="-1" aria-hidden="true"` : ''}${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: '(min-width: 1024px) 25vw, (min-width: 761px) 34vw, 50vw', alt: clone ? '' : `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`; };
+  const tile = (i, clone) => { const { u, title } = album[i]; return `<button class="still${clone ? ' is-clone' : ''}" data-i="${i}"${clone ? ' tabindex="-1" aria-hidden="true"' : ''}${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: '(min-width: 1024px) 25vw, (min-width: 761px) 34vw, 50vw', alt: clone ? '' : `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`; };
   const sheet = (copy) => `<div class="album-sheet"${copy ? ' aria-hidden="true"' : ''}>${slots.map((i, k) => tile(i, copy || slots.indexOf(i) !== k)).join('\n')}</div>`;
   const bts = `<div class="album-drift"><div class="m-row"><div class="m-track">${sheet(false)}${sheet(true)}</div></div></div>`;
   // the two photos beside the text open in the lightbox too, as their own set (arrows, swipe, thumbnail strip)

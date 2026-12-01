@@ -190,7 +190,9 @@
   document.querySelectorAll('.album-drift').forEach((el) => drift(el, { near: '100% 50% 100% 50%', onClick: (e) => {
     const c = e.target.closest('.still.is-clone'); if (!c) return;
     e.preventDefault(); e.stopPropagation();
-    const orig = el.querySelectorAll('.still:not(.is-clone)')[+c.dataset.i]; if (orig) openLightbox(orig);
+    // the original of the same photo (matched by its photo number: since the album is shuffled, its place in
+    // the page is not that number; Dec 1, Khánh: a repeat sometimes opened a different photo)
+    const orig = el.querySelector(`.still:not(.is-clone)[data-i="${c.dataset.i}"]`); if (orig) openLightbox(orig);
   } }));
 
   // ---------- film player: warm up early, start without a black gap ----------
