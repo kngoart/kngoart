@@ -117,9 +117,10 @@ function srcsetFor(u) {
 }
 // what goes in src (browsers without srcset, and the first guess): the ~1280 copy, never the original
 const srcFor = (u) => { const { list } = copiesFor(u); return list.length ? (list.find(([, w]) => w >= 1280) || list[list.length - 1])[0] : href(u) + vq(u); };
+// eager: true = load now, high priority; 'now' = load now at normal priority; 'low' = load now, after everything else
 function img(u, { sizes = '100vw', alt = '', cls = '', eager = false, w = 1500 } = {}) {
   if (!u) return '';
-  const load = eager ? 'fetchpriority="high"' : 'loading="lazy"';
+  const load = eager === true ? 'fetchpriority="high"' : eager === 'now' ? 'loading="eager"' : eager === 'low' ? 'loading="eager" fetchpriority="low"' : 'loading="lazy"';
   if (isSqs(u)) {
     const base = u.split('?')[0];
     const srcset = [500, 750, 1000, 1500, 2500].map((x) => `${base}?format=${x}w ${x}w`).join(', ');
@@ -340,7 +341,7 @@ function projectPage(p, idx, lang) {
   const v = vids[0];
   const multi = vids.length > 1;
   const playerHTML = (x, i) => `<div class="player" data-embed="${esc(x.embed)}"${ratioStyle(x.cover, true)}${i ? ' hidden' : ''}>
-        ${img(x.cover, { eager: i === 0, alt: `${p.title} – ${multi ? x.title : 'film still'}` })}
+        ${img(x.cover, { eager: i === 0 ? true : 'low', alt: `${p.title} – ${multi ? x.title : 'film still'}` })}
         <button class="play" aria-label="${t.play}: ${esc(p.title)}${multi ? ' – ' + esc(x.title) : ''}"><span></span><b class="play-label">${t.play}</b></button>
       </div>`;
   // no video: skip the player entirely and open straight on the stills. The collage always shows every still,
@@ -350,7 +351,7 @@ function projectPage(p, idx, lang) {
       <div class="reel-nav" role="group" aria-label="${t.videos}">
         <span class="reel-count" aria-hidden="true"><b>1</b> / ${vids.length}</span>
         ${vids.map((x, i) => `<button class="reel-item${i ? '' : ' is-on'}" data-i="${i}" aria-pressed="${i ? 'false' : 'true'}">
-          <span class="reel-thumb">${img(x.cover, { w: 480, sizes: '200px', alt: '' })}</span>
+          <span class="reel-thumb">${img(x.cover, { w: 480, sizes: '200px', alt: '', eager: 'now' })}</span>
           <span class="reel-label"><b>${String(i + 1).padStart(2, '0')}</b>${esc(x.title)}</span>
         </button>`).join('')}
       </div>
