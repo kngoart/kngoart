@@ -610,3 +610,12 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .album .still.is-more::after { content: attr(data-more-label); top: 50%; transform: translateY(85%); font-size: 11px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: rgba(255,255,255,.85); }
 .album .still.is-more .album-cap { display: none; }
 @media (hover: hover) and (pointer: fine) { .album .still.is-more:hover img { filter: blur(6px) brightness(.55); transform: scale(1.1); } }
+
+/* Phones / touch screens (Dec 1, 2026: scrolling felt laggy): no live background blur under the header (it had to
+   be redrawn every frame over the moving montage) – a slightly stronger tint instead – and no eased header
+   transitions (they only smooth mouse-wheel steps; touch scrolling is smooth already). */
+@media (hover: none), (pointer: coarse) {
+  .site-header, .site-header.is-solid { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: none !important; }
+  .site-header.has-hero { background: rgba(12,12,11, calc(.9 * var(--wm, 0))); }
+  .site-header.is-solid { background: rgba(12,12,11,.94); }
+}

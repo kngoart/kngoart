@@ -34,22 +34,33 @@
   // logo → name crossfade follows the scroll: starts when the big name on the slideshow reaches the header,
   // done when the header turns solid (the name hands off from the slideshow to the header)
   const heroName = hero && hero.querySelector('.hero-title .name');
-  let wmRaf = 0;
+  // Geometry is measured once (and again on resize / when fonts and images have settled), never during the
+  // scroll itself: reading layout inside a scroll frame, right after the montage has moved, forced a full layout
+  // every frame, which phones felt as lag. Scrolling only reads scrollY and writes when something changes.
+  let wmRaf = 0, geo = { end: 20, start: 10 }, lastP = -1, lastSolid = null;
+  const measureHero = () => {
+    const y = window.scrollY, e = hero ? hero.offsetHeight - 80 : 20;
+    geo = { end: e, start: Math.min(e - 1, heroName ? heroName.getBoundingClientRect().top + y - header.offsetHeight : e * 0.5) };
+  };
   const onScroll = () => {
-    const y = window.scrollY, end = hero ? hero.offsetHeight - 80 : 20;
-    header.classList.toggle('is-solid', y > end);
+    const y = window.scrollY, solid = y > geo.end;
+    if (solid !== lastSolid) { header.classList.toggle('is-solid', solid); lastSolid = solid; }
     if (hero && !wmRaf) wmRaf = requestAnimationFrame(() => {
       wmRaf = 0;
-      const e = hero.offsetHeight - 80;
-      const start = Math.min(e - 1, heroName ? heroName.getBoundingClientRect().top + window.scrollY - header.offsetHeight : e * 0.5);
-      const p = Math.min(1, Math.max(0, (window.scrollY - start) / (e - start)));
+      const p = Math.min(1, Math.max(0, (window.scrollY - geo.start) / (geo.end - geo.start)));
+      if (Math.abs(p - lastP) < 0.004 && !(p === 0 || p === 1) ) return;
+      if (p === lastP) return;
+      lastP = p;
       header.style.setProperty('--wm', p.toFixed(3));
       header.classList.toggle('wm-past', p > 0.5);
     });
   };
+  measureHero();
+  addEventListener('load', () => { measureHero(); onScroll(); }, { once: true });
+  document.fonts?.ready.then(() => { measureHero(); onScroll(); });
+  addEventListener('resize', () => { measureHero(); onScroll(); }, { passive: true });
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
 
   // ---------- About album: 3 rows, the last tile blurred with "+N / See more" (Khánh, replaces the Show all button) ----------
   const albumMore = () => document.querySelectorAll('.album').forEach((al) => {
