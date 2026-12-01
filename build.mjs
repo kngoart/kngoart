@@ -431,9 +431,12 @@ function aboutPage(lang) {
     return `<button class="still${i >= ALBUM_PREVIEW ? ' is-extra' : ''}" style="--r: ${r}"${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: `(min-width: 1024px) ${Math.round(Math.min(60, r * 18))}vw, (min-width: 761px) ${Math.round(Math.min(80, r * 26))}vw, ${Math.round(Math.min(100, r * 40))}vw`, alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`; }).join('\n');
   const side = (A.side_images || []).map((u) => `<figure>${img(u, { sizes: '(min-width: 900px) 38vw, 100vw', alt: 'Khánh Ngô on set', eager: true, w: 1500 })}</figure>`).join('\n');
   // clients: an endlessly scrolling line (a name links to its project only while that project is visible).
-  // The names are written twice so the loop has no seam; the second copy is hidden from screen readers and the Tab key.
+  // Two identical copies make the loop seamless. A short list is repeated inside each copy (about 30 names) so it
+  // stays tightly packed even on very wide screens; every repeat is hidden from screen readers and the Tab key.
   const clientList = (A.clients || []).filter((c) => c && c.name);
-  const clientGroup = (copy) => `<ul class="marquee-group"${copy ? ' aria-hidden="true"' : ''}>${clientList.map((c) => `<li>${projects.some((p) => p.slug === c.slug) ? `<a href="${pre(lang)}/work/${c.slug}/"${copy ? ' tabindex="-1"' : ''}>${esc(c.name)}</a>` : `<span>${esc(c.name)}</span>`}</li>`).join('')}</ul>`;
+  const reps = clientList.length ? Math.ceil(30 / clientList.length) : 0;
+  const clientItem = (c, repeat) => `<li${repeat ? ' class="is-repeat" aria-hidden="true"' : ''}>${projects.some((p) => p.slug === c.slug) ? `<a href="${pre(lang)}/work/${c.slug}/"${repeat ? ' tabindex="-1"' : ''}>${esc(c.name)}</a>` : `<span>${esc(c.name)}</span>`}</li>`;
+  const clientGroup = (copy) => `<ul class="marquee-group"${copy ? ' aria-hidden="true"' : ''}>${Array.from({ length: reps }, (_, r) => clientList.map((c) => clientItem(c, copy || r > 0)).join('')).join('')}</ul>`;
   const body = `<section class="about">
   <div class="about-bg" aria-hidden="true">${img(A.portrait, { sizes: '100vw', alt: '', eager: true, w: 2500 })}</div>
   <div class="about-inner">
@@ -447,7 +450,7 @@ function aboutPage(lang) {
 </section>
 ${clientList.length ? `<section class="clients">
   <h2 class="label">${t.clients}</h2>
-  <div class="marquee" style="--n: ${clientList.length}">${clientGroup(false)}${clientGroup(true)}</div>
+  <div class="marquee" style="--n: ${clientList.length * reps}">${clientGroup(false)}${clientGroup(true)}</div>
 </section>` : ''}
 ${album.length ? `<section class="about-bts">
   <div class="about-bts-head"><h2 class="label">${t.from_set}</h2><p>${esc(L(A, 'bts_intro', lang))}</p></div>
