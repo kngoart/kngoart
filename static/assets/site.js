@@ -272,7 +272,11 @@
   const lbStrip = lb?.querySelector('.lb-strip');
   const thumbOf = (it) => (it.dataset.srcset || '').split(',')[0].trim().split(' ')[0] || it.querySelector('img')?.currentSrc || it.dataset.full;
   function openLightbox(still) {
-    lbItems = [...still.parentElement.querySelectorAll(':scope > .still')];
+    // About page (Khánh): every photo on the page is one set (the two beside the text, then the From set album);
+    // elsewhere a set = the grid the photo sits in
+    lbItems = document.body.classList.contains('page-about')
+      ? [...document.querySelectorAll('main .still')]
+      : [...still.parentElement.querySelectorAll(':scope > .still')];
     // thumbnail strip along the bottom: the whole set, the current photo lit; tap one to jump to it
     if (lbStrip) {
       lbStrip.innerHTML = lbItems.length > 1 ? lbItems.map((it, k) => `<button class="lb-thumb" data-k="${k}" aria-label="${k + 1} / ${lbItems.length}"><img src="${thumbOf(it).replace(/"/g, '&quot;')}" alt="" loading="lazy" decoding="async"></button>`).join('') : '';
