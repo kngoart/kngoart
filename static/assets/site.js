@@ -131,12 +131,16 @@
   const lbImg = lb?.querySelector('img');
   const lbCap = lb?.querySelector('.lb-cap');
   let lbItems = [], lbCur = 0;
-  const lbShow = (n) => {
+  // dir: 1 = next, -1 = previous (the new photo slides in from that side), 0 = just fade
+  const lbShow = (n, dir = 0) => {
     lbCur = (n + lbItems.length) % lbItems.length;
     const src = lbItems[lbCur].dataset.full;
     lbImg.classList.add('is-loading');
+    if (dir && !reduce) { lbImg.style.transition = 'opacity .18s ease, transform .18s ease'; lbImg.style.transform = `translateX(${-dir * 60}px)`; }
+    lb.classList.toggle('is-single', lbItems.length < 2);
     const pre = new Image();
     pre.onload = pre.onerror = () => {
+      if (dir && !reduce) { lbImg.style.transition = 'none'; lbImg.style.transform = `translateX(${dir * 60}px)`; lbImg.offsetWidth; lbImg.style.transition = ''; lbImg.style.transform = ''; }
       lbImg.src = src; lbImg.alt = lbItems[lbCur].querySelector('img')?.alt || '';
       // album photos show their project and position; project pages stay caption-free
       if (lbCap) { const c = lbItems[lbCur].dataset.cap; const inAlbum = lbItems[lbCur].closest('[data-album]'); lbCap.textContent = inAlbum ? `${c ? c + '  ·  ' : ''}${lbCur + 1} / ${lbItems.length}` : ''; }
@@ -154,7 +158,35 @@
     lb.classList.remove('is-on'); document.body.style.overflow = '';
     setTimeout(() => { if (!lb.classList.contains('is-on')) { lb.hidden = true; lbImg.src = ''; } }, reduce ? 0 : 260);
   };
-  lb?.addEventListener('click', (e) => { if (e.target !== lbImg) lbClose(); else lbShow(lbCur + 1); });
+  let lbSwiped = false;
+  lb?.addEventListener('click', (e) => {
+    if (lbSwiped) { lbSwiped = false; return; }             // the tap that ended a swipe
+    const nav = e.target.closest('.lb-nav');
+    if (nav) { lbShow(lbCur + (nav.classList.contains('lb-next') ? 1 : -1), nav.classList.contains('lb-next') ? 1 : -1); return; }
+    if (e.target !== lbImg) lbClose(); else lbShow(lbCur + 1, 1);
+  });
+  // swipe left / right on phones: the photo follows the finger, then the next one slides in
+  let tx = 0, ty = 0, tdx = 0, tracking = false, horiz = null;
+  lb?.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1 || lbItems.length < 2) { tracking = false; return; }
+    tracking = true; horiz = null; tdx = 0; tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  lb?.addEventListener('touchmove', (e) => {
+    if (!tracking) return;
+    const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+    if (horiz === null && Math.hypot(dx, dy) > 8) horiz = Math.abs(dx) > Math.abs(dy);
+    if (!horiz) return;
+    e.preventDefault(); tdx = dx;
+    if (!reduce) { lbImg.style.transition = 'none'; lbImg.style.transform = `translateX(${dx}px)`; }
+  }, { passive: false });
+  lb?.addEventListener('touchend', () => {
+    if (!tracking) return; tracking = false;
+    if (!horiz) return;
+    lbSwiped = true; setTimeout(() => { lbSwiped = false; }, 400);
+    lbImg.style.transition = '';
+    if (Math.abs(tdx) > 50) { const d = tdx < 0 ? 1 : -1; lbShow(lbCur + d, d); }
+    else lbImg.style.transform = '';                        // not far enough: spring back
+  });
   document.addEventListener('keydown', (e) => {
     if (lb && !lb.hidden) {
       if (e.key === 'Escape') lbClose();

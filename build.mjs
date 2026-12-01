@@ -158,14 +158,14 @@ const T = {
   en: {
     work: 'Work', about: 'About', featured: 'Featured', commercial: 'Commercial', 'music-video': 'Musical',
     film: 'Films', stills: 'Stills', bts: 'Behind the scenes',
-    credits: 'Credits', next: 'Next project', back: 'All work', play: 'Play film', contact: 'Contact',
+    credits: 'Credits', prev_photo: 'Previous photo', next_photo: 'Next photo', next: 'Next project', back: 'All work', play: 'Play film', contact: 'Contact',
     selected: 'Selected work', from_set: 'From set', show_all: (n) => `Show all ${n} photos`, show_less: 'Show fewer', gear: 'Own kit', email: 'Email',
     nofilm: 'Film available on request.', skip: 'Skip to content', lang_label: 'Tiếng Việt', notfound: 'Page not found.', copy: 'Copy link', copied: 'Link copied', close: 'Close', open_page: 'Open page',
   },
   vi: {
     work: 'Dự án', about: 'Giới thiệu', featured: 'Nổi bật', commercial: 'Quảng cáo', 'music-video': 'MV ca nhạc',
     film: 'Phim', stills: 'Khung hình', bts: 'Hậu trường',
-    credits: 'Ê-kíp', next: 'Dự án tiếp theo', back: 'Tất cả dự án', play: 'Xem phim', contact: 'Liên hệ',
+    credits: 'Ê-kíp', prev_photo: 'Ảnh trước', next_photo: 'Ảnh sau', next: 'Dự án tiếp theo', back: 'Tất cả dự án', play: 'Xem phim', contact: 'Liên hệ',
     selected: 'Dự án tiêu biểu', from_set: 'Trên phim trường', show_all: (n) => `Xem tất cả ${n} ảnh`, show_less: 'Thu gọn', gear: 'Thiết bị riêng', email: 'Email',
     nofilm: 'Phim có thể gửi khi được yêu cầu.', skip: 'Đến nội dung', lang_label: 'English', notfound: 'Không tìm thấy trang.', copy: 'Sao chép link', copied: 'Đã sao chép', close: 'Đóng', open_page: 'Mở trang riêng',
   },
@@ -228,7 +228,7 @@ ${body}
   </div>
   <div class="muted">© ${YEAR} ${esc(S.name)}</div>
 </footer>
-<div class="lightbox" hidden><button class="lb-close" aria-label="${t.close}">×</button><img alt=""><p class="lb-cap" aria-live="polite"></p></div>
+<div class="lightbox" hidden><button class="lb-close" aria-label="${t.close}">×</button><button class="lb-nav lb-prev" aria-label="${t.prev_photo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><img alt=""><button class="lb-nav lb-next" aria-label="${t.next_photo}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button><p class="lb-cap" aria-live="polite"></p></div>
 <script>window.KN = ${JSON.stringify({ copy: t.copy, copied: t.copied, close: t.close, lang, home: pre(lang) + '/', homeTitle: L(S, 'seo_title', lang), homeLang: lang === 'vi' ? '/' : '/vi/' })};</script>
 <script src="/assets/site.js?v=${V.js}" defer></script>
 </body>
