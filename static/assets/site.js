@@ -70,16 +70,19 @@
   };
   if (document.readyState === 'complete') setTimeout(nearThumbs, 300); else addEventListener('load', () => setTimeout(nearThumbs, 300), { once: true });
 
-  // ---------- About album: 3 rows, the last tile blurred with "+N / See more" (Khánh, replaces the Show all button) ----------
+  // ---------- About album: 3 rows, the last tile blurred with "See more" (Khánh); once open, "See less" folds it back ----------
   const albumMore = () => document.querySelectorAll('.album').forEach((al) => {
     const grid = al.querySelector('.album-grid'); if (!grid) return;
-    const tiles = [...grid.children];
-    tiles.forEach((t) => { t.classList.remove('is-more'); delete t.dataset.more; });
-    if (al.classList.contains('is-open')) return;
+    const tiles = [...grid.children], less = al.querySelector('.album-less');
+    tiles.forEach((t) => t.classList.remove('is-more'));
     const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 4, shown = cols * 3;
-    if (tiles.length <= shown) { al.classList.add('is-open'); return; }       // everything fits: nothing to expand
+    const expandable = tiles.length > shown;
+    if (less) less.hidden = !(expandable && al.classList.contains('is-open') && al.dataset.opened);
+    if (!expandable) { al.classList.add('is-open'); return; }                // everything fits: nothing to fold
+    if (!al.dataset.opened) al.classList.remove('is-open');
+    if (al.classList.contains('is-open')) return;
     const last = tiles[shown - 1];
-    last.classList.add('is-more'); last.dataset.more = `+${tiles.length - shown + 1}`;
+    last.classList.add('is-more');
     last.dataset.moreLabel = document.documentElement.lang === 'vi' ? 'Xem thêm' : 'See more';
   });
   albumMore(); addEventListener('resize', () => { clearTimeout(albumMore.t); albumMore.t = setTimeout(albumMore, 150); });
@@ -297,7 +300,15 @@
     }
     // the blurred last tile opens the rest of the album instead of the lightbox
     const moreTile = e.target.closest('.still.is-more');
-    if (moreTile) { const al = moreTile.closest('.album'); al.classList.add('is-open'); albumMore(); return; }
+    if (moreTile) { const al = moreTile.closest('.album'); al.dataset.opened = '1'; al.classList.add('is-open'); albumMore(); return; }
+    const lessBtn = e.target.closest('.album-less');
+    if (lessBtn) {
+      const al = lessBtn.closest('.album'); delete al.dataset.opened; al.classList.remove('is-open'); albumMore();
+      // folding up: bring the album back into view instead of leaving the reader far below it
+      const top = al.getBoundingClientRect().top;
+      if (top < 0) window.scrollTo({ top: window.scrollY + top - 90, behavior: reduce ? 'auto' : 'smooth' });
+      return;
+    }
     const still = e.target.closest('.still');
     if (still) openLightbox(still);
   });

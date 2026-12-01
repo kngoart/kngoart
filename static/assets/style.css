@@ -605,9 +605,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 /* About album: the last tile of the 3 rows is dimmed and blurred, with "+N / See more" on it; a tap opens the rest */
 .album .still.is-more { cursor: pointer; }
 .album .still.is-more img { filter: blur(6px) brightness(.4); transform: scale(1.08); }
-.album .still.is-more::before, .album .still.is-more::after { position: absolute; left: 0; right: 0; text-align: center; color: #fff; pointer-events: none; z-index: 1; }
-.album .still.is-more::before { content: attr(data-more); top: 50%; transform: translateY(-62%); font-size: clamp(24px, 2.6vw, 38px); font-weight: 300; letter-spacing: .02em; }
-.album .still.is-more::after { content: attr(data-more-label); top: 50%; transform: translateY(85%); font-size: 11px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: rgba(255,255,255,.85); }
+.album .still.is-more::after { content: attr(data-more-label); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1; font-size: 12px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: #fff; pointer-events: none; }
 .album .still.is-more .album-cap { display: none; }
 @media (hover: hover) and (pointer: fine) { .album .still.is-more:hover img { filter: blur(6px) brightness(.55); transform: scale(1.1); } }
 
@@ -619,3 +617,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
   .site-header.has-hero { background: rgba(12,12,11, calc(.9 * var(--wm, 0))); }
   .site-header.is-solid { background: rgba(12,12,11,.94); }
 }
+/* "See less" under the opened album: quiet text button, same type as the "See more" label */
+.album-less { display: block; margin: 26px auto 0; padding: 8px 14px; font-size: 12px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: rgba(232,229,222,.7); transition: color .25s; }
+.album-less[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) { .album-less:hover { color: #fff; } }
