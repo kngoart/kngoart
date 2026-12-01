@@ -289,7 +289,10 @@ function montage() {
   const tile = (u, eager) => { const d = dims(u); const r = d ? d.w / d.h : 16 / 9;
     return `<span class="m-tile" style="--r: ${r.toFixed(4)}">${img(u, { alt: '', sizes: `calc(29vh * ${r.toFixed(3)})`, eager: eager ? 'now' : false, w: 960 })}</span>`; };
   // each row holds its stills twice, so the loop has no seam; only the first copy is eager / read out
-  return `<div class="montage" aria-hidden="true">${rows.map((row, ri) => `<div class="m-row${ri % 2 ? ' is-rev' : ''}"><div class="m-track">${row.map((u, i) => tile(u, i < 4)).join('')}${row.map((u) => tile(u, false)).join('')}</div></div>`).join('')}</div>`;
+  // only the first two stills of each row load with the page; the rest carry data-src and are fetched by site.js
+  // just before they drift into view (so the first view costs a handful of stills, not the whole montage)
+  const later = (h) => h.replace(' src=', ' data-src=').replace(' srcset=', ' data-srcset=');
+  return `<div class="montage" aria-hidden="true">${rows.map((row, ri) => `<div class="m-row${ri % 2 ? ' is-rev' : ''}"><div class="m-track">${row.map((u, i) => (i < 2 ? tile(u, true) : later(tile(u, false)))).join('')}${row.map((u) => later(tile(u, false))).join('')}</div></div>`).join('')}</div>`;
 }
 function hero(lang, asHome = true) {
   const t = T[lang];

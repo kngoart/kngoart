@@ -58,6 +58,10 @@
     const tune = () => montageEl.querySelectorAll('.m-track').forEach((t) => { const half = t.scrollWidth / 2; if (half) t.style.setProperty('--dur', `${(half / SPEED).toFixed(1)}s`); });
     tune(); addEventListener('load', tune, { once: true }); addEventListener('resize', () => { clearTimeout(tune.t); tune.t = setTimeout(tune, 200); });
     new IntersectionObserver(([e]) => montageEl.classList.toggle('is-paused', !e.isIntersecting)).observe(montageEl);
+    // fetch each still just before it drifts in (from up to half a screen away), never the whole montage at once
+    const wakeTile = (im) => { if (!im.dataset.src) return; if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); im.removeAttribute('data-srcset'); };
+    const tio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { wakeTile(e.target); tio.unobserve(e.target); } }), { rootMargin: '0px 50% 0px 50%' });
+    montageEl.querySelectorAll('img[data-src]').forEach((im) => tio.observe(im));
     // start each row at a different point, so the three rows don't line up
     montageEl.querySelectorAll('.m-track').forEach((t, k) => { t.style.animationDelay = `${-(k * 37 + 11)}s`; });
   }
