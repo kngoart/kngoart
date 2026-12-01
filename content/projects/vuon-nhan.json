@@ -1,5 +1,5 @@
 {
-  "title": "VUON NHAN",
+  "title": "VƯỜN NHÂN",
   "slug": "vuon-nhan",
   "order": 4,
   "featured": true,
@@ -7,9 +7,12 @@
   "role": "Cinematographer, Colorist",
   "category": "Documentary",
   "location": "Vietnam",
+  "year": "",
   "videos": [
     {
       "url": "https://vimeo.com/1200634276",
+      "title": "",
+      "cover": "",
       "date": "2026-06-11"
     }
   ],
@@ -34,14 +37,14 @@
     "/images/projects/Vuon Nhan/Stills/VuonNhan_Stills_17.jpg",
     "/images/projects/Vuon Nhan/Stills/VuonNhan_Stills_18.jpg"
   ],
+  "summary": "",
+  "summary_vi": "",
   "bts_notes": "This was an intimate documentary shot entirely in 1 day. We shot it with the ARRI AMIRA as our A-cam, and the Lumix S1H as our B-cam. Coupled with them are the vintage Leica R lenses.\n\nLighting wise, we had 2 Aputure 1200x’s and 2 Aputure 600x’s to keep it as nimble as possible, mainly to create shafts of sunlights and to be used as the key light for our interviews. We were lucky with the weather - it was sunny throughout the entire day, and all our lights had to do was to enhance what’s already naturally available.",
+  "bts_notes_vi": "Đây là một phim tài liệu gần gũi, được quay trọn trong 1 ngày. Bọn mình dùng ARRI AMIRA làm máy A và Lumix S1H làm máy B, đi cùng là bộ ống kính cổ Leica R.\n\nVề ánh sáng, bọn mình dùng 2 đèn Aputure 1200x và 2 đèn Aputure 600x để gọn nhẹ hết mức, chủ yếu để tạo những vệt nắng và làm đèn chính cho các cảnh phỏng vấn. Bọn mình gặp may với thời tiết: trời nắng suốt cả ngày, và việc của đèn chỉ là tôn thêm những gì tự nhiên đã sẵn có.",
   "bts_images": [
     "/images/projects/Vuon Nhan/BTS/VuonNhan_BTS_01.jpg",
     "/images/projects/Vuon Nhan/BTS/VuonNhan_BTS_02.jpg",
     "/images/projects/Vuon Nhan/BTS/VuonNhan_BTS_03.jpg"
   ],
-  "credits": "production company: Spring Auteurs Studio\nproducer: Mie Vo\ndirector & editor: Pham Gia Quy\n1st AC: Hoang Le\ntechnical assistant: Phan Trong Tuan\nproduction assistant: Thai May Linh\nproduction sound: Sime Sounds\nrental: Tuan Vu Rental",
-  "summary_vi": "",
-  "bts_notes_vi": "Đây là một phim tài liệu gần gũi, được quay trọn trong 1 ngày. Bọn mình dùng ARRI AMIRA làm máy A và Lumix S1H làm máy B, đi cùng là bộ ống kính cổ Leica R.\n\nVề ánh sáng, bọn mình dùng 2 đèn Aputure 1200x và 2 đèn Aputure 600x để gọn nhẹ hết mức, chủ yếu để tạo những vệt nắng và làm đèn chính cho các cảnh phỏng vấn. Bọn mình gặp may với thời tiết: trời nắng suốt cả ngày, và việc của đèn chỉ là tôn thêm những gì tự nhiên đã sẵn có.",
-  "year": ""
+  "credits": "production company: Spring Auteurs Studio\nproducer: Mie Vo\ndirector & editor: Pham Gia Quy\n1st AC: Hoang Le\ntechnical assistant: Phan Trong Tuan\nproduction assistant: Thai May Linh\nproduction sound: Sime Sounds\nrental: Tuan Vu Rental"
 }
