@@ -592,8 +592,16 @@
     drawer = null; activeCard = null;
     if (updateURL) { history.pushState({}, '', KN.home); document.title = KN.homeTitle; if (langLink) langLink.href = KN.homeLang; }
     select(null);                                   // other projects brighten (CSS transition)
+    // Near the bottom of the page the drawer collapses (below); then the fade is quicker so it retracts at once
+    let quick = false;
+    if (!stay && !land && card) {
+      const mt0 = parseFloat(getComputedStyle(d).marginTop) || 0;
+      const t0 = card.getBoundingClientRect().bottom < HEADER ? cardScrollTarget(card) : window.scrollY;
+      quick = t0 > maxScroll() - footprint(d.offsetHeight, mt0) + 1;
+    }
+    if (quick) d.classList.add('is-quick');
     d.classList.add('is-closing');                  // project fades out (CSS transition)
-    await wait(240);
+    await wait(quick ? 110 : 240);
 
     // Near the bottom of the page, removing the drawer would make the page shorter than where we are, so the
     // browser would snap the scroll position (Khánh: abrupt). Then the (now invisible) drawer is shrunk to its
@@ -627,9 +635,10 @@
     if (top < y) jump(top);                         // same picture (the drawer is invisible), shorter page
     const full = footprint(vis, mt), fromS = window.scrollY;
     const toS = land ? cardScrollTarget(land) : null;
-    const dur = Math.min(900, 380 + vis * 0.25);
+    const dur = Math.min(700, 320 + vis * 0.2);
+    // ease-out: it starts moving at once and settles gently (ease-in-out felt like a pause first)
     await tween(dur, (t) => {
-      const e = easeInOut(t), hh = vis * (1 - e);
+      const e = 1 - Math.pow(1 - t, 3), hh = vis * (1 - e);
       d.style.height = hh + 'px';
       setCancel(d, footprint(hh, mt) - full * (1 - e));   // the footprint shrinks along the curve exactly
       if (toS != null) jump(fromS + (Math.min(toS, maxScroll()) - fromS) * e);

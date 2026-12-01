@@ -329,6 +329,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 /* closing = fade, not fold */
 .drawer { transition: opacity .24s ease; }
 .drawer.is-closing { opacity: 0; }
+.drawer.is-quick { transition: opacity .11s ease; }
 .grid .card { transition: opacity .24s cubic-bezier(.2,.7,.3,1); }
 .grid .card.is-veiled { opacity: 0; transition: none; }
 
