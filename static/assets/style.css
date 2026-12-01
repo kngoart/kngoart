@@ -601,8 +601,10 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .album-sheet { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, calc(var(--tw) / 1.5)); grid-auto-columns: var(--tw); flex: none; }
 .album-sheet .still { width: 100%; height: 100%; aspect-ratio: auto; overflow: hidden; background: #111; -webkit-user-drag: none; }
 .album-sheet .still img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: filter .35s ease, transform .45s ease; }
+/* hover like the homepage project thumbnails (Dec 1, Khánh: the 62% dim was too dark): near full brightness at rest,
+   full brightness and a gentle 4.5% zoom under the pointer, with the project name */
+.album-sheet .still img { opacity: .92; transform: scale(1.001); transition: transform .45s cubic-bezier(.22,.61,.36,1), opacity .35s ease; backface-visibility: hidden; }
 @media (hover: hover) and (pointer: fine) {
-  .album-sheet .still img { filter: brightness(.62); }
-  .album-sheet .still:hover img { filter: brightness(1.05); transform: none; }
+  .album-sheet .still:hover img { opacity: 1; transform: scale(1.045); }
 }
 @media (prefers-reduced-motion: reduce) { .album-sheet .still img { transition: none; } }
