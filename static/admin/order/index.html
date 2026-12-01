@@ -71,6 +71,7 @@
   .txt { flex: 1; min-width: 0; }
   .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .meta { font-size: 13px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .tag-feat { color: #ff9f0a; border-color: rgba(255,159,10,.45); }
   .tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--sub); border: 1px solid var(--sep); border-radius: 4px; padding: 0 4px; margin-left: 6px; vertical-align: 1px; }
   .row.hidden .thumb, .row.hidden .title { opacity: .45; }
   .handle {
@@ -184,6 +185,8 @@
   }
   function showState(html) { state.innerHTML = html; state.hidden = false; }
 
+  // homepage tab for a category (same rule as group() in build.mjs)
+  const tabOf = (cat = '') => { const c = cat.toLowerCase(); return c.includes('commercial') ? 'Commercial' : (c.includes('music') || c.includes('dance')) ? 'Musical' : 'Films'; };
   function rowHTML(p) {
     p = { ...p, hidden: p.hidden || (p.featured === false && p.in_category === false) };   // both tab switches off = hidden
     const thumb = p.thumbnail || (p.stills || [])[0] || '';
@@ -191,7 +194,7 @@
     return `<li class="row${p.hidden ? ' hidden' : ''}" data-path="${esc(p.path)}" data-title="${esc(p.title || p.slug)}">
       <span class="num"></span>
       ${thumb ? `<img class="thumb" src="${esc(thumb)}" alt="" draggable="false" loading="lazy" decoding="async">` : '<span class="thumb"></span>'}
-      <span class="txt"><div class="title">${esc(p.title || p.slug)}${p.hidden ? '<span class="tag">Hidden</span>' : ''}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</span>
+      <span class="txt"><div class="title">${esc(p.title || p.slug)}${p.hidden ? '<span class="tag">Hidden</span>' : `${p.featured !== false ? '<span class="tag tag-feat">★ Featured</span>' : ''}${p.in_category !== false ? `<span class="tag">${tabOf(p.category)}</span>` : ''}`}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</span>
       <button class="handle" aria-label="Move ${esc(p.title || p.slug)}. Use the up and down arrow keys." aria-keyshortcuts="ArrowUp ArrowDown">${handleSVG}</button>
     </li>`;
   }
