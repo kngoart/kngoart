@@ -11,15 +11,17 @@
   "videos": [
     {
       "url": "https://vimeo.com/1181490224",
+      "title": "",
+      "cover": "",
       "date": "2026-04-09"
     }
   ],
   "thumbnail": "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_14.jpg",
   "stills": [
-    "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_02.jpg",
     "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_03.jpg",
     "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_04.jpg",
     "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_05.jpg",
+    "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_02.jpg",
     "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_06.jpg",
     "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_07.jpg",
     "/images/projects/Annyeonghaseo/Stills/Annyeonghaseo_Stills_08.jpg",
