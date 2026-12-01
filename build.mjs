@@ -278,21 +278,22 @@ const personLD = {
 // sideways without end (rows alternate direction). Projects are interleaved so neighbours come from different films;
 // each project gives its first N stills (Site settings → "Stills per project in the montage", default 6).
 const MONTAGE_ROWS = 3;
-function montage() {
+function montage(lang = 'en') {
   const per = Math.max(1, Number(S.hero_per_project) || 6);
-  const lists = projects.map((p) => (p.stills || []).filter((u) => u && fs.existsSync(path.join(ROOT, u.replace(/^\//, '')))).slice(0, per));
+  const lists = projects.map((p) => (p.stills || []).filter((u) => u && fs.existsSync(path.join(ROOT, u.replace(/^\//, '')))).slice(0, per).map((u) => ({ u, p })));
   const items = [];
   for (let k = 0; lists.some((l) => l[k]); k++) lists.forEach((l) => { if (l[k]) items.push(l[k]); });
   if (!items.length) return '';
   const rows = Array.from({ length: MONTAGE_ROWS }, () => []);
-  items.forEach((u, i) => rows[i % MONTAGE_ROWS].push(u));
-  const tile = (u, eager) => { const d = dims(u); const r = d ? d.w / d.h : 16 / 9;
-    return `<span class="m-tile" style="--r: ${r.toFixed(4)}">${img(u, { alt: '', sizes: `calc(29vh * ${r.toFixed(3)})`, eager: eager ? 'now' : false, w: 960 })}</span>`; };
+  items.forEach((it, i) => rows[i % MONTAGE_ROWS].push(it));
+  // each still links to its project (site.js opens it in the drawer below when it can) and names it on hover
+  const tile = ({ u, p }, eager) => { const d = dims(u); const r = d ? d.w / d.h : 16 / 9;
+    return `<a class="m-tile" href="${pre(lang)}/work/${p.slug}/" data-slug="${p.slug}" tabindex="-1" draggable="false" style="--r: ${r.toFixed(4)}">${img(u, { alt: '', sizes: `calc(29vh * ${r.toFixed(3)})`, eager: eager ? 'now' : false, w: 960 }).replace('<img ', '<img draggable="false" ')}<span class="m-cap">${esc(p.title)}</span></a>`; };
   // each row holds its stills twice, so the loop has no seam; only the first copy is eager / read out
   // only the first two stills of each row load with the page; the rest carry data-src and are fetched by site.js
   // just before they drift into view (so the first view costs a handful of stills, not the whole montage)
   const later = (h) => h.replace(' src=', ' data-src=').replace(' srcset=', ' data-srcset=');
-  return `<div class="montage" aria-hidden="true">${rows.map((row, ri) => `<div class="m-row${ri % 2 ? ' is-rev' : ''}"><div class="m-track">${row.map((u, i) => (i < 2 ? tile(u, true) : later(tile(u, false)))).join('')}${row.map((u) => later(tile(u, false))).join('')}</div></div>`).join('')}</div>`;
+  return `<div class="montage" aria-hidden="true">${rows.map((row, ri) => `<div class="m-row${ri % 2 ? ' is-rev' : ''}"><div class="m-track">${row.map((it, i) => (i < 2 ? tile(it, true) : later(tile(it, false)))).join('')}${row.map((it) => later(tile(it, false))).join('')}</div></div>`).join('')}</div>`;
 }
 function hero(lang, asHome = true) {
   const t = T[lang];
@@ -304,7 +305,7 @@ function hero(lang, asHome = true) {
     media = `<iframe class="hero-video" src="https://player.vimeo.com/video/${reel.id}?background=1&dnt=1" title="Showreel" allow="autoplay; fullscreen" tabindex="-1"></iframe>`;
   } else {
     // only the first slide loads with the page; the others wait (data-src) until it has loaded, see site.js
-    media = montage();
+    media = montage(lang);
   }
   return `<section class="hero" aria-label="Showreel">
   <div class="hero-media">${media}</div>

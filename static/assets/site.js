@@ -51,19 +51,84 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
 
-  // ---------- homepage montage: steady drift speed, paused when out of sight ----------
+  // ---------- homepage montage: drifting rows you can also drag / swipe / scroll sideways ----------
+  // Each row drifts on its own (alternate rows the other way). Pointing at a row eases its drift to a stop so a
+  // still can be clicked; dragging (mouse or finger) or a sideways trackpad scroll moves it by hand, with a little
+  // momentum, then the drift picks up again. Each row holds its stills twice, so the position simply wraps.
   const montageEl = document.querySelector('.montage');
   if (montageEl) {
-    const SPEED = 28;                                          // px per second, the same on every row and screen
-    const tune = () => montageEl.querySelectorAll('.m-track').forEach((t) => { const half = t.scrollWidth / 2; if (half) t.style.setProperty('--dur', `${(half / SPEED).toFixed(1)}s`); });
-    tune(); addEventListener('load', tune, { once: true }); addEventListener('resize', () => { clearTimeout(tune.t); tune.t = setTimeout(tune, 200); });
-    new IntersectionObserver(([e]) => montageEl.classList.toggle('is-paused', !e.isIntersecting)).observe(montageEl);
-    // fetch each still just before it drifts in (from up to half a screen away), never the whole montage at once
+    const SPEED = 28;                                          // px per second
+    // fetch each still just before it comes into view (from up to half a screen away)
     const wakeTile = (im) => { if (!im.dataset.src) return; if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); im.removeAttribute('data-srcset'); };
     const tio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { wakeTile(e.target); tio.unobserve(e.target); } }), { rootMargin: '0px 50% 0px 50%' });
     montageEl.querySelectorAll('img[data-src]').forEach((im) => tio.observe(im));
-    // start each row at a different point, so the three rows don't line up
-    montageEl.querySelectorAll('.m-track').forEach((t, k) => { t.style.animationDelay = `${-(k * 37 + 11)}s`; });
+
+    const rows = [...montageEl.querySelectorAll('.m-row')].map((row, k) => ({
+      row, track: row.querySelector('.m-track'), dir: row.classList.contains('is-rev') ? 1 : -1,
+      x: -(k * 1037 + 311), v: 0, f: 1, hover: false, drag: null, half: 0,
+    }));
+    const measure = () => rows.forEach((r) => { r.half = r.track.scrollWidth / 2; });
+    measure(); addEventListener('load', measure, { once: true }); addEventListener('resize', () => { clearTimeout(measure.t); measure.t = setTimeout(measure, 150); });
+    let visible = true, last = performance.now();
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(montageEl);
+    const wrap = (r) => { if (r.half) r.x = ((r.x % r.half) - r.half) % r.half; };   // keep within [-half, 0)
+    const frame = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (visible) rows.forEach((r) => {
+        if (!r.drag) {
+          r.f += ((r.hover || reduce ? 0 : 1) - r.f) * Math.min(1, dt * 4);     // ease the drift in / out
+          r.x += (r.dir * SPEED * r.f + r.v) * dt;
+          r.v *= Math.exp(-dt * 2.6);                                           // momentum after a fling fades
+        }
+        wrap(r);
+        r.track.style.transform = `translate3d(${r.x.toFixed(2)}px,0,0)`;
+      });
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+
+    let suppressClick = false;
+    rows.forEach((r) => {
+      r.row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') r.hover = true; });
+      r.row.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') r.hover = false; });
+      r.row.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        r.drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x0: r.x, lx: e.clientX, lt: e.timeStamp, vel: 0, moved: false, pending: true };
+        r.v = 0;
+      });
+      r.row.addEventListener('pointermove', (e) => {
+        const d = r.drag; if (!d || d.id !== e.pointerId) return;
+        const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+        if (d.pending) {
+          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+          if (Math.abs(dy) > Math.abs(dx)) { r.drag = null; return; }        // a vertical swipe: let the page scroll
+          d.pending = false; d.moved = true; r.row.classList.add('is-dragging');
+          try { r.row.setPointerCapture(e.pointerId); } catch {}
+        }
+        r.x = d.x0 + dx;
+        const dt = Math.max(1, e.timeStamp - d.lt); d.vel = 0.8 * ((e.clientX - d.lx) / dt * 1000) + 0.2 * d.vel; d.lx = e.clientX; d.lt = e.timeStamp;
+      });
+      const end = (e) => {
+        const d = r.drag; if (!d || d.id !== e.pointerId) return;
+        if (d.moved) { r.v = Math.max(-2500, Math.min(2500, d.vel)) - r.dir * SPEED * r.f; suppressClick = true; setTimeout(() => { suppressClick = false; }, 0); }
+        r.drag = null; r.row.classList.remove('is-dragging');
+      };
+      r.row.addEventListener('pointerup', end); r.row.addEventListener('pointercancel', end);
+      // sideways trackpad / shift+wheel scroll moves the row; plain vertical scrolling still scrolls the page
+      r.row.addEventListener('wheel', (e) => {
+        const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+        if (!dx) return;
+        e.preventDefault(); r.x -= dx; r.v = 0;
+      }, { passive: false });
+    });
+
+    // a click on a still opens its project: in the drawer below when its card is showing, otherwise its page
+    montageEl.addEventListener('click', (e) => {
+      const a = e.target.closest('.m-tile'); if (!a) return;
+      if (suppressClick) { e.preventDefault(); return; }       // that was a drag, not a click
+      const card = document.querySelector(`.grid .card[data-slug="${a.dataset.slug}"]:not([hidden])`);
+      if (card) { e.preventDefault(); card.click(); }
+    }, true);
   }
 
   // ---------- film player: warm up early, start without a black gap ----------
