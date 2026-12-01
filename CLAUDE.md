@@ -94,6 +94,7 @@ All 501 photos compared by file content and by picture (16×16 difference hash).
 ## Still open
 - Reel: 20–40s cut, no burned-in text (Vimeo paid plan or .mp4) → `hero_reel` in settings.
 - Missing video links: 3+1, Xin Cam On Toi Se Kien, Ne Lähtee, Rebels, The Story Of (not found publicly on Dec 1; ask Khánh).
+- Vietnamese voice (Khánh, Dec 1): refer to himself as "mình", not "tôi", on the About page as in the project notes.
 - Vietnamese About text, and the new About sections EN + VI (drafted by Claude), need Khánh's review; project titles with diacritics?
 - Vietnamese project notes (`bts_notes_vi`, all 16 projects with notes) and the Skoda / Bế Em Qua Thềm descriptions (`summary`, `summary_vi`) were translated/drafted by Claude on Dec 1: need Khánh's review. When an English note changes, update the Vietnamese one too. Skoda and Bế Em have no behind-the-scenes note yet (cameras, lenses, lighting: only from Khánh).
 - Colour grading as a second service?
