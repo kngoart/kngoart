@@ -496,27 +496,14 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 /* ===== About: "From set" album (every BTS photo, read from the project folders) ===== */
-.album-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .album .still { position: relative; aspect-ratio: 3 / 2; padding: 0; border: 0; }
-/* Dec 1, 2026 (revised, Khánh): full width, no gaps, every photo the same 3:2 shape (cropped to fill);
-   4 across / 3 on tablets / 2 on phones; only 3 rows show until "Show all" */
+/* full width, no gaps, every photo the same 3:2 shape (cropped to fill) */
 .about-bts .album { margin: 0 calc(-1 * var(--pad)); }
-.album .album-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
-.album .album-grid .still { aspect-ratio: 3 / 2; overflow: hidden; }
-.album .album-grid .still img { width: 100%; height: 100%; object-fit: cover; }
-.album:not(.is-open) .album-grid .still:nth-child(n + 13) { display: none; }
-.album.is-open .album-grid .still:nth-child(n + 13) { animation: album-in .5s ease both; }
-.album .album-more { margin-left: auto; margin-right: auto; }
 .album .still img { display: block; transition: opacity .3s, filter .35s ease, transform .45s ease; }
 @media (hover: hover) and (pointer: fine) { .album .still:hover img { opacity: 1; transform: scale(1.045); } }
 .album-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 8px; text-align: left; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--fg); background: linear-gradient(transparent, rgba(0,0,0,.6)); opacity: 0; transition: opacity .3s; pointer-events: none; }
 .album .still:focus-visible .album-cap { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .album .still:hover .album-cap { opacity: 1; } }
-@keyframes album-in { from { opacity: 0; } }
-.album-more { display: block; margin: 28px auto 0; padding: 11px 22px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--fg); transition: border-color .25s, background .25s; }
-@media (hover: hover) and (pointer: fine) { .album-more:hover { border-color: var(--muted); background: rgba(255,255,255,.04); } }
-@media (max-width: 1023px) { .album-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 760px) { .album-grid { grid-template-columns: repeat(2, 1fr); gap: 4px; } .album-cap { display: none; } }
 .lb-cap { position: absolute; left: 0; right: 0; bottom: calc(var(--strip-h, 0px) + 22px); margin: 0; text-align: center; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: pre; pointer-events: none; }
 .lb-cap:empty { display: none; }
 /* lightbox arrows (prev / next) */
@@ -595,22 +582,6 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 .hero::after, .hero-text { pointer-events: none; }
 .hero-text a { pointer-events: auto; }
 .m-tile img:not([src]) { visibility: hidden; }   /* not fetched yet: no empty-image outline, just the dark tile */
-@media (max-width: 1023px) {
-  .album .album-grid { grid-template-columns: repeat(3, 1fr); }
-  .album:not(.is-open) .album-grid .still:nth-child(n + 10) { display: none; }
-  .album.is-open .album-grid .still:nth-child(n + 10) { animation: album-in .5s ease both; }
-}
-@media (max-width: 760px) {
-  .album .album-grid { grid-template-columns: repeat(2, 1fr); gap: 0; }
-  .album:not(.is-open) .album-grid .still:nth-child(n + 7) { display: none; }
-  .album.is-open .album-grid .still:nth-child(n + 7) { animation: album-in .5s ease both; }
-}
-/* About album: the last tile of the 3 rows is dimmed and blurred, with "+N / See more" on it; a tap opens the rest */
-.album .still.is-more { cursor: pointer; }
-.album .still.is-more img { filter: blur(6px) brightness(.4); transform: scale(1.08); }
-.album .still.is-more::after { content: attr(data-more-label); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1; font-size: 12px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: #fff; pointer-events: none; }
-.album .still.is-more .album-cap { display: none; }
-@media (hover: hover) and (pointer: fine) { .album .still.is-more:hover img { filter: blur(6px) brightness(.55); transform: scale(1.1); } }
 
 /* Phones / touch screens: the frosted blur stays (Khánh), but without eased transitions (they only smooth
    mouse-wheel steps; touch scrolling is smooth already) and with the blur strength changed in small steps
@@ -618,9 +589,20 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 @media (hover: none), (pointer: coarse) {
   .site-header { transition: none !important; }
 }
-/* "See less" under the opened album: quiet text button, same type as the "See more" label */
-.album-less { display: block; margin: 26px auto 0; padding: 8px 14px; font-size: 12px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: rgba(232,229,222,.7); transition: color .25s; }
-.album-less[hidden] { display: none; }
-@media (hover: hover) and (pointer: fine) { .album-less:hover { color: #fff; } }
 /* credits a little larger (Dec 1, Khánh), growing with the screen: 14px phones → 17px big screens */
 .credits p { font-size: clamp(14px, 0.45vw + 10px, 17px); line-height: 1.85; }
+
+/* About "From set" album (Dec 1, 2026, Khánh): drifts like the homepage montage, but as one sheet: three rows of
+   3:2 tiles moving together (site.js drift()); tiles 25vw wide / 34vw on tablets / 50vw on phones */
+.album-drift { --tw: 25vw; }
+@media (max-width: 1023px) { .album-drift { --tw: 34vw; } }
+@media (max-width: 760px) { .album-drift { --tw: 50vw; } }
+.album-drift .m-row { overflow: hidden; }
+.album-sheet { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, calc(var(--tw) / 1.5)); grid-auto-columns: var(--tw); flex: none; }
+.album-sheet .still { width: 100%; height: 100%; aspect-ratio: auto; overflow: hidden; background: #111; -webkit-user-drag: none; }
+.album-sheet .still img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: filter .35s ease, transform .45s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .album-sheet .still img { filter: brightness(.62); }
+  .album-sheet .still:hover img { filter: brightness(1.05); transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .album-sheet .still img { transition: none; } }

@@ -68,32 +68,18 @@
   // visitor is, so a couple of scrolls down they're already there (phones' own lazy loading starts very late) ----------
   const nearThumbs = () => {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const im = e.target; im.loading = 'eager'; io.unobserve(im); } }), { rootMargin: '200% 0px 200% 0px' });
-    document.querySelectorAll('.grid .card img[loading="lazy"], .stills-grid img[loading="lazy"], .bts-grid img[loading="lazy"], .album-grid img[loading="lazy"]').forEach((im) => io.observe(im));
+    document.querySelectorAll('.grid .card img[loading="lazy"], .stills-grid img[loading="lazy"], .bts-grid img[loading="lazy"]').forEach((im) => io.observe(im));
   };
   if (document.readyState === 'complete') setTimeout(nearThumbs, 300); else addEventListener('load', () => setTimeout(nearThumbs, 300), { once: true });
 
-  // ---------- About album: 3 rows, the last tile blurred with "See more" (Khánh); once open, "See less" folds it back ----------
-  const albumMore = () => document.querySelectorAll('.album').forEach((al) => {
-    const grid = al.querySelector('.album-grid'); if (!grid) return;
-    const tiles = [...grid.children], less = al.querySelector('.album-less');
-    tiles.forEach((t) => t.classList.remove('is-more'));
-    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 4, shown = cols * 3;
-    const expandable = tiles.length > shown;
-    if (less) less.hidden = !(expandable && al.classList.contains('is-open') && al.dataset.opened);
-    if (!expandable) { al.classList.add('is-open'); return; }                // everything fits: nothing to fold
-    if (!al.dataset.opened) al.classList.remove('is-open');
-    if (al.classList.contains('is-open')) return;
-    const last = tiles[shown - 1];
-    last.classList.add('is-more');
-    last.dataset.moreLabel = document.documentElement.lang === 'vi' ? 'Xem thêm' : 'See more';
-  });
-  albumMore(); addEventListener('resize', () => { clearTimeout(albumMore.t); albumMore.t = setTimeout(albumMore, 150); });
 
   // ---------- homepage montage: drifting rows you can also drag / swipe / scroll sideways ----------
   // Each row drifts on its own (alternate rows the other way), always, also under the pointer; dragging (mouse or finger) or a sideways trackpad scroll moves it by hand, with a little
   // momentum, then the drift picks up again. Each row holds its stills twice, so the position simply wraps.
-  const montageEl = document.querySelector('.montage');
-  if (montageEl) {
+  // drift(): shared by the homepage montage (three rows, each on its own, alternating) and the About "From set"
+  // album (one sheet of three rows moving together as one, Khánh). Each `.m-row` holds a `.m-track` with its
+  // content twice over, so the position simply wraps at half its width.
+  const drift = (montageEl, { near = '0px 50% 0px 50%', onClick }) => {
     const SPEED = 28;                                          // px per second
     // fetch each still just before it comes into view (from up to half a screen away)
     const wakeTile = (im) => { if (!im.dataset.src) return; if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); im.removeAttribute('data-srcset'); };
@@ -104,7 +90,7 @@
       montageEl.querySelectorAll('img[data-src]').forEach((im) => io.observe(im));
       return io;
     };
-    let tio = watch('0px 50% 0px 50%');
+    let tio = watch(near);
     const widen = () => { tio.disconnect(); tio = watch('0px 200% 0px 200%'); };
     if (document.readyState === 'complete') setTimeout(widen, 400); else addEventListener('load', () => setTimeout(widen, 400), { once: true });
 
@@ -173,14 +159,24 @@
       }, { passive: false });
     });
 
-    // a click on a still opens its project: in the drawer below when its card is showing, otherwise its page
     montageEl.addEventListener('click', (e) => {
-      const a = e.target.closest('.m-tile'); if (!a) return;
-      if (suppressClick) { e.preventDefault(); return; }       // that was a drag, not a click
-      const card = document.querySelector(`.grid .card[data-slug="${a.dataset.slug}"]:not([hidden])`);
-      if (card) { e.preventDefault(); card.click(); }
+      if (suppressClick) { e.preventDefault(); e.stopPropagation(); return; }   // that was a drag, not a click
+      onClick?.(e);
     }, true);
-  }
+  };
+  const montageEl = document.querySelector('.montage');
+  // a click on a still opens its project: in the drawer below when its card is showing, otherwise its page
+  if (montageEl) drift(montageEl, { onClick: (e) => {
+    const a = e.target.closest('.m-tile'); if (!a) return;
+    const card = document.querySelector(`.grid .card[data-slug="${a.dataset.slug}"]:not([hidden])`);
+    if (card) { e.preventDefault(); card.click(); }
+  } });
+  // About album: fetched from a screen above / below; a click on a repeat opens the original photo in the lightbox
+  document.querySelectorAll('.album-drift').forEach((el) => drift(el, { near: '100% 50% 100% 50%', onClick: (e) => {
+    const c = e.target.closest('.still.is-clone'); if (!c) return;
+    e.preventDefault(); e.stopPropagation();
+    const orig = el.querySelectorAll('.still:not(.is-clone)')[+c.dataset.i]; if (orig) openLightbox(orig);
+  } }));
 
   // ---------- film player: warm up early, start without a black gap ----------
   // Vimeo/YouTube need several new connections (player page, its scripts, the video CDN) before anything plays.
@@ -300,17 +296,6 @@
       setTimeout(() => { copy.textContent = KN.copy; copy.classList.remove('is-done'); }, 2000);
       return;
     }
-    // the blurred last tile opens the rest of the album instead of the lightbox
-    const moreTile = e.target.closest('.still.is-more');
-    if (moreTile) { const al = moreTile.closest('.album'); al.dataset.opened = '1'; al.classList.add('is-open'); albumMore(); return; }
-    const lessBtn = e.target.closest('.album-less');
-    if (lessBtn) {
-      const al = lessBtn.closest('.album'); delete al.dataset.opened; al.classList.remove('is-open'); albumMore();
-      // folding up: bring the album back into view instead of leaving the reader far below it
-      const top = al.getBoundingClientRect().top;
-      if (top < 0) window.scrollTo({ top: window.scrollY + top - 90, behavior: reduce ? 'auto' : 'smooth' });
-      return;
-    }
     const still = e.target.closest('.still');
     if (still) openLightbox(still);
   });
@@ -395,7 +380,7 @@
     // About page (Khánh): every photo on the page is one set (the two beside the text, then the From set album);
     // elsewhere a set = the grid the photo sits in
     lbItems = document.body.classList.contains('page-about')
-      ? [...document.querySelectorAll('main .still')]
+      ? [...document.querySelectorAll('main .still:not(.is-clone)')]
       : [...still.parentElement.querySelectorAll(':scope > .still')];
     // thumbnail strip along the bottom: the whole set, the current photo lit; tap one to jump to it
     if (lbStrip) {

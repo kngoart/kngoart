@@ -468,8 +468,16 @@ function btsAlbum() {
 function aboutPage(lang) {
   const t = T[lang];
   const album = btsAlbum();
-  // full-width, gapless grid of equal 3:2 tiles (4 / 3 / 2 across); 3 rows show until "Show all" (CSS + site.js)
-  const bts = album.map(({ u, title }) => `<button class="still"${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: '(min-width: 1024px) 25vw, (min-width: 761px) 34vw, 50vw', alt: `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`).join('\n');
+  // "From set" (Dec 1, Khánh): the same drifting motion as the homepage montage, but as ONE sheet: three rows of
+  // equal 3:2 tiles, gapless, moving together (site.js drift()). The sheet is filled to whole columns (and to at
+  // least 24 tiles, so it's always wider than the screen) by repeating photos from the start; it's then written
+  // twice so the drift wraps. Repeats are `.is-clone`: hidden from screen readers / Tab, and outside the lightbox
+  // set (a click on one opens its original).
+  const slots = [];
+  if (album.length) { while (slots.length < Math.max(album.length, 24) || slots.length % 3) slots.push(slots.length % album.length); }
+  const tile = (i, clone) => { const { u, title } = album[i]; return `<button class="still${clone ? ' is-clone' : ''}"${clone ? ` data-i="${i}" tabindex="-1" aria-hidden="true"` : ''}${fullAttrs(u)}${title ? ` data-cap="${esc(title)}"` : ''}>${img(u, { sizes: '(min-width: 1024px) 25vw, (min-width: 761px) 34vw, 50vw', alt: clone ? '' : `${title ? title + ' – ' : ''}Khánh Ngô on set`, w: 750 })}${title ? `<span class="album-cap">${esc(title)}</span>` : ''}</button>`; };
+  const sheet = (copy) => `<div class="album-sheet"${copy ? ' aria-hidden="true"' : ''}>${slots.map((i, k) => tile(i, copy || k >= album.length)).join('\n')}</div>`;
+  const bts = `<div class="album-drift"><div class="m-row"><div class="m-track">${sheet(false)}${sheet(true)}</div></div></div>`;
   // the two photos beside the text open in the lightbox too, as their own set (arrows, swipe, thumbnail strip)
   // captioned with their project (the folder they live in), like the album photos
   const sideCap = (u) => btsAlbumTitle(u);
@@ -499,8 +507,7 @@ ${clientList.length ? `<section class="clients">
 ${album.length ? `<section class="about-bts">
   <div class="about-bts-head"><h2 class="label">${t.from_set}</h2><p>${esc(L(A, 'bts_intro', lang))}</p></div>
   <div class="album" data-album>
-    <div class="album-grid">${bts}</div>
-    <button class="album-less" hidden>${esc(t.see_less)}</button>
+    ${bts}
   </div>
 </section>` : ''}
 <section class="contact" id="contact">
