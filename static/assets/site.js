@@ -254,7 +254,7 @@
       strip.forEach((pl) => { if (pl === to) return; const b = box.get(pl); Object.assign(pl.style, { position: 'absolute', top: '0px', left: `${b.left}px`, width: `${b.width}px`, height: `${b.height}px`, margin: '0' }); });
       const h1 = box.get(to).height;
       // always the same time, however far the jump: a longer strip just passes by faster (Dec 2, Khánh)
-      const dur = 600, ease = 'cubic-bezier(.55, 0, .25, 1)';
+      const dur = 750, ease = 'cubic-bezier(.65, 0, .15, 1)';   // soft start, long gentle landing
       stage.classList.add('is-sliding');
       const anims = strip.map((pl) => {
         const k = players.indexOf(pl);
