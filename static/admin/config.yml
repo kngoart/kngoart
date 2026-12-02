@@ -33,12 +33,12 @@ collections:
     slug: "{{slug}}"
     sortable_fields: [order, title]
     summary: "{{order}} · {{title}} — {{category}}{{featured | ternary(' · ★ Featured', '')}}{{in_category | ternary('', ' · not in its tab')}}"
-    # "Filter" menu on the Projects list. Category → tab: Commercial; Music Video + Dance Performance → Musical; the rest → Films.
+    # "Filter" menu on the Projects list. Category → tab: Commercial; Music Video + Musical Show + Dance Performance → Musical; the rest → Films.
     # (A project switched off its category tab still matches its type here; the list line says "not in its tab".)
     view_filters:
       - { label: "★ Featured", field: featured, pattern: true }
-      - { label: "Films", field: category, pattern: "^(?!Commercial$|Music Video$|Dance Performance$)" }
-      - { label: "Musical", field: category, pattern: "^(Music Video|Dance Performance)$" }
+      - { label: "Films", field: category, pattern: "^(?!Commercial$|Music Video$|Musical Show$|Dance Performance$)" }
+      - { label: "Musical", field: category, pattern: "^(Music Video|Musical Show|Dance Performance)$" }
       - { label: "Commercial", field: category, pattern: "^Commercial$" }
       - { label: "Not in its tab", field: in_category, pattern: false }
     fields:
@@ -51,8 +51,8 @@ collections:
       - name: category
         label: Category
         widget: select
-        hint: "Sets the tab: Commercial → Commercial; Music Video and Dance Performance → Musical; everything else → Films."
-        options: [Commercial, Music Video, Short Fiction, Feature Fiction, Documentary, Teaser, Dance Performance, "Short Fiction, Experimental", Series]
+        hint: "Sets the tab: Commercial → Commercial; Music Video, Musical Show and Dance Performance → Musical; everything else → Films."
+        options: [Commercial, Music Video, Musical Show, Short Fiction, Feature Fiction, Documentary, Teaser, Dance Performance, "Short Fiction, Experimental", Series]
       - { name: location, label: "Location (e.g. Vietnam)", widget: string }
       - { name: year, label: Year, widget: string, required: false }
       - name: videos
