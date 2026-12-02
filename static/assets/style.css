@@ -624,7 +624,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
    it only wraps when the screen is genuinely too narrow */
 .about-bts-head p { max-width: none; flex: 0 1 auto; text-align: right; }
 @media (max-width: 760px) { .about-bts-head p { text-align: left; } }
-/* About top section (Dec 1, Khánh): less empty space under the text before "Clients & collaborators", and the
+/* About top section (Dec 1, Khánh): less empty space under the text before "Brands & collaborators", and the
    background photo feathers out into the page instead of ending on a hard edge */
 .about-inner { padding-bottom: clamp(40px, 4.5vw, 72px); }
 .about-bg { -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%); }
