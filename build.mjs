@@ -420,7 +420,7 @@ function projectPage(p, idx, lang) {
   <header class="project-head">
     <div>
       <h1>${esc(p.title)}</h1>
-      <p class="meta"><b>${esc(p.category)}</b>${p.role ? ` <span>·</span> <i>${esc(p.role)}</i>` : ''} <span>·</span> ${esc(p.location)}${p.year ? ` <span>·</span> ${esc(p.year)}` : ''}</p>
+      <p class="meta"><b>${esc(p.category)}</b>${p.role ? ` <span>·</span> <i>${esc(p.role)}</i>` : ''} <span>·</span> <em class="where">${esc(p.location)}${p.year ? ` <span>·</span> ${esc(p.year)}` : ''}</em></p>
     </div>
     <button class="copy-link" data-url="${SITE}${pre(lang)}/work/${p.slug}/">${t.copy}</button>
   </header>

@@ -639,3 +639,19 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 
 /* film → stills: the same visible space under the film as between the title block and the film (Dec 2, Khánh) */
 .project :is(.player, .reel) + .stills { margin-top: calc(clamp(18px, 3vw, 28px) + 12px); }
+
+.meta .where { font-style: normal; }
+
+/* phone title block (Dec 2, Khánh):  title / category … Copy link / role … location */
+@media (max-width: 760px) {
+  .project .project-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 16px; padding-bottom: 26px; }
+  .project-head > div, .project-head .meta { display: contents; }
+  .project-head h1 { grid-area: 1 / 1 / 2 / -1; margin-bottom: 6px; }
+  .project-head .meta > * { font-size: 12px; }
+  .project-head .meta > span { display: none; }                       /* the · separators */
+  .project-head .meta b { grid-area: 2 / 1; }
+  .project-head .copy-link { grid-area: 2 / 2; justify-self: end; border: 0; padding: 8px 0; margin: -8px 0; }   /* same tap area, no extra height */
+  .project-head .meta i { grid-area: 3 / 1; }
+  .project-head .meta .where { grid-area: 3 / 2; justify-self: end; text-align: right; }
+  .project :is(.player, .reel) + .stills { margin-top: 26px; }       /* same as above the film */
+}
