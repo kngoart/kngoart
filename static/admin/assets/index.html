@@ -82,6 +82,8 @@
   .selbar button { color: var(--blue); font-size: 16px; }
   .selbar button.del { color: var(--red); }
   .selbar .n { font-size: 13px; color: var(--sub); }
+  .selbar .grp { display: flex; gap: 18px; }
+  .selbar button, .selbar .n { white-space: nowrap; }
 
   /* sheets / dialogs */
   .scrim { position: fixed; inset: 0; z-index: 40; background: var(--dim); opacity: 0; transition: opacity .25s; }
@@ -192,7 +194,7 @@
 </main>
 
 <div class="selbar" id="selbar">
-  <button id="renameBtn" disabled>Rename</button>
+  <span class="grp"><button id="selAllBtn">Select All</button><button id="renameBtn" disabled>Rename</button></span>
   <span class="n" id="selCount">Select items</span>
   <button id="moveBtn" disabled>Move</button>
   <button class="del" id="deleteBtn" disabled hidden>Delete</button>
@@ -357,12 +359,23 @@
     $('selectBtn').classList.toggle('done', on);
     syncSelection();
   }
+  // Select All (Dec 2, Khánh): every photo in this folder (folders too only when there are no photos), so Delete / Move
+  // work on a whole folder of photos in one go; tapping it again clears the selection
+  $('selAllBtn').onclick = () => {
+    const fl = childFiles(cwd), pool = fl.length ? fl : childFolders(cwd);
+    if (pool.length && pool.every((p) => selected.has(p))) selected.clear(); else { selected.clear(); pool.forEach((p) => selected.add(p)); }
+    syncSelection();
+  };
   function syncSelection() {
     $('grid').querySelectorAll('.item').forEach((el) => el.classList.toggle('sel', selected.has(el.dataset.path)));
     const n = selected.size, sel = [...selected];
     $('selCount').textContent = n ? `${n} selected` : 'Select items';
+    const pool = childFiles(cwd).length ? childFiles(cwd) : childFolders(cwd);
+    $('selAllBtn').textContent = pool.length && pool.every((p) => selected.has(p)) ? 'Deselect All' : 'Select All';
+    $('selAllBtn').disabled = !pool.length;
     $('moveBtn').disabled = !n;
     $('renameBtn').disabled = !(n === 1 && !files.has(sel[0]));
+    $('renameBtn').hidden = $('renameBtn').disabled;   // only when one folder is selected (keeps the bar uncluttered on phones)
     const emptyDirs = n && sel.every((p) => !files.has(p) && visibleCount(p) === 0);
     const onlyFiles = n && sel.every((p) => files.has(p));          // photos (and other files) can be deleted too
     $('deleteBtn').hidden = !(emptyDirs || onlyFiles); $('deleteBtn').disabled = !(emptyDirs || onlyFiles);
