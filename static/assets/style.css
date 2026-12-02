@@ -591,7 +591,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
   .site-header { transition: none !important; }
 }
 /* credits a little larger (Dec 1, Khánh), growing with the screen: 14px phones → 17px big screens */
-.credits p { font-size: clamp(14px, 0.45vw + 10px, 17px); line-height: 1.85; }
+.credits p { font-size: clamp(13px, 0.4vw + 9.5px, 15.5px); line-height: 1.85; }
 
 /* About "From set" album (Dec 1, 2026, Khánh): drifts like the homepage montage, but as one sheet: three rows of
    3:2 tiles moving together (site.js drift()); tiles 25vw wide / 34vw on tablets / 50vw on phones */
