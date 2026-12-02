@@ -438,8 +438,12 @@
     document.body.append(scrim, m);
     requestAnimationFrame(() => { scrim.classList.add('on'); m.classList.add('on'); });
     const close = () => { scrim.classList.remove('on'); m.classList.remove('on'); setTimeout(() => { scrim.remove(); m.remove(); }, 300); };
-    scrim.onclick = close;
+    // On touch screens the tap that opened the menu also sends a click a moment later, which landed on the new
+    // scrim and closed the menu at once (Dec 2, Khánh: couldn't remove photos on the phone). Ignore clicks for 400ms.
+    const opened = performance.now(), fresh = () => performance.now() - opened < 400;
+    scrim.onclick = () => { if (!fresh()) close(); };
     m.onclick = (e) => {
+      if (fresh()) return;
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.k != null) { actions[b.dataset.k][1](); render(); }
       close();
