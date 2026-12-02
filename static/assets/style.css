@@ -655,3 +655,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
   .project-head .meta .where { grid-area: 3 / 2; justify-self: end; text-align: right; }
   .project :is(.player, .reel) + .stills { margin-top: 26px; }       /* same as above the film */
 }
+
+/* while a project is open the montage is just a flowing collage (Dec 2, Khánh): no hover, names, links or dragging.
+   Clicks fall through to the page behind, which closes the project. */
+body:has(.grid > .drawer) .montage, body:has(.grid > .drawer) .montage * { pointer-events: none; }

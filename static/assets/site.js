@@ -107,7 +107,7 @@
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (visible) rows.forEach((r) => {
         if (!r.drag) {
-          r.f += ((reduce ? 0 : r.hover ? 0.6 : 1) - r.f) * Math.min(1, dt * 3);   // under the pointer: eases to 60%, never stops (Khánh)
+          r.f += ((reduce ? 0 : r.hover && !drawer ? 0.6 : 1) - r.f) * Math.min(1, dt * 3);   // under the pointer: eases to 60%, never stops (Khánh)
           r.x += (r.dir * r.speed * r.f + r.v) * dt;
           // sideways trackpad scrolling is eased in over a few frames rather than jumped, so it glides
           if (r.pend) { const step = r.pend * Math.min(1, dt * 12); r.x += step; r.pend -= step; if (Math.abs(r.pend) < 0.1) r.pend = 0; }
@@ -180,14 +180,10 @@
   };
   const montageEl = document.querySelector('.montage');
   // a click on a still opens its project: in the drawer below when its card is showing, otherwise its page.
-  // While a project is open, a click on the montage only closes it (Dec 2, Khánh)
+  // (While a project is open the montage takes no pointer at all, see style.css; a click then just closes it.)
   // every row right → left (Dec 1, Khánh), each at its own speed
   if (montageEl) drift(montageEl, { oneWay: true, speeds: [26, 34, 21], onClick: (e) => {
     const a = e.target.closest('.m-tile'); if (!a) return;
-    if (drawer) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;      // cmd-click still opens a new tab
-      e.preventDefault(); run(() => closeDrawer(true)); return;
-    }
     const card = document.querySelector(`.grid .card[data-slug="${a.dataset.slug}"]:not([hidden])`);
     if (card) { e.preventDefault(); card.click(); }
   } });
