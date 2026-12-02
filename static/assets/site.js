@@ -497,8 +497,13 @@
   const grid = document.querySelector('.grid');
   const buttons = document.querySelectorAll('.filters button');
   const XFADE = 420;
-  buttons.forEach((b) => b.addEventListener('click', () => run(async () => {
-    if (b.classList.contains('is-on')) return;
+  buttons.forEach((tab) => tab.addEventListener('click', () => run(async () => {
+    // clicking the tab that's already on goes back to Featured (Featured itself stays put)
+    let b = tab;
+    if (b.classList.contains('is-on')) {
+      if (b.dataset.filter === 'featured') return;
+      b = document.querySelector('.filters button[data-filter="featured"]');
+    }
     if (drawer) await closeDrawer(true);
     buttons.forEach((x) => x.classList.toggle('is-on', x === b));
     const f = b.dataset.filter;
