@@ -99,16 +99,18 @@ const vq = (u) => { const h = SIZES[imgKey(u)]; return h ? `?v=${h.slice(0, 8)}`
 // stop at the original's width, so once the Action has run the last copy IS the full-size photo and the original
 // (often 5–12 MB) is never sent. Until then (fresh upload) the original stays in as the biggest choice.
 const STEPS = [640, 1280, 1920, 2560, 3840];
+const stepsFor = (k) => (/\/bts\//i.test(k) ? STEPS.filter((w) => w <= 2560) : STEPS);   // BTS stops at 2560, as in make-sizes.mjs
 function copiesFor(u) {
   const k = imgKey(u); const d = dims(u);
   if (!k || !SIZES[k] || !d) return { list: [], full: false };
   const b = k.replace(/\.[^.]+$/, ''), list = [];
-  for (const w of STEPS) {
+  const steps = stepsFor(k);
+  for (const w of steps) {
     if (list.length && list[list.length - 1][1] >= d.w) break;
     if (!fs.existsSync(path.join(SIZES_DIR, `${b}-${w}.webp`))) continue;
     list.push([`${encodeURI(`/img-sizes/${b}-${w}.webp`)}${vq(u)}`, Math.min(w, d.w)]);
   }
-  return { list, full: list.length > 0 && list[list.length - 1][1] >= Math.min(d.w, STEPS[STEPS.length - 1]) };
+  return { list, full: list.length > 0 && list[list.length - 1][1] >= Math.min(d.w, steps[steps.length - 1]) };
 }
 function srcsetFor(u) {
   const { list, full } = copiesFor(u); const d = dims(u);

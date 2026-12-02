@@ -13,6 +13,8 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const SRC = path.join(ROOT, 'images');
 const OUT = path.join(ROOT, 'img-sizes');
 const WIDTHS = [640, 1280, 1920, 2560, 3840];
+// behind-the-scenes photos don't need to be as sharp: their copies stop at 2560 (any */BTS/ folder)
+const widthsFor = (key) => (/\/bts\//i.test(key) ? WIDTHS.filter((w) => w <= 2560) : WIDTHS);
 // WebP settings for the copies. Changing SETTINGS rebuilds every copy once (it's stored in the manifest).
 const WEBP = { quality: 86, smartSubsample: true, effort: 5 };
 const SETTINGS = 'webp-q86-sss-v2';
@@ -66,9 +68,10 @@ for (const file of walk(SRC).filter((f) => /\.(jpe?g|png|webp)$/i.test(f))) {
   if (!d) { const m = await sharp(file).metadata(); d = (m.orientation || 1) >= 5 ? [m.height, m.width] : [m.width, m.height]; }
   dims[key] = d;
   const width = d[0];
-  for (let i = 0; i < WIDTHS.length; i++) {
-    if (i && WIDTHS[i - 1] >= width) break;            // the previous copy is already full size
-    const w = WIDTHS[i], out = variant(rel, w);
+  const widths = widthsFor(key);
+  for (let i = 0; i < widths.length; i++) {
+    if (i && widths[i - 1] >= width) break;            // the previous copy is already full size
+    const w = widths[i], out = variant(rel, w);
     keep.add(out);
     if (same && fs.existsSync(out)) continue;
     fs.mkdirSync(path.dirname(out), { recursive: true });
