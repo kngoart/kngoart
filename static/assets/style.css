@@ -636,3 +636,6 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
    thumbnail strip scrolls natively */
 .lightbox { touch-action: none; overscroll-behavior: contain; }
 .lightbox .lb-strip { touch-action: pan-x; }
+
+/* film → stills: the same visible space under the film as between the title block and the film (Dec 2, Khánh) */
+.project :is(.player, .reel) + .stills { margin-top: calc(clamp(18px, 3vw, 28px) + 12px); }
