@@ -364,7 +364,8 @@
     $('moveBtn').disabled = !n;
     $('renameBtn').disabled = !(n === 1 && !files.has(sel[0]));
     const emptyDirs = n && sel.every((p) => !files.has(p) && visibleCount(p) === 0);
-    $('deleteBtn').hidden = !emptyDirs; $('deleteBtn').disabled = !emptyDirs;
+    const onlyFiles = n && sel.every((p) => files.has(p));          // photos (and other files) can be deleted too
+    $('deleteBtn').hidden = !(emptyDirs || onlyFiles); $('deleteBtn').disabled = !(emptyDirs || onlyFiles);
     $('moveBtn').hidden = !!emptyDirs;
   }
   function activate(el) {
@@ -445,6 +446,7 @@
   };
 
   $('deleteBtn').onclick = () => {
+    if ([...selected].every((p) => files.has(p))) return deleteFiles([...selected]);
     const dirs = [...selected];
     sheet({
       title: dirs.length === 1 ? 'Delete Folder' : `Delete ${dirs.length} Folders`, okLabel: 'Delete',
@@ -456,6 +458,74 @@
       }),
     });
   };
+
+  // ---------- delete photos (Dec 2, 2026, Khánh) ----------
+  // Takes each photo out of every page that uses it, in the same commit, so the site never shows a broken image:
+  // lists (stills, BTS, album, slideshow…) drop it; a project's cover becomes its first remaining still; any other
+  // single photo field (a video's cover, the About portrait) is emptied. Smaller copies are removed by the image-sizes Action.
+  function scrub(node, dead, hits, key = '') {
+    if (Array.isArray(node)) {
+      const out = node.filter((v) => !(typeof v === 'string' && dead.has(v)));
+      if (out.length !== node.length) hits.add(key);
+      return out.map((v) => scrub(v, dead, hits, key));
+    }
+    if (node && typeof node === 'object') {
+      const out = {};
+      for (const [k, v] of Object.entries(node)) out[k] = typeof v === 'string' && dead.has(v) ? (hits.add(k), '') : scrub(v, dead, hits, k);
+      if ('thumbnail' in node && dead.has(node.thumbnail)) out.thumbnail = (out.stills || [])[0] || '';
+      return out;
+    }
+    return node;
+  }
+  const FIELD_NAMES = { stills: 'stills', bts_images: 'behind the scenes', thumbnail: 'cover', cover: 'video cover', portrait: 'portrait', hero_stills: 'link preview', side_images: 'photos beside the text' };
+  async function usage(head, dead) {                              // [{ path, title, fields, out }] for content files using any of them
+    const found = [];
+    await Promise.all((await listContent(head)).map(async (p) => {
+      const text = await readFile(p, head);
+      if (![...dead].some((d) => text.includes(d))) return;
+      if (!p.endsWith('.json')) { found.push({ path: p, title: base(p), fields: ['text'], out: null }); return; }
+      const obj = JSON.parse(text), hits = new Set(), out = scrub(obj, dead, hits);
+      found.push({ path: p, title: obj.title || (p.endsWith('about.json') ? 'About page' : p.endsWith('settings.json') ? 'Site settings' : base(p)), fields: [...hits].map((k) => FIELD_NAMES[k] || k), out: JSON.stringify(out, null, 2) + '\n', text });
+    }));
+    return found.sort((a, b) => a.title.localeCompare(b.title));
+  }
+  function deleteFiles(list) {
+    const dead = new Set(list.map(pub)), n = list.length, what = n === 1 ? `“${base(list[0])}”` : `${n} photos`;
+    sheet({
+      title: n === 1 ? 'Delete Photo' : `Delete ${n} Photos`, okLabel: 'Delete',
+      body: `<p style="margin:0 0 10px">Delete ${esc(what)} for good?</p><div id="use"><div class="spinner" style="margin:6px 0"></div><p class="hint" style="margin:0">Checking where ${n === 1 ? 'it’s' : 'they’re'} used on the site…</p></div>`,
+      onOpen: async (s, ok) => {
+        ok.style.color = 'var(--red)'; ok.disabled = true;
+        try {
+          const head = (await gh(`git/ref/heads/${encodeURIComponent(BRANCH)}`)).object.sha;
+          const used = await usage(head, dead), blocked = used.filter((u) => !u.out);
+          s.querySelector('#use').innerHTML = used.length
+            ? `<p class="hint" style="margin:0 0 6px">Used on the site – deleting also takes ${n === 1 ? 'it' : 'them'} out of:</p><ul style="margin:0 0 10px;padding-left:20px;font-size:15px">${used.map((u) => `<li><b>${esc(u.title)}</b> <span style="color:var(--sub)">(${esc(u.fields.join(', '))})</span></li>`).join('')}</ul>`
+              + (used.some((u) => u.fields.includes('cover')) ? '<p class="hint" style="margin:0 0 6px">A project whose cover is deleted uses its first remaining still as the cover.</p>' : '')
+            : `<p class="hint" style="margin:0 0 6px">Not used anywhere on the site.</p>`;
+          s.querySelector('#use').insertAdjacentHTML('beforeend', '<p class="hint" style="margin:0">Can’t be undone here (the site’s history on GitHub keeps a copy).</p>');
+          ok.disabled = blocked.length > 0;
+          if (blocked.length) s.querySelector('#use').insertAdjacentHTML('beforeend', `<p class="hint" style="margin:6px 0 0;color:var(--red)">Can’t delete: also used in ${esc(blocked.map((u) => u.title).join(', '))}.</p>`);
+        } catch (e) { s.querySelector('#use').innerHTML = `<p class="hint" style="color:var(--red)">Couldn’t check (${esc(e.message)}). Close and try again.</p>`; }
+      },
+      onOk: () => run(`Deleting ${n === 1 ? 'photo' : `${n} photos`}…`, async () => {
+        let pages = 0;
+        await commit(async (head) => {
+          const used = await usage(head, dead);                       // again at the newest commit, in case something changed
+          if (used.some((u) => !u.out)) throw new Error('used in a page that can’t be updated');
+          const entries = list.filter((p) => files.has(p)).map((p) => ({ path: p, mode: '100644', type: 'blob', sha: null }));
+          for (const u of used) if (u.out !== u.text) entries.push({ path: u.path, mode: '100644', type: 'blob', content: u.out });
+          pages = used.length;
+          // keep a folder that would end up empty
+          for (const d of new Set(list.map(parent))) if (![...files].some((f) => parent(f) === d && !list.includes(f))) entries.push({ path: `${d}/.gitkeep`, mode: '100644', type: 'blob', content: '' });
+          return { entries, message: `Assets: delete ${n === 1 ? list[0] : `${n} files`}${pages ? `\n\nAlso removed from ${pages} page${pages === 1 ? '' : 's'}.` : ''}` };
+        });
+        list.forEach((p) => preview.delete(p));
+        setSelecting(false); render();
+        toast(`Deleted${pages ? `, and taken out of ${pages} page${pages === 1 ? '' : 's'}` : ''}.`);
+      }),
+    });
+  }
 
   $('moveBtn').onclick = () => {
     const items = [...selected];
@@ -669,7 +739,7 @@
   function view(p) {
     const v = document.createElement('div'); v.className = 'viewer';
     v.innerHTML = `${IMG.test(p) ? `<img src="${esc(preview.get(p) || url(p))}" alt="">` : ''}<div class="meta">${esc(pub(p))}</div>
-      <div class="row"><button data-a="copy">Copy path</button><button data-a="close">Close</button></div>`;
+      <div class="row"><button data-a="copy">Copy path</button><button data-a="delete" style="color:var(--red)">Delete</button><button data-a="close">Close</button></div>`;
     document.body.append(v); requestAnimationFrame(() => v.classList.add('on'));
     const close = () => { v.classList.remove('on'); setTimeout(() => v.remove(), 200); removeEventListener('keydown', onKey); };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
@@ -677,6 +747,7 @@
     v.onclick = async (e) => {
       const a = e.target.dataset.a;
       if (a === 'copy') { try { await navigator.clipboard.writeText(pub(p)); toast('Path copied.'); } catch { toast(pub(p)); } }
+      else if (a === 'delete') { close(); deleteFiles([p]); }
       else if (a === 'close' || e.target === v) close();
     };
   }
