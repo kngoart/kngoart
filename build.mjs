@@ -493,7 +493,9 @@ function aboutPage(lang) {
   // neighbours (above/below in a column, left/right in a row, and across the seam where the sheet repeats)
   // share a project. Random tries; the try with the fewest clashes wins (0 whenever the mix allows it).
   {
-    const proj = (i) => album[i].title || album[i].u;
+    // the shoot a photo comes from = its project folder; a project's other-language version (e.g. the Taiwanese
+    // "Om Anh Khi Em Muon Khoc TW") counts as the same shoot (Dec 2, Khánh still saw neighbours from it)
+    const proj = (i) => { const m = album[i].u.match(/projects\/([^/]+)\//); return m ? m[1].toLowerCase().replace(/\s+tw$/, '') : (album[i].title || album[i].u); };
     const rows = 3, cols = slots.length / rows;
     const clashes = (o) => { let c = 0; for (let k = 0; k < o.length; k++) {
       if (k % rows && proj(o[k]) === proj(o[k - 1])) c++;                       // above
