@@ -2,6 +2,7 @@
   "title": "VƯỜN NHÂN",
   "slug": "vuon-nhan",
   "order": 4,
+  "featured_order": 4,
   "featured": true,
   "in_category": true,
   "role": "Cinematographer, Colorist",

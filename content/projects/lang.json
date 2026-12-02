@@ -2,6 +2,7 @@
   "title": "LÀNG",
   "slug": "lang",
   "order": 2,
+  "featured_order": 2,
   "featured": true,
   "in_category": true,
   "role": "Cinematographer",

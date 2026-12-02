@@ -2,6 +2,7 @@
   "title": "Nói Nhỏ Em Nghe",
   "slug": "noi-nho-em-nghe",
   "order": 1,
+  "featured_order": 3,
   "featured": true,
   "in_category": true,
   "role": "Cinematographer, Colorist",

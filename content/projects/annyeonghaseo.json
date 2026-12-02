@@ -2,6 +2,7 @@
   "title": "ANNYEONGHASEO",
   "slug": "annyeonghaseo",
   "order": 3,
+  "featured_order": 1,
   "featured": true,
   "in_category": true,
   "role": "Cinematographer",
