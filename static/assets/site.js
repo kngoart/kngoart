@@ -228,6 +228,12 @@
   // ---------- several videos: swipe the cover left / right for the next / previous one (Dec 2, Khánh) ----------
   // Only before it plays (a playing film is the video site's own frame). Vertical swipes still scroll the page
   // (`touch-action: pan-y` on the stage; the browser then cancels the pointer).
+  // next (d = 1) or previous (-1) video, unless the shown one is loading or playing. The arrow keys use it too.
+  const stepVideo = (reel, d) => {
+    const items = [...reel.querySelectorAll('.reel-item')];       // (mid-slide, the lit thumbnail says which is chosen)
+    if (reel.querySelector('.reel-stage > .player:is(.is-loading, .is-playing), .reel-stage iframe')) return;
+    items[items.findIndex((b) => b.classList.contains('is-on')) + d]?.click();
+  };
   let swipe = null;
   document.addEventListener('pointerdown', (e) => {
     const stage = e.isPrimary && e.pointerType !== 'mouse' && e.target.closest?.('.reel-stage');
@@ -239,10 +245,7 @@
     if (!s || s.id !== e.pointerId) return;
     const dx = e.clientX - s.x, dy = e.clientY - s.y;
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-    const cur = s.reel.querySelector('.reel-stage > .player:not([hidden])');
-    if (!cur || cur.matches('.is-loading, .is-playing') || cur.querySelector('iframe')) return;
-    const items = [...s.reel.querySelectorAll('.reel-item')];
-    items[items.findIndex((b) => b.classList.contains('is-on')) + (dx < 0 ? 1 : -1)]?.click();
+    stepVideo(s.reel, dx < 0 ? 1 : -1);
   });
 
   // ---------- delegated clicks: play video, copy link, open stills ----------
@@ -515,6 +518,12 @@
       if (e.key === 'ArrowRight') lbShow(lbCur + 1, 1);
       if (e.key === 'ArrowLeft') lbShow(lbCur - 1, -1);
     } else if (e.key === 'Escape' && drawer) run(() => closeDrawer(true));
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)) {
+      // ← → browse a project's videos while the video is on screen (Dec 2, Khánh)
+      const reel = document.querySelector('.reel'), r = reel?.querySelector('.reel-stage').getBoundingClientRect();
+      if (!r || r.bottom <= 0 || r.top >= window.innerHeight) return;
+      e.preventDefault(); stepVideo(reel, e.key === 'ArrowRight' ? 1 : -1);
+    }
   });
 
   // ---------- category filters (crossfade: the old layout dissolves into the new one) ----------
