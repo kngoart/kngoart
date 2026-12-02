@@ -253,8 +253,8 @@
       players.forEach((q) => { q.hidden = !strip.includes(q); });
       strip.forEach((pl) => { if (pl === to) return; const b = box.get(pl); Object.assign(pl.style, { position: 'absolute', top: '0px', left: `${b.left}px`, width: `${b.width}px`, height: `${b.height}px`, margin: '0' }); });
       const h1 = box.get(to).height;
-      const steps = hi - lo;                                       // longer jumps take a little longer, but not much
-      const dur = Math.min(1600, 600 + (steps - 1) * 200), ease = 'cubic-bezier(.55, 0, .25, 1)';
+      // always the same time, however far the jump: a longer strip just passes by faster (Dec 2, Khánh)
+      const dur = 600, ease = 'cubic-bezier(.55, 0, .25, 1)';
       stage.classList.add('is-sliding');
       const anims = strip.map((pl) => {
         const k = players.indexOf(pl);
