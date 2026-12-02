@@ -53,6 +53,15 @@ const splitName = (n) => { const [a, ...b] = n.split(' '); return `<b>${esc(a)}<
 
 // Read a local image's pixel size from its file header (JPEG/PNG), so each frame keeps its true aspect ratio
 const dimCache = new Map();
+// Google wants uploadDate as a full date-time with a timezone. /admin takes a plain
+// date, so add midnight Vietnam time; anything unreadable is left out.
+function isoDateTime(value) {
+  const m = String(value || '').trim().match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(Z|[+-]\d{2}:?\d{2})?)?$/);
+  if (!m || Number.isNaN(Date.parse(m[1]))) return '';
+  const time = !m[2] ? '00:00:00' : m[2].length === 5 ? `${m[2]}:00` : m[2];
+  return `${m[1]}T${time}${m[3] || '+07:00'}`;
+}
+
 function dims(u) {
   if (!u || /^https?:/.test(u)) return null;
   if (dimCache.has(u)) return dimCache.get(u);
@@ -430,7 +439,7 @@ function projectPage(p, idx, lang) {
     '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, genre: p.category,
     url: `${SITE}${pre(lang)}/work/${p.slug}/`, image: imgUrl(poster, 1500), contentLocation: p.location,
     contributor: { '@type': 'Person', name: S.name_ascii, roleName: p.role, url: SITE + '/' },
-    ...(v ? { video: (() => { const vo = vids.map((x) => ({ '@type': 'VideoObject', name: multi ? `${p.title} – ${x.title}` : p.title, embedUrl: x.embed.split('?')[0], thumbnailUrl: imgUrl(x.cover, 1500), description: desc, ...(x.date ? { uploadDate: x.date } : {}) })); return multi ? vo : vo[0]; })() } : {}),
+    ...(v ? { video: (() => { const vo = vids.map((x) => ({ '@type': 'VideoObject', name: multi ? `${p.title} – ${x.title}` : p.title, embedUrl: x.embed.split('?')[0], thumbnailUrl: imgUrl(x.cover, 1500), description: desc, ...(isoDateTime(x.date) ? { uploadDate: isoDateTime(x.date) } : {}) })); return multi ? vo : vo[0]; })() } : {}),
   };
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: T[lang].work, item: SITE + pre(lang) + '/' },
