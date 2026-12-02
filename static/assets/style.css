@@ -661,4 +661,4 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 body:has(.grid > .drawer) .montage, body:has(.grid > .drawer) .montage * { pointer-events: none; }
 /* and it looks inactive: slightly greyed and dimmed (Dec 3, Khánh); the name on top stays as it is */
 .montage { transition: filter .45s ease; }
-body:has(.grid > .drawer) .montage { filter: grayscale(.65) brightness(.65); }
+body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
