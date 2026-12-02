@@ -256,6 +256,10 @@
     // goes back to its cover first.
     const ri = e.target.closest('.reel-item');
     if (ri) {
+      // Take the keyboard back from the playing video, so ← → switch videos again (Dec 2, Khánh). Done by hand:
+      // Safari doesn't focus a clicked button, which would leave the keys going to the video's frame.
+      if (document.activeElement?.tagName === 'IFRAME') document.activeElement.blur();
+      window.focus(); ri.focus({ preventScroll: true });
       const reel = ri.closest('.reel'), i = +ri.dataset.i, stage = reel.querySelector('.reel-stage');
       const players = [...stage.querySelectorAll(':scope > .player')];
       stage._done?.();                                           // a slide still running: jump it to its end
