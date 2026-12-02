@@ -179,10 +179,15 @@
     }, true);
   };
   const montageEl = document.querySelector('.montage');
-  // a click on a still opens its project: in the drawer below when its card is showing, otherwise its page
+  // a click on a still opens its project: in the drawer below when its card is showing, otherwise its page.
+  // While a project is open, a click on the montage only closes it (Dec 2, Khánh)
   // every row right → left (Dec 1, Khánh), each at its own speed
   if (montageEl) drift(montageEl, { oneWay: true, speeds: [26, 34, 21], onClick: (e) => {
     const a = e.target.closest('.m-tile'); if (!a) return;
+    if (drawer) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;      // cmd-click still opens a new tab
+      e.preventDefault(); run(() => closeDrawer(true)); return;
+    }
     const card = document.querySelector(`.grid .card[data-slug="${a.dataset.slug}"]:not([hidden])`);
     if (card) { e.preventDefault(); card.click(); }
   } });
@@ -861,6 +866,15 @@
     if (e.detail > 0) card.blur();
     run(() => openDrawer(card));
   });
+
+  // a click on the dark background around an open project closes it (Dec 2, Khánh). Links, buttons, cards,
+  // the project itself and the lightbox keep their own behaviour. Listens on the page's blocks, not on
+  // `document`: iPhones don't send clicks on plain areas that far up.
+  document.querySelectorAll('.site-header, main, .site-footer').forEach((el) => el.addEventListener('click', (e) => {
+    if (!drawer || e.defaultPrevented || e.target.closest('a, button, input, label, .card, .drawer')) return;
+    if (!window.getSelection().isCollapsed) return;          // selecting text is not a click away
+    run(() => closeDrawer(true));
+  }));
 
   // opened from a shared project link: the drawer is already in the HTML — put it under the right row
   const preOpen = grid.querySelector('.drawer');
