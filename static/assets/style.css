@@ -109,7 +109,7 @@ iframe.hero-video { width: 177.78vh; height: 56.25vw; min-width: 100%; min-heigh
 /* several videos on one project: one player shown at a time + a row of thumbnails to switch */
 .player[hidden] { display: none; }
 /* switching videos slides them like a carousel (site.js); the stage clips what's outside it while they move */
-.reel-stage { position: relative; }
+.reel-stage { position: relative; touch-action: pan-y pinch-zoom; }   /* sideways swipes switch videos */
 .reel-stage.is-sliding { overflow: hidden; }
 .reel-nav { display: flex; align-items: flex-start; gap: 12px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .reel-nav::-webkit-scrollbar { display: none; }

@@ -225,6 +225,26 @@
   warmVisible();
   new MutationObserver(warmVisible).observe(document.body, { childList: true, subtree: true });
 
+  // ---------- several videos: swipe the cover left / right for the next / previous one (Dec 2, Khánh) ----------
+  // Only before it plays (a playing film is the video site's own frame). Vertical swipes still scroll the page
+  // (`touch-action: pan-y` on the stage; the browser then cancels the pointer).
+  let swipe = null;
+  document.addEventListener('pointerdown', (e) => {
+    const stage = e.isPrimary && e.pointerType !== 'mouse' && e.target.closest?.('.reel-stage');
+    swipe = stage ? { id: e.pointerId, x: e.clientX, y: e.clientY, reel: stage.closest('.reel') } : null;
+  });
+  document.addEventListener('pointercancel', () => { swipe = null; });
+  document.addEventListener('pointerup', (e) => {
+    const s = swipe; swipe = null;
+    if (!s || s.id !== e.pointerId) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    const cur = s.reel.querySelector('.reel-stage > .player:not([hidden])');
+    if (!cur || cur.matches('.is-loading, .is-playing') || cur.querySelector('iframe')) return;
+    const items = [...s.reel.querySelectorAll('.reel-item')];
+    items[items.findIndex((b) => b.classList.contains('is-on')) + (dx < 0 ? 1 : -1)]?.click();
+  });
+
   // ---------- delegated clicks: play video, copy link, open stills ----------
   document.addEventListener('click', async (e) => {
     // several videos: switch which one the player shows, sliding like a carousel: a later video comes in from the
@@ -241,7 +261,10 @@
       players.forEach((pl, k) => { if (k !== i && pl._orig) { pl.innerHTML = pl._orig; pl.className = 'player'; pl._orig = null; } });
       reel.querySelectorAll('.reel-item').forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', k === i); });
       const c = reel.querySelector('.reel-count b'); if (c) c.textContent = i + 1;
-      ri.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+      // bring its thumbnail into view in the row below, sideways only (the page itself never moves)
+      const nav = ri.parentElement, n = nav.getBoundingClientRect(), t = ri.getBoundingClientRect();
+      const off = t.left < n.left ? t.left - n.left : t.right > n.right ? t.right - n.right : 0;
+      if (off) nav.scrollBy({ left: off, behavior: reduce ? 'auto' : 'smooth' });
       if (reduce || !from) { players.forEach((pl, k) => { pl.hidden = k !== i; }); return; }
       // A strip, like a real carousel: every video between the current one and the chosen one passes through.
       // Each is laid out side by side one stage-width apart (each centred in its slot, at its own size), and the
