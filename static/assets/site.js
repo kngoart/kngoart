@@ -919,14 +919,14 @@
     }
     if (best !== on) {
       on?.classList.remove('is-on'); best?.classList.add('is-on'); on = best;
-      line.style.cursor = on?.tagName === 'A' ? 'pointer' : '';
+      (line.closest('.clients') || line).style.cursor = on?.tagName === 'A' ? 'pointer' : '';
     }
     raf = requestAnimationFrame(pick);
   };
   const stop = () => {
     cancelAnimationFrame(raf); raf = 0;
     on?.classList.remove('is-on'); on = null;
-    line.classList.remove('is-pointing'); line.style.cursor = '';
+    line.classList.remove('is-pointing'); (line.closest('.clients') || line).style.cursor = '';
   };
   const track = (e) => {
     if (e.pointerType !== 'mouse') return stop();
@@ -934,12 +934,14 @@
     line.classList.add('is-pointing');
     if (!raf) pick();
   };
-  line.addEventListener('pointerenter', track);
-  line.addEventListener('pointermove', track);
-  line.addEventListener('pointerdown', track);
-  line.addEventListener('pointerleave', stop);
-  // a click between two names opens the lit one
-  line.addEventListener('click', (e) => {
+  // the whole Clients block (its label as well as the line) is the hover area (Dec 2, Khánh: the line alone was too short)
+  const zone = line.closest('.clients') || line;
+  zone.addEventListener('pointerenter', track);
+  zone.addEventListener('pointermove', track);
+  zone.addEventListener('pointerdown', track);
+  zone.addEventListener('pointerleave', stop);
+  // a click between two names (or on the label) opens the lit one
+  zone.addEventListener('click', (e) => {
     if (e.target.closest('a') || on?.tagName !== 'A') return;
     if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(on.href, '_blank', 'noopener'); else on.click();
   });
