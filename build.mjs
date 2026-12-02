@@ -173,6 +173,15 @@ function creditsHtml(text = '') {
 const isFeatured = (p) => p.featured !== false;
 const inCategory = (p) => p.in_category !== false;
 const showsIn = (p, f) => (f === 'featured' ? isFeatured(p) : inCategory(p) && group(p.category) === f);
+// Two orders: the Featured tab has its own (`featured_order`, set in /admin → Reorder projects → Featured); the category tabs
+// (Films / Musical / Commercial) use `order` – each project is in one category tab, so one number orders them all.
+// Featured projects without a featured_order follow the ones that have one, in `order`.
+const FEAT_RANK = new Map([...projects].filter(isFeatured)
+  .sort((a, b) => (a.featured_order ?? 1e6) - (b.featured_order ?? 1e6) || (a.order ?? 999) - (b.order ?? 999))
+  .map((p, i) => [p, i + 1]));
+const orderFor = (f) => (f === 'featured'
+  ? [...projects].sort((a, b) => (FEAT_RANK.get(a) ?? 1e6) - (FEAT_RANK.get(b) ?? 1e6))
+  : projects);
 
 // Category → filter group
 function group(cat = '') {
@@ -326,7 +335,8 @@ function grid(lang, open = null) {
   // Featured sits on the left where the "Selected work" label used to be; the category tabs stay on the right
   const tab = (g) => `<button${g === start ? ' class="is-on"' : ''} data-filter="${g}">${t[g]}</button>`;
   const filters = `<div class="filters filters-lead">${tab('featured')}</div><div class="filters">${groups.map(tab).join('')}</div>`;
-  const cards = projects.map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}"${isFeatured(p) ? ' data-featured' : ''}${inCategory(p) ? ' data-incat' : ''} data-slug="${p.slug}"${showsIn(p, start) || p === openP ? '' : ' hidden'}>
+  // cards are written in the starting tab's order; site.js re-sorts them by data-fo / data-co when the tab changes
+  const cards = orderFor(start).map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}"${isFeatured(p) ? ' data-featured' : ''}${inCategory(p) ? ' data-incat' : ''} data-fo="${FEAT_RANK.get(p) ?? 9999}" data-co="${projects.indexOf(p) + 1}" data-slug="${p.slug}"${showsIn(p, start) || p === openP ? '' : ' hidden'}>
     <div class="card-img">${img(p.thumbnail, { sizes: '(min-width: 761px) 50vw, 100vw', alt: p.title, w: 1000, eager: i < 2 })}</div>
     <div class="card-meta"><h2>${esc(p.title)}</h2><span><b>${esc(p.category)}</b> · ${esc(p.location)}</span></div>
   </a>${open && open.slug === p.slug ? drawerHTML(lang, open.html, open.thumb) : ''}`).join('\n');

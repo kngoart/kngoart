@@ -44,6 +44,12 @@
   .bar .save { justify-self: end; color: var(--blue); font-weight: 600; transition: opacity .2s; }
   .bar .save:disabled { opacity: .35; cursor: default; }
 
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: rgba(118,118,128,.12); border-radius: 9px; padding: 2px; margin: 12px 0 4px; }
+  @media (prefers-color-scheme: dark) { .seg { background: rgba(118,118,128,.24); } }
+  .seg button { padding: 7px 6px; border-radius: 7px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .seg button[aria-selected="true"] { background: var(--cell); box-shadow: 0 1px 4px rgba(0,0,0,.12); font-weight: 600; }
+  .seg button i { font-style: normal; color: var(--sub); font-weight: 400; }
+  .seg button.dirty::after { content: " •"; color: var(--blue); }
   main { max-width: 680px; margin: 0 auto; padding: 8px 16px calc(48px + env(safe-area-inset-bottom)); }
   .note { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 16px 16px 8px; font-size: 13px; color: var(--sub); }
   .note .revert { color: var(--blue); font-size: 13px; visibility: hidden; }
@@ -113,8 +119,9 @@
 </header>
 
 <main>
+  <div class="seg" id="seg" role="tablist" hidden></div>
   <div class="note" id="note" hidden>
-    <span>Drag <b>≡</b> to reorder. Top shows first on the homepage.</span>
+    <span id="noteText">Drag <b>≡</b> to reorder.</span>
     <button class="revert" id="revert">Revert</button>
   </div>
   <ol class="list" id="list" aria-label="Projects, in homepage order"></ol>
@@ -131,7 +138,13 @@
   const DIR = 'content/projects';
   let REPO = 'kngoart/kngoart', BRANCH = 'main';
   let token = '';
-  let baseline = []; // file paths in the saved order
+  // Two orders (Dec 2, 2026): Featured has its own (`featured_order`); Films / Musical / Commercial use `order`
+  // (each project is in one category tab, so one number orders them all). One list per tab.
+  const TABS = [['featured', 'Featured'], ['film', 'Films'], ['music-video', 'Musical'], ['commercial', 'Commercial']];
+  let tab = 'featured';
+  let data = new Map();      // path → project JSON (as loaded)
+  let lists = {}, saved = {}; // tab → paths in order (current / last saved)
+  let baseline = []; // file paths in the saved order (current tab)
   let saving = false;
 
   const handleSVG = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6.5h16M3 11h16M3 15.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -148,12 +161,15 @@
   }
   const readFile = (path, ref) => gh(`contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(ref)}`, { raw: true });
 
-  // Change only the order number, so the commit is a one-line diff per file
-  function withOrder(text, n) {
-    const re = /^(\s*"order"\s*:\s*)-?\d+(\.\d+)?/m;
+  // Change only that one number, so the commit is a one-line diff per file (a new field goes right after "order")
+  function withField(text, key, n) {
+    const re = new RegExp(`^(\\s*"${key}"\\s*:\\s*)(-?\\d+(\\.\\d+)?|null)`, 'm');
     if (re.test(text)) return text.replace(re, `$1${n}`);
-    const obj = JSON.parse(text); obj.order = n;
-    return JSON.stringify(obj, null, 2);
+    const after = /^(\s*)"order"\s*:\s*-?\d+(\.\d+)?,?[ \t]*$/m;
+    const m = text.match(after);
+    if (m && /,\s*$/.test(m[0])) return text.replace(after, (line, ind) => `${line}\n${ind}"${key}": ${n},`);
+    const obj = JSON.parse(text); obj[key] = n;
+    return JSON.stringify(obj, null, 2) + '\n';
   }
 
   // ---------- load ----------
@@ -174,16 +190,39 @@
       }));
       const sorted = projects.filter(Boolean).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.path.localeCompare(b.path));
       if (!sorted.length) return showState('<p>No projects yet.</p>');
-      list.innerHTML = sorted.map(rowHTML).join('');
-      baseline = paths();
-      state.hidden = true; note.hidden = false;
-      renumber(); refresh();
+      data = new Map(sorted.map((p) => [p.path, p]));
+      const visible = sorted.filter((p) => !p.hidden && !(p.featured === false && p.in_category === false));
+      lists.featured = visible.filter((p) => p.featured !== false)
+        .sort((a, b) => (a.featured_order ?? 1e6) - (b.featured_order ?? 1e6) || (a.order ?? 999) - (b.order ?? 999)).map((p) => p.path);
+      for (const [g] of TABS.slice(1)) lists[g] = visible.filter((p) => p.in_category !== false && groupOf(p.category) === g).map((p) => p.path);
+      for (const k in lists) saved[k] = [...lists[k]];
+      state.hidden = true; note.hidden = false; $('seg').hidden = false;
+      showTab('featured');
     } catch (e) {
       if (e.status === 401 || e.status === 403) showState('<p>Your admin sign-in has expired or can’t edit this repo. Sign in again, then come back.</p><a class="btn" href="/admin/">Open admin</a>');
       else showState(`<p>Couldn’t load the projects (${esc(e.message)}).</p><button class="btn" onclick="location.reload()">Try again</button>`);
     }
   }
   function showState(html) { state.innerHTML = html; state.hidden = false; }
+
+  const groupOf = (cat = '') => { const c = cat.toLowerCase(); return c.includes('commercial') ? 'commercial' : (c.includes('music') || c.includes('dance')) ? 'music-video' : 'film'; };
+  function showTab(k) {
+    if (list.children.length) lists[tab] = paths();          // keep this tab's unsaved order
+    tab = k;
+    list.innerHTML = lists[k].map((p) => rowHTML(data.get(p))).join('');
+    baseline = saved[k];
+    const name = TABS.find(([g]) => g === k)[1];
+    list.setAttribute('aria-label', `Projects, in ${name} order`);
+    $('noteText').innerHTML = k === 'featured'
+      ? 'Drag <b>≡</b> to reorder the <b>Featured</b> tab (the one the homepage opens on).'
+      : `Drag <b>≡</b> to reorder the <b>${name}</b> tab.`;
+    renumber(); refresh();
+  }
+  function drawSeg() {
+    $('seg').innerHTML = TABS.filter(([g]) => lists[g]?.length).map(([g, name]) =>
+      `<button role="tab" data-t="${g}" aria-selected="${g === tab}" class="${(g === tab ? paths() : lists[g]).join('\n') !== saved[g].join('\n') ? 'dirty' : ''}">${name} <i>${lists[g].length}</i></button>`).join('');
+  }
+  $('seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !drag && !saving) { showTab(b.dataset.t); } });
 
   // homepage tab for a category (same rule as group() in build.mjs)
   const tabOf = (cat = '') => { const c = cat.toLowerCase(); return c.includes('commercial') ? 'Commercial' : (c.includes('music') || c.includes('dance')) ? 'Musical' : 'Films'; };
@@ -201,15 +240,17 @@
 
   const rows = () => [...list.children];
   const paths = () => rows().map((r) => r.dataset.path);
-  const isDirty = () => paths().join('\n') !== baseline.join('\n');
+  const tabDirty = (k) => (k === tab ? paths() : lists[k]).join('\n') !== saved[k].join('\n');
+  const isDirty = () => Object.keys(saved).some(tabDirty);
   function renumber() {
     let n = 0;
     rows().forEach((r) => { r.querySelector('.num').textContent = r.classList.contains('hidden') ? '–' : ++n; });
   }
   function refresh() {
+    if (Object.keys(saved).length) drawSeg();
     const d = isDirty();
     saveBtn.disabled = !d || saving;
-    revertBtn.classList.toggle('on', d && !saving);
+    revertBtn.classList.toggle('on', Object.keys(saved).length && tabDirty(tab) && !saving);
   }
 
   // ---------- drag ----------
@@ -353,20 +394,22 @@
   // ---------- revert / save ----------
   revertBtn.addEventListener('click', () => {
     const byPath = new Map(rows().map((r) => [r.dataset.path, r]));
-    flip(() => baseline.forEach((p) => byPath.get(p) && list.appendChild(byPath.get(p))));
+    flip(() => saved[tab].forEach((p) => byPath.get(p) && list.appendChild(byPath.get(p))));
     renumber(); refresh();
   });
 
   saveBtn.addEventListener('click', async () => {
     if (!isDirty() || saving) return;
     saving = true; saveBtn.textContent = 'Saving…'; refresh();
-    const order = paths();
+    lists[tab] = paths();
+    const now = Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, [...v]]));
     try {
       for (let attempt = 1; ; attempt++) {
-        try { await commit(order); break; }
+        try { await commit(now); break; }
         catch (e) { if (e.status === 422 && attempt < 3) continue; throw e; } // someone saved at the same moment: redo on top of it
       }
-      baseline = order;
+      for (const k in now) saved[k] = now[k];
+      baseline = saved[tab];
       sessionStorage.setItem('kn-refresh', '1'); try { new BroadcastChannel('kn-admin').postMessage({ type: 'saved' }); } catch {}   // the editor reloads to pick this up
       toast('Saved. The site updates in about a minute.');
     } catch (e) {
@@ -376,19 +419,40 @@
     }
   });
 
-  async function commit(order) {
+  async function commit(now) {
+    // What changes: Featured tab → featured_order 1..n; a category tab → its projects swap their own `order`
+    // numbers among themselves (so the other tabs keep theirs), or everything is renumbered if numbers repeat.
+    const want = new Map();   // path → { order?, featured_order? }
+    const set = (p, k, v) => { if (!want.has(p)) want.set(p, {}); want.get(p)[k] = v; };
+    if (now.featured.join('\n') !== saved.featured.join('\n') || now.featured.some((p) => data.get(p).featured_order == null))
+      now.featured.forEach((p, i) => set(p, 'featured_order', i + 1));
+    const cats = TABS.slice(1).map(([g]) => g).filter((g) => now[g] && now[g].join('\n') !== saved[g].join('\n'));
+    if (cats.length) {
+      const all = [...data.values()].map((p) => p.order ?? 999);
+      const unique = new Set(all).size === all.length;
+      if (unique) {
+        for (const g of cats) { const slots = now[g].map((p) => data.get(p).order ?? 999).sort((a, b) => a - b); now[g].forEach((p, i) => set(p, 'order', slots[i])); }
+      } else {   // repeated numbers: number every tab in turn, then the rest, 1..N
+        let n = 0; const done = new Set();
+        for (const [g] of TABS.slice(1)) for (const p of now[g] || []) { set(p, 'order', ++n); done.add(p); }
+        [...data.values()].filter((p) => !done.has(p.path)).sort((a, b) => (a.order ?? 999) - (b.order ?? 999)).forEach((p) => set(p.path, 'order', ++n));
+      }
+    }
     // Re-read each file at the latest commit, so edits made elsewhere since this page loaded are kept
     const head = (await gh(`git/ref/heads/${encodeURIComponent(BRANCH)}`)).object.sha;
     const base = (await gh(`git/commits/${head}`)).tree.sha;
-    const changed = (await Promise.all(order.map(async (path, i) => {
+    const changed = (await Promise.all([...want].map(async ([path, vals]) => {
       let text;
       try { text = await readFile(path, head); } catch (e) { if (e.status === 404) return null; throw e; }
-      const next = withOrder(text, i + 1);
+      let next = text;
+      for (const [k, v] of Object.entries(vals)) next = withField(next, k, v);
       return next === text ? null : { path, mode: '100644', type: 'blob', content: next };
     }))).filter(Boolean);
+    for (const [path, vals] of want) Object.assign(data.get(path), vals);
     if (!changed.length) return;
+    const which = [now.featured.join() !== saved.featured.join() && 'Featured', ...cats.map((g) => TABS.find(([k]) => k === g)[1])].filter(Boolean).join(', ');
     const tree = await gh('git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base, tree: changed }) });
-    const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message: 'Reorder projects', tree: tree.sha, parents: [head] }) });
+    const c = await gh('git/commits', { method: 'POST', body: JSON.stringify({ message: `Reorder projects${which ? ` (${which})` : ''}`, tree: tree.sha, parents: [head] }) });
     await gh(`git/refs/heads/${encodeURIComponent(BRANCH)}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
   }
 

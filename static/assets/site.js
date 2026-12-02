@@ -511,6 +511,10 @@
     const oldH = grid.offsetHeight;
     const oldCount = cards.filter((c) => !c.hidden).length;
     cards.forEach((c) => { c.hidden = f === 'featured' ? !('featured' in c.dataset) : !('incat' in c.dataset) || c.dataset.group !== f; });
+    // Featured and the category tabs each have their own order (data-fo / data-co, written by build.mjs)
+    const key = f === 'featured' ? 'fo' : 'co';
+    cards.sort((a, b) => (+a.dataset[key] || 9999) - (+b.dataset[key] || 9999));
+    grid.append(...cards);
     if (reduce) return;
     // the new projects sit fully visible underneath, so each old thumbnail dissolves straight into
     // the one taking its place (no dip to black); only slots that were empty before fade in

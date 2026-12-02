@@ -61,7 +61,7 @@
   .hint { margin: 0 2px 12px; font-size: 13px; color: var(--sub); }
 
   /* photo grid */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .grid { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }   /* relative: tiles' offsetLeft/Top are measured from the grid (drag) */
   @media (max-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 6px; } }
   .tile {
     position: relative; border-radius: 8px; overflow: hidden; background: var(--fill); aspect-ratio: 16 / 9;
@@ -382,15 +382,22 @@
   function moveDrag(x, y) {
     drag.x = x; drag.y = y;
     drag.ghost.style.left = `${x - drag.dx}px`; drag.ghost.style.top = `${y - drag.dy}px`;
-    const over = document.elementFromPoint(x, y)?.closest('.tile');
-    if (!over || over === drag.tile || over.parentNode !== grid) return;
-    const tiles = [...grid.children], from = tiles.indexOf(drag.tile), to = tiles.indexOf(over);
-    const first = new Map(tiles.map((t) => [t, t.getBoundingClientRect()]));
+    // Which slot is under the pointer, by each tile's *layout* place (offsetLeft/Top ignore the FLIP slides).
+    // Hit-testing what's drawn there instead picked a tile still sliding out of the way and swapped it back
+    // and forth – jerky, worst when moving a photo backwards or across rows.
+    const g = grid.getBoundingClientRect(), px = x - g.left, py = y - g.top;
+    const tiles = [...grid.children];
+    const over = tiles.find((t) => px >= t.offsetLeft && px < t.offsetLeft + t.offsetWidth && py >= t.offsetTop && py < t.offsetTop + t.offsetHeight);
+    if (!over || over === drag.tile) return;
+    const from = tiles.indexOf(drag.tile), to = tiles.indexOf(over);
+    const first = new Map(tiles.map((t) => [t, t.getBoundingClientRect()]));   // where each tile is drawn right now
+    tiles.forEach((t) => t.getAnimations().forEach((a) => a.cancel()));
     grid.insertBefore(drag.tile, from < to ? over.nextSibling : over);
-    for (const t of tiles) {                                  // FLIP: slide the others into their new places
+    for (const t of tiles) {                                  // FLIP: slide on from where it was drawn to its new place
+      if (t === drag.tile) continue;
       const a = first.get(t), b = t.getBoundingClientRect();
-      if (t === drag.tile || (a.left === b.left && a.top === b.top)) continue;
-      t.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (Math.abs(a.left - b.left) < 0.5 && Math.abs(a.top - b.top) < 0.5) continue;
+      t.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
   }
   function scrollLoop() {

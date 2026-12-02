@@ -44,7 +44,8 @@ collections:
     fields:
       - { name: title, label: Title, widget: string }
       - { name: slug, label: "URL slug (lowercase-with-dashes)", widget: string, hint: "Becomes kngoart.com/work/<slug>. Don't change after publishing." }
-      - { name: order, label: "Order on homepage (1 = first)", widget: number, value_type: int, default: 1, hint: "Easier: use the blue “Reorder projects” button on the Projects list to drag them into place." }
+      - { name: order, label: "Order in its category tab (1 = first)", widget: number, value_type: int, default: 1, hint: "Order under Films / Musical / Commercial. Featured has its own order. Easier: the blue “Reorder projects” button on the Projects list (one tab per order)." }
+      - { name: featured_order, label: "Order in Featured", widget: hidden, required: false }
       - { name: featured, label: "Show in Featured", widget: boolean, default: true, required: false, hint: "Featured is the tab the homepage opens on." }
       - { name: in_category, label: "Show under its category tab", widget: boolean, default: true, required: false, hint: "Films, Musical or Commercial – decided by the Category below. With both switches off the project is hidden from the site completely (no card, no page)." }
       - { name: role, label: "Your role", widget: string, default: "Cinematographer" }
