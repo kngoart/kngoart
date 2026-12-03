@@ -165,13 +165,13 @@ function videoInfo(url = '') {
 // Credits: one per line as "role: names" → role in light text, names in bold
 // Vietnamese for the category / role / location words, used in search descriptions (a word not listed stays as written)
 const VI_WORDS = {
-  'Music Video': 'MV ca nhạc', Commercial: 'Quảng cáo', 'Short Fiction': 'Phim ngắn', 'Feature Fiction': 'Phim điện ảnh', Documentary: 'Phim tài liệu',
+  'Music Video': 'MV ca nhạc', Commercial: 'Quảng cáo', 'Short Fiction': 'Phim ngắn', 'Feature Fiction': 'Phim điện ảnh', Documentary: 'Phim tài liệu', Series: 'Phim nhiều tập',
   'Dance Performance': 'Video vũ đạo', 'Musical Show': 'Show âm nhạc', Teaser: 'Teaser', Experimental: 'Thể nghiệm',
   Cinematographer: 'Đạo diễn hình ảnh', 'Director of Photography': 'Đạo diễn hình ảnh', 'Co-cinematographer': 'Đồng đạo diễn hình ảnh', Colorist: 'Chỉnh màu', Editor: 'Dựng phim',
   Vietnam: 'Việt Nam', Taiwan: 'Đài Loan', Finland: 'Phần Lan',
 };
-// Location line (“Taiwan, Vietnam”), translated word by word on /vi/
-const placeName = (x, lang) => (lang === 'vi' ? String(x || '').split(/,\s*/).map((w) => VI_WORDS[w] || w).join(', ') : String(x || ''));
+// Category / role / location (“Taiwan, Vietnam”), translated part by part on /vi/
+const inLang = (x, lang) => (lang === 'vi' ? String(x || '').split(/,\s*/).map((w) => VI_WORDS[w] || w).join(', ') : String(x || ''));
 
 function creditsHtml(text = '') {
   return String(text).split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => {
@@ -372,7 +372,7 @@ function grid(lang, open = null) {
   // cards are written in the starting tab's order; site.js re-sorts them by data-fo / data-co when the tab changes
   const cards = orderFor(start).map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}"${isFeatured(p) ? ' data-featured' : ''}${inCategory(p) ? ' data-incat' : ''} data-fo="${FEAT_RANK.get(p) ?? 9999}" data-co="${projects.indexOf(p) + 1}" data-slug="${p.slug}"${showsIn(p, start) || p === openP ? '' : ' hidden'}>
     <div class="card-img">${img(p.thumbnail, { sizes: '(min-width: 761px) 50vw, 100vw', alt: p.title, w: 1000, eager: i < 2 })}</div>
-    <div class="card-meta"><h2>${esc(p.title)}</h2><span><b>${esc(p.category)}</b> · ${esc(placeName(p.location, lang))}</span></div>
+    <div class="card-meta"><h2>${esc(p.title)}</h2><span><b>${esc(inLang(p.category, lang))}</b> · ${esc(inLang(p.location, lang))}</span></div>
   </a>${open && open.slug === p.slug ? drawerHTML(lang, open.html, open.thumb) : ''}`).join('\n');
   return `<section id="work" class="work">
   <h2 class="sr-only">${t.selected}</h2>
@@ -413,7 +413,7 @@ function projectPage(p, idx, lang) {
   const vids = (p.videos?.length ? p.videos : [{ url: p.video }])
     .map((x) => ({ ...videoInfo(x?.url || ''), title: x?.title, cover: x?.cover, date: x?.date }))
     .filter((x) => x.embed)
-    .map((x, i) => ({ ...x, cover: x.cover || (i === 0 ? poster : p.stills?.[i] || poster), title: x.title || (i === 0 ? p.category : `${t.video_n} ${i + 1}`) }));
+    .map((x, i) => ({ ...x, cover: x.cover || (i === 0 ? poster : p.stills?.[i] || poster), title: x.title || (i === 0 ? inLang(p.category, lang) : `${t.video_n} ${i + 1}`) }));
   const v = vids[0];
   const multi = vids.length > 1;
   const playerHTML = (x, i) => `<div class="player" data-embed="${esc(x.embed)}"${ratioStyle(x.cover, true)}${i ? ' hidden' : ''}>
@@ -437,13 +437,13 @@ function projectPage(p, idx, lang) {
   const btsImgs = (p.bts_images || []).map((u) => `<button class="still"${fullAttrs(u)}>${img(u, { alt: p.title + ' – behind the scenes', w: 1000, sizes: '(min-width: 1280px) 18vw, (min-width: 761px) 28vw, 50vw' })}</button>`).join('\n');
   const summary = (lang === 'vi' && p.summary_vi) ? p.summary_vi : (p.summary || '');
   // search description: the short description, else a line built from the project's details and first note, in the page's language
-  const loc = (x) => placeName(x, lang);
+  const loc = (x) => inLang(x, lang);
   const desc = summary || `${p.title} – ${loc(p.category)} (${loc(p.location)}). ${loc(p.role)}: ${lang === 'vi' ? S.name : S.name_ascii}. ${(btsNotes || '').split(/\n/)[0].slice(0, 110)}`;
   const body = `<article class="project">
   <header class="project-head">
     <div>
       <h1>${esc(p.title)}</h1>
-      <p class="meta"><b>${esc(p.category)}</b>${p.role ? ` <span>·</span> <i>${esc(loc(p.role))}</i>` : ''} <span>·</span> <em class="where">${esc(placeName(p.location, lang))}${p.year ? ` <span>·</span> ${esc(p.year)}` : ''}</em></p>
+      <p class="meta"><b>${esc(inLang(p.category, lang))}</b>${p.role ? ` <span>·</span> <i>${esc(loc(p.role))}</i>` : ''} <span>·</span> <em class="where">${esc(inLang(p.location, lang))}${p.year ? ` <span>·</span> ${esc(p.year)}` : ''}</em></p>
     </div>
     <button class="copy-link" data-url="${SITE}${pre(lang)}/work/${p.slug}/">${t.copy}</button>
   </header>
@@ -470,7 +470,7 @@ function projectPage(p, idx, lang) {
   lastPart = body;
   return layout({
     lang, pathEn: `/work/${p.slug}/`, pathVi: `/vi/work/${p.slug}/`,
-    title: `${p.title} – ${p.category} | ${S.name_ascii}, ${lang === 'vi' ? 'Đạo diễn hình ảnh' : 'Cinematographer'}`,
+    title: `${p.title} – ${inLang(p.category, lang)} | ${S.name_ascii}, ${lang === 'vi' ? 'Đạo diễn hình ảnh' : 'Cinematographer'}`,
     description: desc.slice(0, 160), ogImage: poster, jsonld: [ld, crumbs], bodyClass: 'home has-open',
     body: hero(lang, false) + grid(lang, { slug: p.slug, html: body, thumb: p.thumbnail }),
   });
