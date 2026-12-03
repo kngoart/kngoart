@@ -170,6 +170,8 @@ const VI_WORDS = {
   Cinematographer: 'Đạo diễn hình ảnh', 'Co-cinematographer': 'Đồng đạo diễn hình ảnh', Colorist: 'Chỉnh màu', Editor: 'Dựng phim',
   Vietnam: 'Việt Nam', Taiwan: 'Đài Loan', Finland: 'Phần Lan',
 };
+// Location line (“Taiwan, Vietnam”), translated word by word on /vi/
+const placeName = (x, lang) => (lang === 'vi' ? String(x || '').split(/,\s*/).map((w) => VI_WORDS[w] || w).join(', ') : String(x || ''));
 
 function creditsHtml(text = '') {
   return String(text).split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => {
@@ -370,7 +372,7 @@ function grid(lang, open = null) {
   // cards are written in the starting tab's order; site.js re-sorts them by data-fo / data-co when the tab changes
   const cards = orderFor(start).map((p, i) => `<a class="card" href="${pre(lang)}/work/${p.slug}/" data-group="${group(p.category)}"${isFeatured(p) ? ' data-featured' : ''}${inCategory(p) ? ' data-incat' : ''} data-fo="${FEAT_RANK.get(p) ?? 9999}" data-co="${projects.indexOf(p) + 1}" data-slug="${p.slug}"${showsIn(p, start) || p === openP ? '' : ' hidden'}>
     <div class="card-img">${img(p.thumbnail, { sizes: '(min-width: 761px) 50vw, 100vw', alt: p.title, w: 1000, eager: i < 2 })}</div>
-    <div class="card-meta"><h2>${esc(p.title)}</h2><span><b>${esc(p.category)}</b> · ${esc(p.location)}</span></div>
+    <div class="card-meta"><h2>${esc(p.title)}</h2><span><b>${esc(p.category)}</b> · ${esc(placeName(p.location, lang))}</span></div>
   </a>${open && open.slug === p.slug ? drawerHTML(lang, open.html, open.thumb) : ''}`).join('\n');
   return `<section id="work" class="work">
   <h2 class="sr-only">${t.selected}</h2>
@@ -435,13 +437,13 @@ function projectPage(p, idx, lang) {
   const btsImgs = (p.bts_images || []).map((u) => `<button class="still"${fullAttrs(u)}>${img(u, { alt: p.title + ' – behind the scenes', w: 1000, sizes: '(min-width: 1280px) 18vw, (min-width: 761px) 28vw, 50vw' })}</button>`).join('\n');
   const summary = (lang === 'vi' && p.summary_vi) ? p.summary_vi : (p.summary || '');
   // search description: the short description, else a line built from the project's details and first note, in the page's language
-  const loc = (x) => (lang === 'vi' ? String(x || '').split(/,\s*/).map((w) => VI_WORDS[w] || w).join(', ') : x);
+  const loc = (x) => placeName(x, lang);
   const desc = summary || `${p.title} – ${loc(p.category)} (${loc(p.location)}). ${loc(p.role)}: ${lang === 'vi' ? S.name : S.name_ascii}. ${(btsNotes || '').split(/\n/)[0].slice(0, 110)}`;
   const body = `<article class="project">
   <header class="project-head">
     <div>
       <h1>${esc(p.title)}</h1>
-      <p class="meta"><b>${esc(p.category)}</b>${p.role ? ` <span>·</span> <i>${esc(p.role)}</i>` : ''} <span>·</span> <em class="where">${esc(p.location)}${p.year ? ` <span>·</span> ${esc(p.year)}` : ''}</em></p>
+      <p class="meta"><b>${esc(p.category)}</b>${p.role ? ` <span>·</span> <i>${esc(p.role)}</i>` : ''} <span>·</span> <em class="where">${esc(placeName(p.location, lang))}${p.year ? ` <span>·</span> ${esc(p.year)}` : ''}</em></p>
     </div>
     <button class="copy-link" data-url="${SITE}${pre(lang)}/work/${p.slug}/">${t.copy}</button>
   </header>
