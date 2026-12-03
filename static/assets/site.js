@@ -28,6 +28,17 @@
   } else if (document.readyState === 'complete') smoothOn();
   else window.addEventListener('load', smoothOn, { once: true });
 
+  // Language dropdown: a tap elsewhere or Escape closes it (Escape then leaves an open project alone)
+  const langMenu = document.querySelector('.lang-menu');
+  if (langMenu) {
+    document.addEventListener('click', (e) => { if (!langMenu.contains(e.target)) langMenu.open = false; });
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !langMenu.open) return;
+      e.stopImmediatePropagation();
+      langMenu.open = false;
+      langMenu.querySelector('summary').focus();
+    }, true);
+  }
   // ---------- header goes solid after the hero ----------
   const header = document.querySelector('.site-header');
   const hero = document.querySelector('.hero');
@@ -904,7 +915,7 @@
   // the project itself and the lightbox keep their own behaviour. Listens on the page's blocks, not on
   // `document`: iPhones don't send clicks on plain areas that far up.
   document.querySelectorAll('.site-header, main, .site-footer').forEach((el) => el.addEventListener('click', (e) => {
-    if (!drawer || e.defaultPrevented || e.target.closest('a, button, input, label, .card, .drawer')) return;
+    if (!drawer || e.defaultPrevented || e.target.closest('a, button, input, label, summary, .lang-menu, .card, .drawer')) return;
     if (!window.getSelection().isCollapsed) return;          // selecting text is not a click away
     run(() => closeDrawer(true));
   }));

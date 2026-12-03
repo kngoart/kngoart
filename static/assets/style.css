@@ -33,12 +33,11 @@ p { margin: 0 0 1em; }
   padding: 20px var(--pad); font-size: 11px; font-weight: 500; letter-spacing: var(--track); text-transform: uppercase;
   background: linear-gradient(to bottom, rgba(12,12,11,.75), rgba(12,12,11,0)); transition: background .3s; }
 .site-header.is-solid { background: rgba(12,12,11,.92); backdrop-filter: blur(8px); }
-.site-header nav { display: flex; gap: clamp(16px, 3vw, 36px); }
+.site-header nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); }
 .site-header nav a { color: rgba(232,229,222,.55); transition: color .25s, text-shadow .25s; }
 /* current page (Work / About): a slight glow; hover glows more, so it still reads as a change */
 .site-header nav a[aria-current="page"] { color: rgba(240,238,232,.92); text-shadow: 0 0 8px rgba(255,255,255,.28); }
 @media (hover: hover) and (pointer: fine) { .site-header nav a:hover { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.5); } }
-.site-header .lang { color: var(--muted); }
 
 /* hero */
 .hero { position: relative; height: 86vh; height: 86svh; min-height: 460px; overflow: hidden; background: #000; }
@@ -672,3 +671,17 @@ body:has(.grid > .drawer) .montage, body:has(.grid > .drawer) .montage * { point
 /* and it looks inactive: slightly greyed and dimmed (Dec 3, Khánh); the name on top stays as it is */
 .montage { transition: filter .45s ease; }
 body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
+
+/* language switcher: small outlined box with a dropdown arrow */
+.lang-menu { position: relative; font-weight: 500; }
+.lang-menu summary { display: flex; align-items: center; gap: 7px; padding: 4px 9px; border: 1px solid rgba(232,229,222,.28); border-radius: 4px; color: rgba(232,229,222,.7); cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; transition: color .25s, border-color .25s; }
+.lang-menu summary::-webkit-details-marker { display: none; }
+.lang-menu summary::after { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-1.5px) rotate(45deg); }
+.lang-menu summary::before { content: ''; position: absolute; inset: -10px -6px; } /* bigger tap area */
+.lang-menu[open] summary { color: #fff; border-color: rgba(232,229,222,.55); }
+.lang-menu[open] summary::after { transform: translateY(1.5px) rotate(225deg); }
+.lang-list { position: absolute; top: calc(100% + 6px); right: 0; min-width: 100%; display: flex; flex-direction: column; padding: 4px 0; background: var(--bg-2); border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; text-transform: none; letter-spacing: normal; font-size: 13px; }
+.lang-list > * { padding: 9px 14px; }
+.lang-list span { color: var(--muted); }
+.site-header nav .lang-list a { color: var(--fg); }
+@media (hover: hover) and (pointer: fine) { .lang-menu summary:hover { color: #fff; border-color: rgba(232,229,222,.55); } .lang-list a:hover { background: rgba(255,255,255,.06); } }

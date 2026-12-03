@@ -274,7 +274,14 @@ ${ld}
   <nav aria-label="Main">
     <a href="${pre(lang)}/#work"${/\bhome\b/.test(bodyClass) ? ' aria-current="page"' : ''}>${t.work}</a>
     <a href="${pre(lang)}/about/"${bodyClass.includes('page-about') ? ' aria-current="page"' : ''}>${t.about}</a>
-    <a class="lang" href="${other}" hreflang="${lang === 'vi' ? 'en' : 'vi'}" lang="${lang === 'vi' ? 'en' : 'vi'}">${lang === 'vi' ? 'EN' : 'VI'}</a>
+    <details class="lang-menu">
+      <summary aria-label="${lang === 'vi' ? 'Ngôn ngữ: Tiếng Việt' : 'Language: English'}">${lang === 'vi' ? 'VI' : 'EN'}</summary>
+      <div class="lang-list">
+        ${lang === 'vi' ? '' : '<span aria-current="true">English</span>'}
+        <a class="lang" href="${other}" hreflang="${lang === 'vi' ? 'en' : 'vi'}" lang="${lang === 'vi' ? 'en' : 'vi'}">${lang === 'vi' ? 'English' : 'Tiếng Việt'}</a>
+        ${lang === 'vi' ? '<span aria-current="true">Tiếng Việt</span>' : ''}
+      </div>
+    </details>
   </nav>
 </header>
 <main id="main">
