@@ -171,6 +171,15 @@ iframe.hero-video { width: 177.78vh; height: 56.25vw; min-width: 100%; min-heigh
 /* footer */
 .site-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px 28px; padding: 26px var(--pad) 34px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .site-footer .social { display: flex; gap: 18px; }
+.foot-icons { display: none; }
+/* phones: © on the left, icons on the right, one row */
+@media (max-width: 760px) {
+  .site-footer { align-items: center; flex-wrap: nowrap; gap: 12px; padding-top: 14px; padding-bottom: 22px; }
+  .site-footer .foot-contact, .site-footer .social { display: none; }
+  .foot-icons { display: flex; margin-right: -11px; }
+  .foot-icons a { display: grid; place-items: center; width: 42px; height: 44px; }
+  .foot-icons svg { width: 19px; height: 19px; fill: currentColor; }
+}
 .notfound { min-height: 60vh; display: grid; place-content: center; text-align: center; padding-top: 80px; }
 .notfound h1 { font-size: 64px; font-weight: 200; }
 
