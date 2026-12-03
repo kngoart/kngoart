@@ -223,9 +223,10 @@ i { font-style: normal; }
 .meta { font-weight: 300; letter-spacing: 0.08em; }
 .meta b { font-weight: 600; color: var(--fg); }
 .meta i { font-weight: 400; color: rgba(232,229,222,.85); }   /* role: between the bold category and the muted location */
-.copy-link { flex: none; font-size: 11px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: var(--muted); padding: 8px 0; border-bottom: 1px solid var(--line); }
-.copy-link.is-done { color: var(--fg); border-color: var(--fg); }
-@media (hover: hover) and (pointer: fine) { .copy-link:hover { color: var(--fg); border-color: var(--fg); } }
+.copy-link { flex: none; font-size: 11px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: var(--muted); position: relative; padding: 5px 10px; border: 1px solid rgba(232,229,222,.2); border-radius: 4px; }
+.copy-link::before { content: ''; position: absolute; inset: -8px -4px; } /* bigger tap area */
+.copy-link.is-done { color: var(--fg); border-color: rgba(232,229,222,.55); }
+@media (hover: hover) and (pointer: fine) { .copy-link:hover { color: var(--fg); border-color: rgba(232,229,222,.55); } }
 .prose strong { color: #fff; }
 .about-text h1 { font-weight: 200; }
 .about-text h1 strong { font-weight: 700; }
@@ -659,7 +660,7 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
   .project-head .meta > * { font-size: 12px; }
   .project-head .meta > span { display: none; }                       /* the · separators */
   .project-head .meta b { grid-area: 2 / 1; }
-  .project-head .copy-link { grid-area: 2 / 2; justify-self: end; border: 0; padding: 8px 0; margin: -8px 0; }   /* same tap area, no extra height */
+  .project-head .copy-link { grid-area: 2 / 2; justify-self: end; margin: -6px 0; }   /* the box adds no height to the row */
   .project-head .meta i { grid-area: 3 / 1; }
   .project-head .meta .where { grid-area: 3 / 2; justify-self: end; text-align: right; }
   .project :is(.player, .reel) + .stills { margin-top: 26px; }       /* same as above the film */
@@ -692,3 +693,6 @@ body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
   .filters { column-gap: 12px; }
   .filters button { letter-spacing: .07em; }
 }
+
+/* big screens: Copy link level with the info line */
+@media (min-width: 761px) { .project-head .copy-link { top: -6px; } }
