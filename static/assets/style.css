@@ -685,3 +685,10 @@ body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
 .lang-list span { color: var(--muted); }
 .site-header nav .lang-list a { color: var(--fg); }
 @media (hover: hover) and (pointer: fine) { .lang-menu summary:hover { color: #fff; border-color: rgba(232,229,222,.55); } .lang-list a:hover { background: rgba(255,255,255,.06); } }
+
+/* narrow phones: tighter tabs, so all four stay on one row with the longer “Performance” */
+@media (max-width: 389px) {
+  .work-head { gap: 12px; }
+  .filters { column-gap: 12px; }
+  .filters button { letter-spacing: .07em; }
+}
