@@ -217,13 +217,24 @@
 
   // ---------- GitHub ----------
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // The sign-in is read again for every request: signing in again in /admin fixes a page that was left open (Dec 3, 2026)
+  function readToken() { try { token = JSON.parse(localStorage.getItem('sveltia-cms.user') || '{}').token || token; } catch {} return token; }
+  // A refused request keeps GitHub's own explanation, so the message can say what is actually wrong
+  async function ghError(res) {
+    const e = new Error(`GitHub said ${res.status}`); e.status = res.status;
+    e.detail = await res.json().then((j) => j.message || '', () => '');
+    return e;
+  }
+  const why = (e) => e.status === 401 ? 'Not saved: your sign-in has expired. Sign in to the admin again.'
+    : e.status === 403 ? `Not saved: GitHub refused (403${e.detail ? `, “${e.detail}”` : ''}).`
+    : `Not saved (${e.message}). Try again.`;
   async function gh(path, opts = {}) {
     for (let attempt = 0; ; attempt++) {
       let res;
       try {
         res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
           cache: 'no-store', ...opts,
-          headers: { Authorization: `Bearer ${token}`, Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+          headers: { Authorization: `Bearer ${readToken()}`, Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
         });
       } catch (err) { if (attempt < 5) { await sleep(2000 * (attempt + 1)); continue; } throw err; }
       if (res.ok) return opts.raw ? res.text() : res.json();
@@ -237,7 +248,7 @@
         await sleep(Math.min(ra ? ra * 1000 : res.headers.get('x-ratelimit-remaining') === '0' && reset ? Math.max(1000, reset * 1000 - Date.now()) : 5000 * (attempt + 1), 90000));
         continue;
       }
-      const e = new Error(`GitHub said ${res.status}`); e.status = res.status; throw e;
+      throw await ghError(res);
     }
   }
   const encPath = (p) => p.split('/').map(encodeURIComponent).join('/');
@@ -566,13 +577,13 @@
     const b = document.createElement('div'); b.className = 'busy'; b.innerHTML = `<div><div class="spinner"></div><span>${esc(msg)}</span></div>`;
     document.body.append(b);
     try { await fn((m) => { b.querySelector('span').textContent = m; }); }
-    catch (e) { toast(e.status === 401 || e.status === 403 ? 'Not saved: sign in to the admin again.' : `Not saved (${e.message}). Try again.`, true); }
+    catch (e) { toast(why(e), true); }
     finally { b.remove(); }
   }
   let toastT;
   function toast(msg, err = false) {
     const t = $('toast'); t.textContent = msg; t.classList.toggle('err', err); t.classList.add('on');
-    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), err ? 5000 : 3200);
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), err ? 10000 : 3200);
   }
   function showState(html) { $('state').innerHTML = html; $('state').hidden = false; $('view').hidden = true; }
 
@@ -583,7 +594,7 @@
       REPO = (cfg.match(/^\s*repo:\s*["']?([\w.-]+\/[\w.-]+)/m) || [])[1] || REPO;
       BRANCH = (cfg.match(/^\s*branch:\s*["']?([\w./-]+)/m) || [])[1] || BRANCH;
     } catch {}
-    try { token = JSON.parse(localStorage.getItem('sveltia-cms.user') || '{}').token || ''; } catch {}
+    readToken();
     if (!slug) return showState('<p>Open this from a project in the admin.</p><a class="btn" href="/admin/#/collections/projects">Open projects</a>');
     $('back').href = ABOUT ? '/admin/#/collections/pages/entries/about' : `/admin/#/collections/projects/entries/${encodeURIComponent(slug)}`;
     if (ABOUT) {                                               // one list, no uploads, no tabs

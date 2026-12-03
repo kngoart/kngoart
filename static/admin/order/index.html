@@ -151,12 +151,23 @@
   const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- GitHub ----------
+  // The sign-in is read again for every request: signing in again in /admin fixes a page that was left open (Dec 3, 2026)
+  function readToken() { try { token = JSON.parse(localStorage.getItem('sveltia-cms.user') || '{}').token || token; } catch {} return token; }
+  // A refused request keeps GitHub's own explanation, so the message can say what is actually wrong
+  async function ghError(res) {
+    const e = new Error(`GitHub said ${res.status}`); e.status = res.status;
+    e.detail = await res.json().then((j) => j.message || '', () => '');
+    return e;
+  }
+  const why = (e) => e.status === 401 ? 'Not saved: your sign-in has expired. Sign in to the admin again.'
+    : e.status === 403 ? `Not saved: GitHub refused (403${e.detail ? `, “${e.detail}”` : ''}).`
+    : `Not saved (${e.message}). Try again.`;
   async function gh(path, opts = {}) {
     const res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
       cache: 'no-store', ...opts,
-      headers: { Authorization: `Bearer ${token}`, Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { Authorization: `Bearer ${readToken()}`, Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
     });
-    if (!res.ok) { const e = new Error(`GitHub said ${res.status}`); e.status = res.status; throw e; }
+    if (!res.ok) throw await ghError(res);
     return opts.raw ? res.text() : res.json();
   }
   const readFile = (path, ref) => gh(`contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(ref)}`, { raw: true });
@@ -179,7 +190,7 @@
       REPO = (cfg.match(/^\s*repo:\s*["']?([\w.-]+\/[\w.-]+)/m) || [])[1] || REPO;
       BRANCH = (cfg.match(/^\s*branch:\s*["']?([\w./-]+)/m) || [])[1] || BRANCH;
     } catch {}
-    try { token = JSON.parse(localStorage.getItem('sveltia-cms.user') || '{}').token || ''; } catch {}
+    readToken();
     if (!token) return showState('<p>Sign in to the admin first, then come back here.</p><a class="btn" href="/admin/">Open admin</a>');
 
     try {
@@ -413,7 +424,7 @@
       sessionStorage.setItem('kn-refresh', '1'); try { new BroadcastChannel('kn-admin').postMessage({ type: 'saved' }); } catch {}   // the editor reloads to pick this up
       toast('Saved. The site updates in about a minute.');
     } catch (e) {
-      toast(e.status === 401 || e.status === 403 ? 'Not saved: sign in to the admin again.' : `Not saved (${e.message}). Try again.`, true);
+      toast(why(e), true);
     } finally {
       saving = false; saveBtn.textContent = 'Save'; refresh();
     }
@@ -460,7 +471,7 @@
   function toast(msg, err = false) {
     const t = $('toast');
     t.textContent = msg; t.classList.toggle('err', err); t.classList.add('on');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), err ? 6000 : 3500);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), err ? 10000 : 3500);
   }
 
   addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
