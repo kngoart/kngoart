@@ -12,6 +12,8 @@
   "videos": [
     {
       "url": "https://vimeo.com/1212038639",
+      "title": "",
+      "cover": "",
       "date": "2026-07-22"
     }
   ],
@@ -45,5 +47,5 @@
     "/images/projects/Om Anh Khi Em Muon Khoc TW/BTS/OmAnhKhiEmMuonKhocTW_BTS_05.jpg",
     "/images/projects/Om Anh Khi Em Muon Khoc TW/BTS/OmAnhKhiEmMuonKhocTW_BTS_06.jpg"
   ],
-  "credits": "production house: HIT Studio\nproducers: Thanh Thanh Huong, Vu Minh Huyen, Yu Tran\ndirector & editor: Luong Son\n1st AD: Minh Tran\n2nd AD: Vu Hoang\nproduction assistant: Nguyen Viet Tu, Diep Tuan Sanh, Frankie\nequipment: Tuan Vu Equipment, Nghia Phung"
+  "credits": "production house: HIT Studio\nproducers: Thanh Thanh Hương, Vũ Minh Huyền, Yu Trần\ndirector & editor: Lương Sơn\n1st AD: Minh Trần\n2nd AD: Vũ Hoàng\nproduction assistant: Nguyen Việt Tú, Diệp Tuấn Sanh, Frankie\nequipment: Tuấn Vũ Equipment, Nghĩa Phùng"
 }
