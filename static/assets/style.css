@@ -696,3 +696,8 @@ body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
 
 /* big screens: Copy link level with the info line */
 @media (min-width: 761px) { .project-head .copy-link { top: -6px; } }
+
+/* small centred dot between the category tabs (sits in the middle of the gap, outside the active underline) */
+.filters button { position: relative; }
+.filters button + button::before { content: ''; position: absolute; top: 50%; left: -11.5px; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: var(--muted); opacity: .6; pointer-events: none; }
+@media (max-width: 389px) { .filters button + button::before { left: -7.5px; } }
