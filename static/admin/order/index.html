@@ -157,9 +157,10 @@
   async function ghError(res) {
     const e = new Error(`GitHub said ${res.status}`); e.status = res.status;
     e.detail = await res.json().then((j) => j.message || '', () => '');
+    e.where = res.url.split(`/repos/${REPO}/`)[1]?.split('?')[0] || '';
     return e;
   }
-  const why = (e) => e.status === 401 ? 'Not saved: your sign-in has expired. Sign in to the admin again.'
+  const why = (e) => e.status === 401 ? `Not saved: GitHub didn’t accept your sign-in (401${e.detail ? `, “${e.detail}”` : ''}${e.where ? `, at ${e.where}` : ''}). Sign out of the admin and in again.`
     : e.status === 403 ? `Not saved: GitHub refused (403${e.detail ? `, “${e.detail}”` : ''}).`
     : `Not saved (${e.message}). Try again.`;
   async function gh(path, opts = {}) {
