@@ -194,9 +194,6 @@ iframe.hero-video { width: 177.78vh; height: 56.25vw; min-width: 100%; min-heigh
   .card-meta span { flex: none; }
   .hero-cue { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-}
 /* odd number of stills: first one runs full width so the grid ends evenly */
 
 /* ===== Typography: weight contrast (bold / regular / light) ===== */
@@ -460,8 +457,6 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 }
 .site-header.has-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(to bottom, rgba(12,12,11,.75), rgba(12,12,11,0)); opacity: calc(1 - var(--wm, 0)); transition: opacity .3s linear; }
-@media (prefers-reduced-motion: reduce) { .site-header.has-hero, .site-header.has-hero::before { transition: none; } }
-@media (prefers-reduced-motion: reduce) { .wm-logo, .wm-name { transition: none; } }
 
 /* Contact (About page): the tagline as the headline on the left, labelled details on the right; one column on phones */
 .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
@@ -504,7 +499,6 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
 ::view-transition-group(site-header), ::view-transition-old(site-header), ::view-transition-new(site-header) { animation-duration: .3s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 /* ===== About: "From set" album (every BTS photo, read from the project folders) ===== */
 .album .still { position: relative; aspect-ratio: 3 / 2; padding: 0; border: 0; }
@@ -551,12 +545,6 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 /* mouse: the line keeps moving; one name (the one at the pointer, picked in site.js) always stands out */
 .marquee.is-pointing li > * { opacity: .45; }
 .marquee.is-pointing li > .is-on { opacity: 1; }
-/* reduced motion: no scrolling, all names listed once */
-@media (prefers-reduced-motion: reduce) {
-  .marquee { -webkit-mask-image: none; mask-image: none; }
-  .marquee-group { flex-wrap: wrap; justify-content: flex-start; width: 100%; }
-  .marquee-group[aria-hidden], .marquee-group li.is-repeat, .marquee-group li:nth-last-child(1 of :not(.is-repeat))::after { display: none; }
-}
 
 /* lightbox thumbnail strip (Dec 1, 2026): the photo's own set along the bottom, current one lit; scrolls sideways */
 .lightbox { --strip-h: 64px; padding-bottom: calc(var(--strip-h) + 4vw + 34px); }
@@ -618,7 +606,6 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 @media (hover: hover) and (pointer: fine) {
   .album-sheet .still:hover img { opacity: 1; transform: scale(1.045); }
 }
-@media (prefers-reduced-motion: reduce) { .album-sheet .still img { transition: none; } }
 /* About (Dec 1, Khánh): the two photos beside the text are the same size, and together they run from the top of
    the headline to the bottom of the text (cropped to fill); stacked on phones as two equal 3:2 photos */
 .about-inner { align-items: stretch; }
@@ -704,3 +691,15 @@ body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
 
 /* phones: a smaller Copy link box, so the title block doesn't feel crowded */
 @media (max-width: 760px) { .project-head .copy-link { font-size: 10px; font-weight: 500; padding: 2px 7px; margin: -2px 0; } .copy-link::before { inset: -11px -6px; } }
+
+/* ===== touch screens: cheaper drawing (Dec 3, 2026, Khánh: laggy on an iPad Pro 2018) =====
+   CSS filters on moving or large layers are costly in Safari. The same dimming is done with one flat shade over
+   the montage and with plain opacity; the drawer background does without its extra 4px blur. */
+@media (hover: none), (pointer: coarse) {
+  .m-tile img { filter: none; transition: none; }
+  .montage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgba(12,12,11,.18); transition: background-color .45s ease; }
+  body:has(.grid > .drawer) .montage { filter: none; }
+  body:has(.grid > .drawer) .montage::after { background: rgba(12,12,11,.36); }
+  .grid.has-active .card:not(.is-active) .card-img img { filter: none; }
+  .bd-layer { filter: none; inset: 0; }
+}

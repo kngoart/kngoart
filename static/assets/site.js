@@ -1,6 +1,8 @@
 (() => {
   const KN = window.KN || { copy: 'Copy link', copied: 'Link copied', close: 'Close', home: '/', homeTitle: document.title, homeLang: '/vi/' };
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Khánh (Dec 3, 2026): the site animates even when the device's Reduce Motion setting is on. To respect the setting
+  // again, use matchMedia('(prefers-reduced-motion: reduce)').matches here (and restore the CSS rules, see git history).
+  const reduce = false;
   let drawer = null, activeCard = null; // project drawer state (home page only)
 
   // ---------- motion helpers ----------

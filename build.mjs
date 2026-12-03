@@ -331,7 +331,7 @@ function montage(lang = 'en') {
   items.forEach((it, i) => rows[i % MONTAGE_ROWS].push(it));
   // each still links to its project (site.js opens it in the drawer below when it can) and names it on hover
   const tile = ({ u, p }, eager) => { const d = dims(u); const r = d ? d.w / d.h : 16 / 9;
-    return `<a class="m-tile" href="${pre(lang)}/work/${p.slug}/" data-slug="${p.slug}" tabindex="-1" draggable="false" style="--r: ${r.toFixed(4)}">${img(u, { alt: '', sizes: `(max-width: 760px) calc(18vh * ${r.toFixed(3)}), calc(29vh * ${r.toFixed(3)})`, eager: eager ? 'now' : false, w: 960 }).replace('<img ', '<img draggable="false" ')}<span class="m-cap">${esc(p.title)}</span></a>`; };
+    return `<a class="m-tile" href="${pre(lang)}/work/${p.slug}/" data-slug="${p.slug}" tabindex="-1" draggable="false" style="--r: ${r.toFixed(4)}">${img(u, { alt: '', sizes: `(max-width: 760px) calc(18vh * ${r.toFixed(3)}), (pointer: coarse) calc(24vh * ${r.toFixed(3)}), calc(29vh * ${r.toFixed(3)})`, eager: eager ? 'now' : false, w: 960 }).replace('<img ', '<img draggable="false" ')}<span class="m-cap">${esc(p.title)}</span></a>`; };
   // each row holds its stills twice, so the loop has no seam; only the first copy is eager / read out
   // only the first two stills of each row load with the page; the rest carry data-src and are fetched by site.js
   // just before they drift into view (so the first view costs a handful of stills, not the whole montage)
