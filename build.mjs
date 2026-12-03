@@ -167,7 +167,7 @@ function videoInfo(url = '') {
 const VI_WORDS = {
   'Music Video': 'MV ca nhạc', Commercial: 'Quảng cáo', 'Short Fiction': 'Phim ngắn', 'Feature Fiction': 'Phim điện ảnh', Documentary: 'Phim tài liệu',
   'Dance Performance': 'Video vũ đạo', 'Musical Show': 'Show âm nhạc', Teaser: 'Teaser', Experimental: 'Thể nghiệm',
-  Cinematographer: 'Đạo diễn hình ảnh', 'Co-cinematographer': 'Đồng đạo diễn hình ảnh', Colorist: 'Chỉnh màu', Editor: 'Dựng phim',
+  Cinematographer: 'Đạo diễn hình ảnh', 'Director of Photography': 'Đạo diễn hình ảnh', 'Co-cinematographer': 'Đồng đạo diễn hình ảnh', Colorist: 'Chỉnh màu', Editor: 'Dựng phim',
   Vietnam: 'Việt Nam', Taiwan: 'Đài Loan', Finland: 'Phần Lan',
 };
 // Location line (“Taiwan, Vietnam”), translated word by word on /vi/
@@ -443,7 +443,7 @@ function projectPage(p, idx, lang) {
   <header class="project-head">
     <div>
       <h1>${esc(p.title)}</h1>
-      <p class="meta"><b>${esc(p.category)}</b>${p.role ? ` <span>·</span> <i>${esc(p.role)}</i>` : ''} <span>·</span> <em class="where">${esc(placeName(p.location, lang))}${p.year ? ` <span>·</span> ${esc(p.year)}` : ''}</em></p>
+      <p class="meta"><b>${esc(p.category)}</b>${p.role ? ` <span>·</span> <i>${esc(loc(p.role))}</i>` : ''} <span>·</span> <em class="where">${esc(placeName(p.location, lang))}${p.year ? ` <span>·</span> ${esc(p.year)}` : ''}</em></p>
     </div>
     <button class="copy-link" data-url="${SITE}${pre(lang)}/work/${p.slug}/">${t.copy}</button>
   </header>
