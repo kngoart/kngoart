@@ -202,6 +202,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="/admin/shrink.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -722,9 +723,12 @@
       // Files already here with the same name and identical content are skipped, so a failed batch can simply be uploaded again.
       const list = [], same = [];
       const shaCI = new Map([...shaOf].map(([k, v]) => [k.toLowerCase(), v]));      // file names compared ignoring capitals
-      for (const f of all) {
+      for (const [i, original] of all.entries()) {
+        say(`Preparing ${i + 1} of ${all.length}…`);
+        const f = await knShrink(original);      // oversized camera files are made smaller first
         const { stem, ext } = nameFor(f), p = `${dir}/${stem}${ext}`.toLowerCase();
-        if (shaCI.has(p) && shaCI.get(p) === await gitSha(f)) same.push(f); else list.push(f);
+        const there = shaCI.get(p);
+        if (there && (there === await gitSha(f) || (f !== original && there === await gitSha(original)))) same.push(f); else list.push(f);
       }
       if (!list.length) { toast(`All ${all.length} already uploaded.`); return; }
       // A few at a time (GitHub rejects big bursts), with a running count.

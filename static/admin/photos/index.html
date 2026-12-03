@@ -188,6 +188,7 @@
 <input type="file" id="fileInput" multiple accept="image/*" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="/admin/shrink.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -533,6 +534,7 @@
       await Promise.all(Array.from({ length: Math.min(3, jobs.length) }, async () => {
         while (next < jobs.length) {
           const j = jobs[next++];
+          j.file = await knShrink(j.file);       // oversized camera files are made smaller first
           const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(j.file); });
           const { sha } = await gh('git/blobs', { method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' }) });
           pending.set(j.path, { sha, url: URL.createObjectURL(j.file) });
