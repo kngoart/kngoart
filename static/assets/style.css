@@ -728,7 +728,7 @@ body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
 @media (max-width: 760px) { .hero-text .hero-base { font-size: 10px; } }
 /* Bigger lockup on tablets and computers (Dec 5): everything scales with the name */
 @media (min-width: 761px) {
-  .hero-text { --nm: clamp(52px, 5.8vw, 92px); max-width: none; }
+  .hero-text { --nm: clamp(50px, 5.27vw, 80px); max-width: none; }
   .hero-text .hero-title .role { margin-top: calc(var(--nm) * .18); }
   .hero-text .hero-base { font-size: calc(var(--nm) * .162); margin-top: calc(var(--nm) * .15); }
 }
