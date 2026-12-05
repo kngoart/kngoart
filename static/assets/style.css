@@ -688,8 +688,8 @@ body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
 .site-header nav .lang-list a { color: var(--fg); }
 @media (hover: hover) and (pointer: fine) { .lang-menu summary:hover { color: #fff; border-color: rgba(232,229,222,.55); } .lang-list a:hover { background: rgba(255,255,255,.06); } }
 
-/* narrow phones: tighter tabs, so all four stay on one row with the longer “Performance” */
-@media (max-width: 389px) {
+/* phones: tighter category tabs, so all four stay on one row and Featured stands clearly apart (Dec 5, Khánh) */
+@media (max-width: 480px) {
   .work-head { gap: 12px; }
   .filters { column-gap: 12px; }
   .filters button { letter-spacing: .07em; }
@@ -701,7 +701,7 @@ body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
 /* small centred dot between the category tabs (sits in the middle of the gap, outside the active underline) */
 .filters button { position: relative; }
 .filters button + button::before { content: ''; position: absolute; top: 50%; left: -11.5px; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: var(--muted); opacity: .6; pointer-events: none; }
-@media (max-width: 389px) { .filters button + button::before { left: -7.5px; } }
+@media (max-width: 480px) { .filters button + button::before { left: -7.5px; } }
 
 /* phones: a smaller Copy link box, so the title block doesn't feel crowded */
 @media (max-width: 760px) { .project-head .copy-link { font-size: 10px; font-weight: 500; padding: 2px 7px; margin: -2px 0; } .copy-link::before { inset: -11px -6px; } }
