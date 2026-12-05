@@ -140,7 +140,7 @@
   let token = '';
   // Two orders (Dec 2, 2026): Featured has its own (`featured_order`); Films / Performance / Commercial use `order`
   // (each project is in one category tab, so one number orders them all). One list per tab.
-  const TABS = [['featured', 'Featured'], ['film', 'Films'], ['music-video', 'Performance'], ['commercial', 'Commercial']];
+  const TABS = [['featured', 'Featured'], ['film', 'Films'], ['music-video', 'Performances'], ['commercial', 'Commercial']];
   let tab = 'featured';
   let data = new Map();      // path → project JSON (as loaded)
   let lists = {}, saved = {}; // tab → paths in order (current / last saved)
@@ -237,7 +237,7 @@
   $('seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !drag && !saving) { showTab(b.dataset.t); } });
 
   // homepage tab for a category (same rule as group() in build.mjs)
-  const tabOf = (cat = '') => { const c = cat.toLowerCase(); return c.includes('commercial') ? 'Commercial' : (c.includes('music') || c.includes('dance') || c === 'show teaser') ? 'Performance' : 'Films'; };
+  const tabOf = (cat = '') => { const c = cat.toLowerCase(); return c.includes('commercial') ? 'Commercial' : (c.includes('music') || c.includes('dance') || c === 'show teaser') ? 'Performances' : 'Films'; };
   function rowHTML(p) {
     p = { ...p, hidden: p.hidden || (p.featured === false && p.in_category === false) };   // both tab switches off = hidden
     const thumb = p.thumbnail || (p.stills || [])[0] || '';

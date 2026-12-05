@@ -207,7 +207,7 @@ function group(cat = '') {
 // ---------- i18n ----------
 const T = {
   en: {
-    work: 'Work', about: 'About', featured: 'Featured', commercial: 'Commercial', 'music-video': 'Performance',
+    work: 'Work', about: 'About', featured: 'Featured', commercial: 'Commercial', 'music-video': 'Performances',
     film: 'Films', stills: 'Stills', bts: 'Behind the scenes',
     credits: 'Credits', prev_photo: 'Previous photo', next_photo: 'Next photo', next: 'Next project', back: 'All work', play: 'Play film', video_n: 'Video', videos: 'Videos', contact: 'Contact',
     selected: 'Selected work', from_set: 'From set', show_all: (n) => `Show all ${n} photos`, show_less: 'Show fewer', see_less: 'See less', clients: 'Brands & collaborators', email: 'Email',
