@@ -267,6 +267,7 @@ ${FONTS_HEAD}
 ${USES_SQS ? '<link rel="preconnect" href="https://images.squarespace-cdn.com">' : ''}
 <link rel="stylesheet" href="/assets/style.css?v=${V.css}">
 ${ld}
+<script>if(!('CSSViewTransitionRule' in window)){var h=document.documentElement.classList;h.add('no-vt');if(document.referrer.indexOf(location.origin+'/')===0)h.add('vt-in');if(location.hash)h.add('vt-flat')}</script>
 <script type="speculationrules">{"prerender":[{"where":{"selector_matches":".site-header a"},"eagerness":"moderate"}]}</script>
 </head>
 <body class="${bodyClass}">

@@ -499,6 +499,14 @@ html { overflow-anchor: none; }              /* stop the browser "correcting" sc
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
 ::view-transition-group(site-header), ::view-transition-old(site-header), ::view-transition-new(site-header) { animation-duration: .3s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+/* the same fade for browsers that can't do it themselves (Firefox): html.no-vt is set in the head, site.js fades out.
+   `backwards` only: a transform left on <main> would become the containing block for anything fixed inside it. */
+html.no-vt :is(main, .site-footer) { transition: opacity .18s cubic-bezier(.4, 0, 1, 1); }
+html.no-vt.vt-in :is(main, .site-footer) { animation: vt-in .34s cubic-bezier(.22, .61, .36, 1) backwards; }
+html.no-vt.is-leaving :is(main, .site-footer) { opacity: 0; }
+/* arriving at /#work: fade only, as the 10px rise would throw off the browser's jump to the grid */
+html.no-vt.vt-in.vt-flat :is(main, .site-footer) { animation-name: vt-in-flat; }
+@keyframes vt-in-flat { from { opacity: 0; } }
 
 /* ===== About: "From set" album (every BTS photo, read from the project folders) ===== */
 .album .still { position: relative; aspect-ratio: 3 / 2; padding: 0; border: 0; }

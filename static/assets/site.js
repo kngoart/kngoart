@@ -30,6 +30,32 @@
   } else if (document.readyState === 'complete') smoothOn();
   else window.addEventListener('load', smoothOn, { once: true });
 
+  // ---------- page fade where the browser has no cross-page view transitions (Firefox): fade out, then go ----------
+  // Fading in is CSS (style.css, html.no-vt). Listens on window, so links other code handles (cards, drawer) are left alone.
+  const root = document.documentElement;
+  if (root.classList.contains('no-vt')) {
+    let leaving = 0;
+    window.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest?.('a[href]');
+      if (!a || a.target || a.hasAttribute('download')) return;
+      const to = new URL(a.href, location.href);
+      // pages only: not other sites, mail / phone links, files, or a jump within this page
+      if (to.origin !== location.origin || !to.pathname.endsWith('/') || (to.pathname === location.pathname && to.search === location.search)) return;
+      e.preventDefault();
+      root.classList.add('is-leaving');
+      clearTimeout(leaving);
+      leaving = setTimeout(() => location.assign(to.href), 180);
+    });
+    // Back / Forward can restore this page as it was left (faded out): show it again, with the fade-in
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      root.classList.remove('vt-in', 'is-leaving');
+      void root.offsetWidth;
+      root.classList.add('vt-in');
+    });
+  }
+
   // Language dropdown: a tap elsewhere or Escape closes it (Escape then leaves an open project alone)
   const langMenu = document.querySelector('.lang-menu');
   if (langMenu) {
