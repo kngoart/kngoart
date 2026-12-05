@@ -726,3 +726,9 @@ body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
 .hero-text .hero-base { display: flex; align-items: center; gap: .9em; margin: 10px 0 0; font-size: 11px; font-weight: 400; letter-spacing: var(--track); text-transform: uppercase; white-space: nowrap; color: rgba(232,229,222,.78); }
 .hero-base i { font-style: normal; font-weight: 700; }
 @media (max-width: 760px) { .hero-text .hero-base { font-size: 10px; } }
+/* Bigger lockup on tablets and computers (Dec 5): everything scales with the name */
+@media (min-width: 761px) {
+  .hero-text { --nm: clamp(52px, 5.8vw, 92px); max-width: none; }
+  .hero-text .hero-title .role { margin-top: calc(var(--nm) * .18); }
+  .hero-text .hero-base { font-size: calc(var(--nm) * .162); margin-top: calc(var(--nm) * .15); }
+}
