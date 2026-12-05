@@ -209,7 +209,7 @@ i { font-style: normal; }
 .hero-text .hero-title .name b { font-weight: 700; }
 .hero-text .hero-title .name i { font-weight: 200; }
 .hero-text .hero-title .role { display: block; margin-top: 14px; font-size: 11px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase; color: rgba(232,229,222,.85); }
-.hero-text p { font-weight: 300; }
+.hero-text p { font-weight: 400; color: rgba(232,229,222,.88); }
 .filters button { font-weight: 500; }
 .filters button.is-on { font-weight: 700; }
 .card-meta h2 { font-weight: 700; letter-spacing: 0.06em; }
