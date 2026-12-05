@@ -672,12 +672,18 @@ body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
 .lang-menu { position: relative; font-weight: 500; }
 .lang-menu summary { display: flex; align-items: center; gap: 7px; padding: 4px 9px; border: 1px solid rgba(232,229,222,.28); border-radius: 4px; color: rgba(232,229,222,.7); cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; transition: color .25s, border-color .25s; }
 .lang-menu summary::-webkit-details-marker { display: none; }
-.lang-menu summary::after { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-1.5px) rotate(45deg); }
+.lang-menu summary::after { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-1.5px) rotate(45deg); transition: transform .25s ease; }
 .lang-menu summary::before { content: ''; position: absolute; inset: -10px -6px; } /* bigger tap area */
 .lang-menu[open] summary { color: #fff; border-color: rgba(232,229,222,.55); }
 .lang-menu[open] summary::after { transform: translateY(1.5px) rotate(225deg); }
 .lang-list { position: absolute; top: calc(100% + 6px); right: 0; min-width: 100%; display: flex; flex-direction: column; padding: 4px 0; background: var(--bg-2); border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; text-transform: none; letter-spacing: normal; font-size: 13px; }
 .lang-list > * { padding: 9px 14px; }
+/* the list drops in from the box and lifts back out; site.js holds it open (.is-closing) while it leaves */
+.lang-menu[open] .lang-list { animation: lang-in .22s cubic-bezier(.22, .61, .36, 1) backwards; }
+.lang-menu[open].is-closing .lang-list { animation: lang-out .14s ease-in forwards; pointer-events: none; }
+.lang-menu[open].is-closing summary::after { transform: translateY(-1.5px) rotate(45deg); }
+@keyframes lang-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes lang-out { to { opacity: 0; transform: translateY(-6px); } }
 .lang-list span { color: var(--muted); }
 .site-header nav .lang-list a { color: var(--fg); }
 @media (hover: hover) and (pointer: fine) { .lang-menu summary:hover { color: #fff; border-color: rgba(232,229,222,.55); } .lang-list a:hover { background: rgba(255,255,255,.06); } }

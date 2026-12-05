@@ -59,11 +59,24 @@
   // Language dropdown: a tap elsewhere or Escape closes it (Escape then leaves an open project alone)
   const langMenu = document.querySelector('.lang-menu');
   if (langMenu) {
-    document.addEventListener('click', (e) => { if (!langMenu.contains(e.target)) langMenu.open = false; });
+    // closing waits for the list to animate out (style.css .is-closing)
+    let closing = 0;
+    const keepOpen = () => { clearTimeout(closing); closing = 0; langMenu.classList.remove('is-closing'); };
+    const closeMenu = () => {
+      if (!langMenu.open || closing) return;
+      langMenu.classList.add('is-closing');
+      closing = setTimeout(() => { langMenu.open = false; keepOpen(); }, 140);
+    };
+    langMenu.querySelector('summary').addEventListener('click', (e) => {
+      if (!langMenu.open) return;                     // opening: the browser does it
+      e.preventDefault();
+      if (closing) keepOpen(); else closeMenu();
+    });
+    document.addEventListener('click', (e) => { if (!langMenu.contains(e.target)) closeMenu(); });
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || !langMenu.open) return;
       e.stopImmediatePropagation();
-      langMenu.open = false;
+      closeMenu();
       langMenu.querySelector('summary').focus();
     }, true);
   }
