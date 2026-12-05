@@ -470,7 +470,7 @@ function projectPage(p, idx, lang) {
   lastPart = body;
   return layout({
     lang, pathEn: `/work/${p.slug}/`, pathVi: `/vi/work/${p.slug}/`,
-    title: `${p.title} – ${inLang(p.category, lang)} | ${S.name_ascii}, ${lang === 'vi' ? 'Đạo diễn hình ảnh' : 'Cinematographer'}`,
+    title: `${p.title} – ${inLang(p.category, lang)} | ${lang === 'vi' ? S.name : S.name_ascii}, ${lang === 'vi' ? 'Đạo diễn hình ảnh' : 'Cinematographer'}`,
     description: desc.slice(0, 160), ogImage: poster, jsonld: [ld, crumbs], bodyClass: 'home has-open',
     body: hero(lang, false) + grid(lang, { slug: p.slug, html: body, thumb: p.thumbnail }),
   });
