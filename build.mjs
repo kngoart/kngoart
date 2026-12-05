@@ -166,7 +166,7 @@ function videoInfo(url = '') {
 // Vietnamese for the category / role / location words, used in search descriptions (a word not listed stays as written)
 const VI_WORDS = {
   'Music Video': 'MV ca nhạc', Commercial: 'Quảng cáo', 'Short Fiction': 'Phim ngắn', 'Feature Fiction': 'Phim điện ảnh', Documentary: 'Phim tài liệu', Series: 'Phim nhiều tập',
-  'Dance Performance': 'Vũ đạo', 'Music Show': 'Show âm nhạc', Teaser: 'Teaser', Experimental: 'Thể nghiệm',
+  'Dance Performance': 'Vũ đạo', 'Music Show': 'Show âm nhạc', Teaser: 'Teaser', 'Show Teaser': 'Teaser show', Experimental: 'Thể nghiệm',
   Cinematographer: 'Đạo diễn hình ảnh', 'Director of Photography': 'Đạo diễn hình ảnh', 'Co-cinematographer': 'Đồng đạo diễn hình ảnh', Colorist: 'Chỉnh màu', Editor: 'Dựng phim',
   Vietnam: 'Việt Nam', Taiwan: 'Đài Loan', Finland: 'Phần Lan',
 };
@@ -200,7 +200,7 @@ const orderFor = (f) => (f === 'featured'
 function group(cat = '') {
   const c = cat.toLowerCase();
   if (c.includes('commercial')) return 'commercial';
-  if (c.includes('music') || c.includes('dance')) return 'music-video';
+  if (c.includes('music') || c.includes('dance') || c === 'show teaser') return 'music-video';
   return 'film';   // narrative fiction + documentary
 }
 

@@ -217,7 +217,7 @@
   }
   function showState(html) { state.innerHTML = html; state.hidden = false; }
 
-  const groupOf = (cat = '') => { const c = cat.toLowerCase(); return c.includes('commercial') ? 'commercial' : (c.includes('music') || c.includes('dance')) ? 'music-video' : 'film'; };
+  const groupOf = (cat = '') => { const c = cat.toLowerCase(); return c.includes('commercial') ? 'commercial' : (c.includes('music') || c.includes('dance') || c === 'show teaser') ? 'music-video' : 'film'; };
   function showTab(k) {
     if (list.children.length) lists[tab] = paths();          // keep this tab's unsaved order
     tab = k;
@@ -237,7 +237,7 @@
   $('seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !drag && !saving) { showTab(b.dataset.t); } });
 
   // homepage tab for a category (same rule as group() in build.mjs)
-  const tabOf = (cat = '') => { const c = cat.toLowerCase(); return c.includes('commercial') ? 'Commercial' : (c.includes('music') || c.includes('dance')) ? 'Performance' : 'Films'; };
+  const tabOf = (cat = '') => { const c = cat.toLowerCase(); return c.includes('commercial') ? 'Commercial' : (c.includes('music') || c.includes('dance') || c === 'show teaser') ? 'Performance' : 'Films'; };
   function rowHTML(p) {
     p = { ...p, hidden: p.hidden || (p.featured === false && p.in_category === false) };   // both tab switches off = hidden
     const thumb = p.thumbnail || (p.stills || [])[0] || '';
