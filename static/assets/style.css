@@ -711,3 +711,12 @@ body:has(.grid > .drawer) .montage { filter: grayscale(.4) brightness(.8); }
   .grid.has-active .card:not(.is-active) .card-img img { filter: none; }
   .bd-layer { filter: none; inset: 0; }
 }
+
+/* Title-card lockup under the name (Dec 5): both lines are sized from the name, so they keep its width at every screen size */
+.hero-text { --nm: clamp(48px, 5vw, 68px); width: max-content; }
+@media (max-width: 760px) { .hero-text { --nm: min(48px, 12.6vw); } }
+.hero-text .hero-title .name { font-size: var(--nm); white-space: nowrap; }
+.hero-text .hero-title .role { margin-top: 12px; font-size: calc(var(--nm) * .19); letter-spacing: .193em; white-space: nowrap; }
+.hero-text .hero-base { display: flex; align-items: center; gap: .9em; margin: 10px 0 0; font-size: 11px; font-weight: 400; letter-spacing: var(--track); text-transform: uppercase; white-space: nowrap; color: rgba(232,229,222,.78); }
+.hero-base i { font-style: normal; font-weight: 700; }
+@media (max-width: 760px) { .hero-text .hero-base { font-size: 10px; } }

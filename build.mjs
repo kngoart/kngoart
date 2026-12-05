@@ -355,7 +355,7 @@ function hero(lang, asHome = true) {
   <div class="hero-media">${media}</div>
   <div class="hero-text">
     <${asHome ? 'h1' : 'p'} class="hero-title"><span class="name">${splitName(S.name)}</span><span class="role">${esc(L(S, 'role', lang))}</span></${asHome ? 'h1' : 'p'}>
-    <p>${esc(L(S, 'base', lang))}</p>
+    <p class="hero-base">${String(L(S, 'base', lang)).split('·').map((s) => `<span>${esc(s.trim())}</span>`).join('<i>·</i>')}</p>
   </div>
   <a class="hero-cue" href="#work" aria-label="${t.work}"><span></span></a>
 </section>`;
